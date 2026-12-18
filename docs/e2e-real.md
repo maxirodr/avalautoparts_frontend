@@ -1,0 +1,72 @@
+# E2E contra el backend real (`npm run e2e:real`)
+
+Los e2e de `e2e/` simulan la API con `page.route`. Los de `e2e-real/` **no simulan nada**: manejan el front contra el backend Laravel de verdad, con su base, su sesión de Sanctum (cookie + CSRF) y sus mensajes. Es la base del protocolo de roles en paralelo del plan de pruebas (backend: `docs/qa/plan-de-pruebas.md` §4 y §5).
+
+```bash
+npm run e2e:real                       # runner "a", base avalautoparts_e2e_a, front bajo /aval/
+npm run e2e:real -- --headed           # lo que va después de -- se le pasa a Playwright
+npm run e2e:real -- e2e-real/identidad.spec.ts -g "vendedor"
+```
+
+Requisitos: el backend clonado al lado (`../avalautoparts_backend`, con `composer install` hecho), `php` en el PATH y MySQL de Laragon en `127.0.0.1:3306` (root sin contraseña). No hace falta el cliente `mysql`. No hace falta tocar el `.env` del backend.
+
+## Qué hace (`scripts/e2e-real/main.ts`)
+
+1. **Base del runner**: `CREATE DATABASE IF NOT EXISTS avalautoparts_e2e_<sufijo>` por PDO. Nunca `DROP DATABASE`, nunca otra base.
+2. **Candado**: arranca Laravel con el entorno del runner y verifica que la conexión apunte a `avalautoparts_e2e_<sufijo>`, que `APP_ENV` no sea `production`, que la config no esté cacheada y que `storage_path()` sea la carpeta del runner. Si algo no coincide, **corta antes de migrar**.
+3. `php artisan migrate:fresh --force --seed --seeder=Database\Seeders\E2eBaseSeeder` sobre esa base (catálogo, matriz inicial y los 12 usuarios `<rol>@e2e.test`).
+4. **Backend**: `php -d variables_order=EGPCS -S 127.0.0.1:<puerto>` con el router de `artisan serve`, desde `public/`.
+5. **Front**: `vite build --base <base>` a `.e2e-real/<sufijo>/dist` y `vite preview` en `<sufijo>.e2e.localhost:<puerto>`, con el proxy de `/api` y `/sanctum` al backend del runner (mismo origen: sin CORS, cookie de sesión del host del front).
+6. Corre `playwright test --config playwright.real.config.ts` (carpeta `e2e-real/`, en serie).
+7. **Siempre baja** backend y front (también con error o Ctrl+C). La base queda: la próxima corrida la recrea con `migrate:fresh`.
+
+Todo lo del runner queda en `.e2e-real/<sufijo>/` (gitignored): `dist/`, `storage/` de Laravel (logs, cache, archivos), `logs/backend.log`, `logs/frontend.log` y `test-results/` (trace y captura de lo que falla).
+
+## Cómo se aísla el backend sin tocar su `.env`
+
+Laravel carga el `.env` como **inmutable**: una variable que ya viene en el entorno del proceso gana. El script le pasa al proceso PHP `APP_ENV=e2e`, `APP_DEBUG=false`, `DB_DATABASE`, `SESSION_DRIVER=database`, `SESSION_COOKIE=aval_e2e_<sufijo>_session`, `SANCTUM_STATEFUL_DOMAINS=<host>:<puerto>`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`/`APP_URL`, `CACHE_STORE=database` y `CACHE_LIMITER=database` (el limitador de intentos vive en la base del runner y se limpia con ella), `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`, `LARAVEL_STORAGE_PATH` y `E2E_PASSWORD`.
+
+Verificado con Laravel 13 / PHP 8.3 (Laragon, Windows):
+
+- **Nunca `config:cache`**: congela un `.env` y las variables del proceso dejan de pisarlo. El candado del paso 2 lo detecta.
+- **`LARAVEL_STORAGE_PATH`** Laravel solo lo lee de `$_ENV`/`$_SERVER`. En la CLI está en `$_SERVER`, pero **el servidor embebido (`php -S`) no pone las variables del entorno en ninguno de los dos** con el `variables_order=GPCS` de Laragon (solo en `getenv()`). Por eso el backend se sirve con `php -d variables_order=EGPCS -S …` y no con `artisan serve`, que no deja pasarle `-d` a su proceso hijo (y sin `--no-reload` además le saca las variables que no están en su lista de paso). El resto de la config (`DB_DATABASE`, sesión, Sanctum) sí funciona por `getenv()`.
+- `.env.<APP_ENV>`: con `APP_ENV=e2e`, si existiera `.env.e2e` Laravel lo cargaría en lugar de `.env`; hoy no existe y no hace falta (las variables del proceso ganan igual).
+- `php -S` en Windows atiende de a una request (`PHP_CLI_SERVER_WORKERS` no funciona en Windows): por eso los tests de un runner van en serie y el paralelo es **entre runners**.
+
+## Variables
+
+| Variable                                                              | Default                               | Para qué                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_SUFFIX`                                                          | `a`                                   | Sufijo del runner (`[a-z0-9]{1,16}`): base `avalautoparts_e2e_<sufijo>`, host `<sufijo>.e2e.localhost`, carpeta `.e2e-real/<sufijo>`, cookie y prefijo de cache.                                                                                                    |
+| `E2E_PASSWORD`                                                        | una al azar por corrida               | Contraseña de los usuarios `<rol>@e2e.test`. Sin valor se genera una nueva en cada corrida (no hay contraseñas fijas en el repo, y si el backend apuntara a otra base el login falla en vez de dar verde). Pasala fija solo para entrar a mano a una corrida local. |
+| `E2E_BACKEND_PORT` / `E2E_FRONT_PORT`                                 | uno libre                             | Puertos del backend y del front.                                                                                                                                                                                                                                    |
+| `E2E_BASE_PATH`                                                       | `/aval/`                              | Base path del build (staging sirve bajo una subcarpeta). `/` para la raíz. En Git Bash: `MSYS_NO_PATHCONV=1`, si no convierte `/` en una ruta de Windows.                                                                                                           |
+| `E2E_FRONT_HOST`                                                      | `<sufijo>.e2e.localhost`              | Host del front. Chromium resuelve `*.localhost` solo; el host propio hace que la cookie de un runner nunca viaje a otro.                                                                                                                                            |
+| `E2E_BACKEND_DIR`                                                     | `../avalautoparts_backend`            | Dónde está el backend.                                                                                                                                                                                                                                              |
+| `E2E_DB_HOST` / `E2E_DB_PORT` / `E2E_DB_USERNAME` / `E2E_DB_PASSWORD` | `127.0.0.1` / `3306` / `root` / vacío | MySQL.                                                                                                                                                                                                                                                              |
+
+## Varios runners en paralelo (uno por rol)
+
+Cada runner es una instancia completa: su base, su backend, su front, su storage, su cookie. Se lanzan a la vez con sufijos distintos (los puertos libres se eligen solos, o se fijan con la tabla del plan §4.2):
+
+```bash
+# Git Bash
+E2E_SUFFIX=ven E2E_BACKEND_PORT=8104 E2E_FRONT_PORT=5204 npm run e2e:real &
+E2E_SUFFIX=sis E2E_BACKEND_PORT=8108 E2E_FRONT_PORT=5208 npm run e2e:real &
+wait
+```
+
+```powershell
+# PowerShell
+Start-Job { $env:E2E_SUFFIX='ven'; Set-Location $using:PWD; npm run e2e:real }
+Start-Job { $env:E2E_SUFFIX='sis'; Set-Location $using:PWD; npm run e2e:real }
+Get-Job | Wait-Job | Receive-Job
+```
+
+Dos corridas con el **mismo** sufijo a la vez se pisan la base: un sufijo, un runner.
+
+## Qué cubre hoy (`e2e-real/identidad.spec.ts`)
+
+Entrar con usuario + contraseña + sucursal; el menú muestra solo lo permitido (el vendedor no ve **Permisos** y la dirección muestra "sin permiso"; el administrador del sistema lo ve y abre el panel con la matriz real); cambiar de sucursal desde el menú (y que sobreviva a recargar); cerrar sesión vuelve a entrar; contraseña equivocada muestra el mensaje del servidor; un usuario sin la sucursal no entra en ella y sí en la suya. Cada test falla ante un error de consola, un error de la página o una respuesta 5xx (`e2e-real/support/test.ts`).
+
+No corre en CI (necesita el backend): se corre en local o en la máquina de QA antes de la puerta de staging.

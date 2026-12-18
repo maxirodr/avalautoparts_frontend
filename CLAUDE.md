@@ -27,6 +27,7 @@ npm run lint        # eslint, 0 warnings
 npm run test        # vitest (unit + componentes)
 npm run build
 npm run e2e         # playwright: proyectos "escritorio" y "celular" (Pixel 7); levanta build + preview
+npm run e2e:real    # e2e contra el backend real (base avalautoparts_e2e_<sufijo>): docs/e2e-real.md
 ```
 
 Primera vez con Playwright: `npx playwright install chromium`.
@@ -74,4 +75,4 @@ Nombres del dominio: `C:\NexoSmart\Projects\avalautoparts_backend\docs\adr\ADR-0
 
 Borradores: siempre por usuario (`useDraftRef(tipo, clave)` → clave local `borrador:{user}:{tipo}:{clave}`); `useDraftAutosave` guarda local con debounce y sube al servidor cada 5 s con `version` (un 409 conserva lo local y devuelve `syncMessage`). Al confirmar la carga, `discardDraft`.
 
-E2E: el backend se simula con `page.route` (`e2e/support/mockApi.ts`); no hace falta backend levantado.
+E2E: en `e2e/` el backend se simula con `page.route` (`e2e/support/mockApi.ts`); no hace falta backend levantado. En `e2e-real/` no se simula nada: `npm run e2e:real` crea y siembra la base e2e del runner, levanta backend y front y corre contra el Laravel real (`docs/e2e-real.md`). Nunca `page.route` en `e2e-real/`.
