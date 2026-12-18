@@ -1,0 +1,86 @@
+.mi-cuenta {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.mi-cuenta__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+}
+
+.mi-cuenta__header h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mi-cuenta__header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.mi-cuenta__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.mi-cuenta__datos,
+.mi-cuenta__roles {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mi-cuenta__subtitulo {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.mi-cuenta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap-min);
+}
+
+.mi-cuenta__acciones .button {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mi-cuenta__nota {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.mi-cuenta__aviso {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-chip-bg);
+  color: var(--color-chip-text);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

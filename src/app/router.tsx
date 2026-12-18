@@ -1,20 +1,37 @@
 import { createBrowserRouter } from 'react-router'
+import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
+import { RequireSession } from '@/features/identidad/session/RequireSession'
 import { AppLayout } from '@/shared/layout/AppLayout'
+import { AppHeader } from './layout/AppHeader'
 import { InicioPage } from './routes/InicioPage'
 import { NotFoundPage } from './routes/NotFoundPage'
 import { RouteErrorBoundary } from './routes/RouteErrorBoundary'
 
 /**
  * Cada feature suma sus rutas acá con `lazy` (code splitting por módulo) y envuelve
- * cada pantalla en <RequirePermission permission="modulo.accion">.
+ * cada pantalla en <RequirePermission permission="modulo.accion">. Todas las rutas son
+ * relativas al `basename`: la app se sirve bajo una subcarpeta (BASE_URL).
  */
-export const router = createBrowserRouter([
-  {
-    element: <AppLayout />,
-    errorElement: <RouteErrorBoundary />,
-    children: [
-      { index: true, element: <InicioPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-], { basename: import.meta.env.BASE_URL })
+export const router = createBrowserRouter(
+  [
+    {
+      errorElement: <RouteErrorBoundary />,
+      children: [
+        ...identidadPublicRoutes,
+        {
+          element: (
+            <RequireSession>
+              <AppLayout header={<AppHeader />} />
+            </RequireSession>
+          ),
+          children: [
+            { index: true, element: <InicioPage /> },
+            ...identidadAppRoutes,
+            { path: '*', element: <NotFoundPage /> },
+          ],
+        },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL },
+)
