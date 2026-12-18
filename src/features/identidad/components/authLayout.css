@@ -96,6 +96,7 @@
 
   .auth__card {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
     border: 0;
     border-radius: 0;
   }

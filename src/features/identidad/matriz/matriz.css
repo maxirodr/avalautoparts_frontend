@@ -1,0 +1,180 @@
+.matriz {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.matriz__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.matriz__header h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.matriz__bajada {
+  flex: 1 1 20rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.matriz__estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.matriz__scroll {
+  max-height: 70dvh;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.matriz__scroll:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+}
+
+.matriz__tabla {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+}
+
+.matriz__tabla th,
+.matriz__tabla td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-3);
+}
+
+.matriz__tabla thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-surface-muted);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.matriz__esquina,
+.matriz__permiso,
+.matriz__grupo th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--color-surface);
+}
+
+.matriz__tabla thead .matriz__esquina {
+  z-index: 3;
+  min-width: 16rem;
+}
+
+.matriz__rol {
+  min-width: 8rem;
+  text-align: center;
+}
+
+.matriz__rol-boton {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding: var(--space-1);
+  border: 1px dashed transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.matriz__rol-boton:hover,
+.matriz__rol-boton:focus-visible {
+  border-color: var(--color-border-strong);
+}
+
+.matriz__marca,
+.matriz__nota {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.matriz__nota {
+  margin-left: var(--space-2);
+}
+
+.matriz__grupo th {
+  padding-top: var(--space-3);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.matriz__permiso {
+  font-weight: 400;
+}
+
+.matriz__candado {
+  width: 1em;
+  height: 1em;
+  margin-right: var(--space-2);
+  vertical-align: -0.1em;
+}
+
+.matriz__celda {
+  text-align: center;
+}
+
+.matriz__celda input {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: calc((var(--touch-target-min) - 1.75rem) / 2) 0;
+  cursor: pointer;
+}
+
+.matriz__celda input:disabled {
+  cursor: not-allowed;
+}
+
+.matriz__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap-min);
+}
+
+.matriz__acciones .button,
+.matriz__guardar {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.matriz__pie {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Celular: la primera columna más angosta para que se vean los roles al lado. */
+@media (max-width: 47.99rem) {
+  .matriz__tabla thead .matriz__esquina,
+  .matriz__permiso {
+    min-width: 0;
+    max-width: 10rem;
+  }
+
+  .matriz__rol {
+    min-width: 6.5rem;
+  }
+}

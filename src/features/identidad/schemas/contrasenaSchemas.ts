@@ -17,7 +17,7 @@ const noCoinciden = {
 }
 
 export const olvidoSchema = z.object({
-  email: z.email('Escribí un correo válido.'),
+  email: z.email('Revisá el correo: no tiene la forma nombre@dominio.').max(190),
 })
 
 export const restablecerSchema = z

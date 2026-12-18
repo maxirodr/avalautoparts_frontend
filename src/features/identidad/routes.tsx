@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { RequirePermission } from '@/app/guards/RequirePermission'
 import { LoginPage } from './pages/LoginPage'
 import { OlvideContrasenaPage } from './pages/OlvideContrasenaPage'
 import { RecuperarContrasenaPage } from './pages/RecuperarContrasenaPage'
@@ -15,5 +16,18 @@ export const identidadAppRoutes: RouteObject[] = [
   {
     path: 'mi-cuenta',
     lazy: async () => ({ Component: (await import('./pages/MiCuentaPage')).MiCuentaPage }),
+  },
+  {
+    path: 'permisos',
+    lazy: async () => {
+      const { MatrizPage } = await import('./matriz/MatrizPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="identidad.roles">
+            <MatrizPage />
+          </RequirePermission>
+        ),
+      }
+    },
   },
 ]

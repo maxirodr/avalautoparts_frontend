@@ -5,7 +5,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   label: string
   /** Mensaje de error del campo (de zod o del backend). */
   error?: string | undefined
-  hint?: string
+  hint?: string | undefined
   ref?: Ref<HTMLInputElement>
 }
 

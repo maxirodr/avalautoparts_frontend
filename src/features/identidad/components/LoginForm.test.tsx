@@ -32,7 +32,7 @@ describe('LoginForm', () => {
 
     expect(await screen.findByText('Escribí tu usuario.')).toBeInTheDocument()
     expect(screen.getByText('Escribí tu contraseña.')).toBeInTheDocument()
-    expect(screen.getByText('Elegí la sucursal en la que vas a trabajar.')).toBeInTheDocument()
+    expect(screen.getByText('Elegí la sucursal en la que estás trabajando.')).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
