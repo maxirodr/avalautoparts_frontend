@@ -4,7 +4,7 @@ Ingreso, usuarios, roles, la matriz de permisos editable, registro de actividad,
 
 - **Documento del sistema:** §5 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.0, C.11.
 - **Permisos:** strings `identidad.<accion>` que define el backend (ej. `identidad.ver`). Nunca nombres de rol.
-- **Estado:** vacío (Sprint 0).
+- **Estado:** entrar, recuperar la contraseña, mi cuenta, menú de usuario, cambio de sucursal y panel de permisos (Entrega 1). Pendiente: usuarios, administradores de área, registro de actividad, franjas horarias.
 
 ## Estructura (crear al necesitarla)
 
@@ -20,4 +20,6 @@ identidad/
 
 ## Reglas del módulo
 
-_Se completan con la primera pantalla: qué decide el backend, qué carga es larga (borrador automático), qué se usa en el celular._
+- El backend decide credenciales, sucursal permitida, protegidos, roles fijos/de solo lectura y si un rol se puede borrar: el front muestra el mensaje del 422/403 tal cual.
+- La grilla manda la columna completa solo de los roles que cambiaron. Las filas muestran `descripcion`, nunca la clave del permiso.
+- El login es para el celular con guantes: controles de 64px; la última sucursal queda recordada en el equipo.

@@ -68,6 +68,10 @@ Nombres del dominio: `C:\NexoSmart\Projects\avalautoparts_backend\docs\adr\ADR-0
 12. **Sin librerías de UI pesadas** para un solo componente: se escribe el componente. Estilos con CSS + tokens, nunca valores sueltos.
 13. Tests con nombres que digan la regla. Cada feature: al menos un test funcional y un E2E del camino feliz.
 
-## Sesión (pendiente de Identidad, Entrega 1)
+## Sesión
 
-No hay login todavía. `SessionProvider` arranca en `anonymous`; el módulo Identidad leerá el usuario autenticado y llamará a `useSessionActions().signIn(permisos)`. Cualquier 401 (o 419 que persiste tras renovar el CSRF) dispara `notifySessionExpired()` y la sesión vuelve a `anonymous`.
+`IdentidadSession` (features/identidad/session) pide `identidad/me` al abrir la app: con sesión llama a `signIn(permisos)` y expone el perfil con `usePerfil()`; sin sesión, `RequireSession` manda a `/entrar` (relativo al basename). Cualquier 401 (o 419 que persiste tras renovar el CSRF) dispara `notifySessionExpired()` y vuelve a entrar. Cerrar sesión sube primero los borradores locales del usuario (`uploadUserDrafts`) y los borra del equipo.
+
+Borradores: siempre por usuario (`useDraftRef(tipo, clave)` → clave local `borrador:{user}:{tipo}:{clave}`); `useDraftAutosave` guarda local con debounce y sube al servidor cada 5 s con `version` (un 409 conserva lo local y devuelve `syncMessage`). Al confirmar la carga, `discardDraft`.
+
+E2E: el backend se simula con `page.route` (`e2e/support/mockApi.ts`); no hace falta backend levantado.
