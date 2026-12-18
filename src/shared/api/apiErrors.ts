@@ -12,14 +12,41 @@ export class ApiError extends Error {
   }
 }
 
-/** 422: errores de validación por campo, listos para pasarlos al formulario. */
+/**
+ * 422: errores de validación por campo, listos para pasarlos al formulario. Si lo rechazó una
+ * regla de negocio, `rule` trae su nombre (`regla`) y `message` el texto para la persona.
+ */
 export class ValidationError extends ApiError {
   override readonly name = 'ValidationError'
   readonly fieldErrors: FieldErrors
+  readonly rule: string | null
 
-  constructor(message: string, fieldErrors: FieldErrors) {
+  constructor(message: string, fieldErrors: FieldErrors, rule: string | null = null) {
     super(422, message)
     this.fieldErrors = fieldErrors
+    this.rule = rule
+  }
+}
+
+/** 409: otro (otra pestaña, otra persona) guardó primero. `version` es la vigente en el servidor. */
+export class ConflictError extends ApiError {
+  override readonly name = 'ConflictError'
+  readonly version: number | null
+
+  constructor(message: string, version: number | null) {
+    super(409, message)
+    this.version = version
+  }
+}
+
+/** 429: demasiados intentos seguidos. `retryAfterSeconds` sale del header `Retry-After`. */
+export class ThrottledError extends ApiError {
+  override readonly name = 'ThrottledError'
+  readonly retryAfterSeconds: number | null
+
+  constructor(message: string, retryAfterSeconds: number | null) {
+    super(429, message)
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 

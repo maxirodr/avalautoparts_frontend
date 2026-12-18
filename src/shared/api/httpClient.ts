@@ -1,16 +1,10 @@
 import type { z } from 'zod'
-import {
-  ApiError,
-  ForbiddenError,
-  NetworkError,
-  ResponseShapeError,
-  SessionExpiredError,
-  ValidationError,
-} from './apiErrors'
+import { NetworkError, ResponseShapeError, SessionExpiredError } from './apiErrors'
 import { API_PREFIX, apiBaseUrl } from './config'
 import { ensureCsrfCookie, readXsrfToken, resetCsrfCookie } from './csrf'
-import { errorEnvelopeSchema, successEnvelopeSchema, type ApiSuccess } from './envelope'
+import { successEnvelopeSchema, type ApiSuccess } from './envelope'
 import { notifySessionExpired } from './sessionEvents'
+import { CSRF_TOKEN_MISMATCH, toApiError } from './toApiError'
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
@@ -21,8 +15,6 @@ export interface ApiRequestOptions<TData> {
   body?: unknown
   signal?: AbortSignal
 }
-
-const CSRF_TOKEN_MISMATCH = 419
 
 function isMutation(method: HttpMethod): boolean {
   return method !== 'GET'
@@ -67,24 +59,6 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-function toApiError(status: number, payload: unknown): ApiError {
-  const parsed = errorEnvelopeSchema.safeParse(payload)
-  const envelope = parsed.success ? parsed.data : {}
-  const message = envelope.message ?? `Error HTTP ${status}`
-
-  switch (status) {
-    case 401:
-    case CSRF_TOKEN_MISMATCH:
-      return new SessionExpiredError(status, message)
-    case 403:
-      return new ForbiddenError(status, message)
-    case 422:
-      return new ValidationError(message, envelope.errors ?? {})
-    default:
-      return new ApiError(status, message)
-  }
-}
-
 /**
  * Único punto de salida hacia la API `/api/v1`. Valida la respuesta con zod en el borde
  * y traduce los errores HTTP a clases tipadas (ver `apiErrors.ts`).
@@ -103,7 +77,7 @@ export async function apiRequest<TData>(
   const payload = await readJson(response)
 
   if (!response.ok) {
-    const error = toApiError(response.status, payload)
+    const error = toApiError(response.status, payload, response.headers)
     if (error instanceof SessionExpiredError) notifySessionExpired()
     throw error
   }

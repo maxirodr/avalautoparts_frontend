@@ -13,10 +13,13 @@ export interface ApiSuccess<TData> {
   message: string | null
 }
 
-/** Sobre de error del backend: `{ message, errors }` (formato de Laravel). */
+/**
+ * Sobre de error del backend: `{ message, errors }`. `errors` trae listas de mensajes por campo
+ * (validación), `regla` (regla de negocio) o `conflicto` + `version` (409): lo lee `httpClient`.
+ */
 export const errorEnvelopeSchema = z.object({
   message: z.string().optional(),
-  errors: z.record(z.string(), z.array(z.string())).optional(),
+  errors: z.record(z.string(), z.unknown()).optional(),
 })
 
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>
