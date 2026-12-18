@@ -1,0 +1,63 @@
+/**
+ * `npm run e2e:real [-- <args de playwright>]`: e2e contra el backend real, sin simular la API.
+ * Crea y siembra la base e2e del runner, levanta backend y front, corre Playwright y baja todo.
+ * Variables: ver docs/e2e-real.md.
+ */
+import type { ChildProcess } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { prepareBackend, startBackend } from './backend.ts'
+import { readConfig } from './config.ts'
+import { startFrontend } from './frontend.ts'
+import { log, runInherit, stopService } from './processes.ts'
+
+const frontendDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const services: ChildProcess[] = []
+
+function teardown(): void {
+  for (const service of services.splice(0).reverse()) stopService(service)
+}
+
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+  process.on(signal, () => {
+    teardown()
+    process.exit(130)
+  })
+}
+
+async function main(): Promise<number> {
+  const config = await readConfig(frontendDir)
+  mkdirSync(config.logsDir, { recursive: true })
+  log(`Runner "${config.suffix}" — base ${config.database} — backend ${config.backendDir}`)
+  if (config.passwordWasGenerated) log('E2E_PASSWORD no vino: se generó una para esta corrida')
+
+  prepareBackend(config)
+  services.push(await startBackend(config))
+  services.push(await startFrontend(config, frontendDir))
+
+  const playwright = resolve(frontendDir, 'node_modules/@playwright/test/cli.js')
+  return runInherit(
+    process.execPath,
+    [playwright, 'test', '--config', 'playwright.real.config.ts', ...process.argv.slice(2)],
+    {
+      cwd: frontendDir,
+      env: {
+        ...process.env,
+        E2E_REAL_BASE_URL: config.appUrl,
+        E2E_PASSWORD: config.password,
+        E2E_REAL_OUTPUT_DIR: resolve(config.workDir, 'test-results'),
+      },
+    },
+  )
+}
+
+let exitCode = 1
+try {
+  exitCode = await main()
+} catch (error) {
+  process.stderr.write(`[e2e:real] ${error instanceof Error ? error.message : String(error)}\n`)
+} finally {
+  teardown()
+}
+process.exit(exitCode)
