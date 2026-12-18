@@ -1,0 +1,27 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Entornos: nunca se versionan, salvo el ejemplo
+.env
+.env.*
+!.env.example
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude local
+.claude/settings.local.json
+.claude/bug-report.json

@@ -1,0 +1,19 @@
+.app-layout {
+  min-height: 100dvh;
+}
+
+.app-layout__main {
+  padding: var(--space-4);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
