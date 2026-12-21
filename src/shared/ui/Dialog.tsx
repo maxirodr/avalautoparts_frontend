@@ -7,13 +7,21 @@ interface DialogProps {
   onClose: () => void
   children: ReactNode
   description?: string
+  /** Cuando lo hecho ya quedó tomado, cerrar no cancela nada. */
+  closeLabel?: string
 }
 
 /**
  * Ventana emergente sobre la pantalla actual (§4: las cargas rápidas no hacen saltar de página).
  * Se cierra con Escape o con "Cancelar"; al abrir enfoca el primer campo.
  */
-export function Dialog({ title, onClose, children, description }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  description,
+  closeLabel = 'Cancelar',
+}: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDialogElement>(null)
@@ -52,7 +60,7 @@ export function Dialog({ title, onClose, children, description }: DialogProps) {
             {title}
           </h2>
           <Button className="button--link" onClick={onClose}>
-            Cancelar
+            {closeLabel}
           </Button>
         </header>
         {description === undefined ? null : (

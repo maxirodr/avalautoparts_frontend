@@ -16,11 +16,15 @@ export function createQueryClient(): QueryClient {
         retry: shouldRetry,
         staleTime: 30_000,
         refetchOnWindowFocus: true,
+        // Sin señal el pedido falla y se dice, en lugar de quedar cargando para siempre.
+        networkMode: 'always',
+        refetchOnReconnect: true,
       },
       mutations: {
         // Una mutación no se reintenta sola: la idempotencia la garantiza el backend,
         // pero el reintento lo decide el usuario.
         retry: false,
+        networkMode: 'always',
       },
     },
   })

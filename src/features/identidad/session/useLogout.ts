@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router'
 import { useSessionActions } from '@/app/permissions/SessionActionsContext'
 import { SessionExpiredError } from '@/shared/api/apiErrors'
 import { uploadUserDrafts } from '@/shared/forms/draftServer'
+import { borrarRespaldos } from '@/shared/offline/respaldo'
 import { logout } from '../api/identidadApi'
 import { usePerfil } from './PerfilContext'
+import { olvidarPerfil } from './perfilDelEquipo'
 import { RUTA_ENTRAR, type EstadoDeEntrada } from './navegacionDeSesion'
 
 /**
@@ -26,10 +28,12 @@ export function useLogout() {
         // Si la sesión ya había vencido, no hay nada que cerrar en el servidor.
         if (!(error instanceof SessionExpiredError)) throw error
       }
+      if (perfil !== null) await borrarRespaldos(perfil.uuid)
       return borradoresSinSubir
     },
     onSuccess: async (borradoresSinSubir) => {
       const state: EstadoDeEntrada = { saliendo: true, borradoresSinSubir }
+      olvidarPerfil()
       await navigate(RUTA_ENTRAR, { replace: true, state })
       signOut()
       queryClient.clear()
