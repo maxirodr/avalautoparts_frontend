@@ -6,5 +6,6 @@ export type Permission = `${string}.${string}`
 
 export type SessionState =
   | { status: 'loading' }
-  | { status: 'anonymous' }
+  /** `motivo`: por qué se cerró la sesión, si el servidor lo explicó. */
+  | { status: 'anonymous'; motivo?: string | null }
   | { status: 'authenticated'; permissions: ReadonlySet<Permission> }

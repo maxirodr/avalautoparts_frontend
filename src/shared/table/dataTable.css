@@ -72,3 +72,7 @@
     font-size: var(--font-size-sm);
   }
 }
+
+.data-table a {
+  color: inherit;
+}

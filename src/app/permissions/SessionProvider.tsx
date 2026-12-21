@@ -21,8 +21,13 @@ export function SessionProvider({
 
   useEffect(
     () =>
-      onSessionExpired(() => {
-        setSession({ status: 'anonymous' })
+      onSessionExpired((motivo) => {
+        // Varios pedidos pueden fallar juntos: vale lo que explicó el primero.
+        setSession((actual) =>
+          actual.status === 'anonymous' && motivo === null
+            ? actual
+            : { status: 'anonymous', motivo },
+        )
       }),
     [],
   )

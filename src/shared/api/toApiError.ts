@@ -1,5 +1,6 @@
 import {
   ApiError,
+  ConfirmationRequiredError,
   ConflictError,
   ForbiddenError,
   SessionExpiredError,
@@ -39,10 +40,11 @@ export function toApiError(status: number, payload: unknown, headers: Headers): 
   switch (status) {
     case 401:
     case CSRF_TOKEN_MISMATCH:
-      return new SessionExpiredError(status, message)
+      return new SessionExpiredError(status, message, 'acceso' in errors ? message : null)
     case 403:
       return new ForbiddenError(status, message)
     case 409:
+      if ('confirmacion' in errors) return new ConfirmationRequiredError(status, message)
       return new ConflictError(message, typeof errors.version === 'number' ? errors.version : null)
     case 422:
       return new ValidationError(

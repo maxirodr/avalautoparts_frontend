@@ -39,6 +39,11 @@ export class ConflictError extends ApiError {
   }
 }
 
+/** 409 que no es un choque: el servidor pregunta antes de seguir. Con el sí se manda `confirmado`. */
+export class ConfirmationRequiredError extends ApiError {
+  override readonly name = 'ConfirmationRequiredError'
+}
+
 /** 429: demasiados intentos seguidos. `retryAfterSeconds` sale del header `Retry-After`. */
 export class ThrottledError extends ApiError {
   override readonly name = 'ThrottledError'
@@ -53,6 +58,13 @@ export class ThrottledError extends ApiError {
 /** 401 (o 419 persistente): la sesión venció o nunca existió. */
 export class SessionExpiredError extends ApiError {
   override readonly name = 'SessionExpiredError'
+  /** Por qué se cerró, si el servidor lo explica (terminó su horario de acceso). */
+  readonly reason: string | null
+
+  constructor(status: number, message: string, reason: string | null = null) {
+    super(status, message)
+    this.reason = reason
+  }
 }
 
 /** 403: la sesión es válida pero el usuario no tiene el permiso. */

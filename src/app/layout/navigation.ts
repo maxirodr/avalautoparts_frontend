@@ -24,6 +24,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
+  { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
   { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
 ]

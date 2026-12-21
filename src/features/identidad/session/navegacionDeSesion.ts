@@ -9,6 +9,10 @@ export const RUTA_INICIO = '/'
 export const RUTA_PERMISOS = '/permisos'
 export const RUTA_USUARIOS = '/usuarios'
 export const RUTA_ACTIVIDAD = '/actividad'
+export const RUTA_HORARIOS = '/horarios-de-acceso'
+export const RUTA_AUTORIZACIONES = '/autorizaciones'
+export const rutaDeAutorizacion = (uuid: string) =>
+  `${RUTA_AUTORIZACIONES}/${encodeURIComponent(uuid)}`
 export const rutaDePersona = (uuid: string) => `${RUTA_USUARIOS}/${encodeURIComponent(uuid)}`
 
 /** Lo que viaja en `location.state` hacia la pantalla de entrar. */

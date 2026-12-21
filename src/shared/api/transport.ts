@@ -71,7 +71,7 @@ export async function send(path: string, input: RequestInput): Promise<Response>
   }
   if (!response.ok && response.status !== 304) {
     const error = toApiError(response.status, await readJson(response), response.headers)
-    if (error instanceof SessionExpiredError) notifySessionExpired()
+    if (error instanceof SessionExpiredError) notifySessionExpired(error.reason)
     throw error
   }
   return response

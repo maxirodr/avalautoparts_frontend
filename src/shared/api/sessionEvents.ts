@@ -1,4 +1,5 @@
-type Listener = () => void
+/** Recibe por qué se cerró, si el servidor lo explicó. */
+type Listener = (reason: string | null) => void
 
 const listeners = new Set<Listener>()
 
@@ -10,8 +11,8 @@ export function onSessionExpired(listener: Listener): () => void {
   }
 }
 
-export function notifySessionExpired(): void {
+export function notifySessionExpired(reason: string | null): void {
   listeners.forEach((listener) => {
-    listener()
+    listener(reason)
   })
 }

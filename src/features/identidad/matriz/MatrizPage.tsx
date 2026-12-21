@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
@@ -6,6 +7,7 @@ import { FormMessage } from '@/shared/ui/FormMessage'
 import { ErrorState } from '@/shared/ui/states/ErrorState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { AdministradoresDeAreaDialog } from '../areas/AdministradoresDeAreaDialog'
+import { RUTA_HORARIOS } from '../session/navegacionDeSesion'
 import { CombinarRolesDialog } from './CombinarRolesDialog'
 import { CrearRolDialog } from './CrearRolDialog'
 import { EditarRolDialog } from './EditarRolDialog'
@@ -33,6 +35,7 @@ export function MatrizPage() {
   const matriz = useMatriz()
   const guardar = useGuardarMatriz()
   const nombraAdministradores = useCan('identidad.delegar')
+  const defineHorarios = useCan('identidad.franjas')
   const [edicion, setEdicion] = useState<Edicion>({})
   const [ventana, setVentana] = useState<Ventana>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -112,6 +115,11 @@ export function MatrizPage() {
           >
             Nombrar un administrador de área
           </Button>
+        ) : null}
+        {defineHorarios ? (
+          <Link className="button-link" to={RUTA_HORARIOS}>
+            Horarios de acceso
+          </Link>
         ) : null}
       </div>
       <p className="matriz__pie">
