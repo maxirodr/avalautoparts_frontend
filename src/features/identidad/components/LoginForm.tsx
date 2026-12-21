@@ -1,18 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSessionActions } from '@/app/permissions/SessionActionsContext'
+import { ValidationError } from '@/shared/api/apiErrors'
+import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { SelectField } from '@/shared/ui/SelectField'
 import { TextField } from '@/shared/ui/TextField'
+import { CELULAR, useMediaQuery } from '@/shared/ui/useMediaQuery'
 import { login } from '../api/identidadApi'
 import type { Sucursal } from '../api/perfilSchema'
 import { loginSchema, type LoginValues } from '../schemas/loginSchema'
 import { RUTA_INICIO, RUTA_OLVIDE } from '../session/navegacionDeSesion'
 import { perfilQueryKey } from '../session/perfilQuery'
 import { leerUltimaSucursal, recordarSucursal } from '../session/ultimaSucursal'
-import { showServerError } from './serverError'
+import { SucursalDelEquipo } from './SucursalDelEquipo'
 
 interface LoginFormProps {
   sucursales: readonly Sucursal[]
@@ -33,6 +37,10 @@ export function LoginForm({ sucursales, destino }: LoginFormProps) {
     defaultValues: { usuario: '', password: '', sucursal: sucursalRecordada(sucursales) },
   })
   const { errors } = form.formState
+  const esCelular = useMediaQuery(CELULAR)
+  const [cambiando, setCambiando] = useState(false)
+  const recordada = sucursales.find(({ uuid }) => uuid === sucursalRecordada(sucursales))
+  const muestraRecordada = esCelular && recordada !== undefined && !cambiando
 
   const entrar = useMutation({
     mutationFn: login,
@@ -43,6 +51,8 @@ export function LoginForm({ sucursales, destino }: LoginFormProps) {
       await navigate(destino ?? RUTA_INICIO, { replace: true })
     },
     onError: (error) => {
+      // Si la rechazada es la sucursal, tiene que poder elegir otra.
+      if (error instanceof ValidationError && 'sucursal' in error.fieldErrors) setCambiando(true)
       showServerError(error, form.setError, ['usuario', 'password', 'sucursal'])
     },
   })
@@ -53,6 +63,14 @@ export function LoginForm({ sucursales, destino }: LoginFormProps) {
 
   return (
     <form className="auth__form" noValidate onSubmit={(event) => void onSubmit(event)}>
+      {muestraRecordada ? (
+        <SucursalDelEquipo
+          nombre={recordada.nombre}
+          onCambiar={() => {
+            setCambiando(true)
+          }}
+        />
+      ) : null}
       <TextField
         label="Usuario"
         autoComplete="username"
@@ -68,13 +86,15 @@ export function LoginForm({ sucursales, destino }: LoginFormProps) {
         error={errors.password?.message}
         {...form.register('password')}
       />
-      <SelectField
-        label="Sucursal"
-        placeholder="Elegí la sucursal"
-        options={sucursales.map(({ uuid, nombre }) => ({ value: uuid, label: nombre }))}
-        error={errors.sucursal?.message}
-        {...form.register('sucursal')}
-      />
+      {muestraRecordada ? null : (
+        <SelectField
+          label="Sucursal"
+          placeholder="Elegí la sucursal"
+          options={sucursales.map(({ uuid, nombre }) => ({ value: uuid, label: nombre }))}
+          error={errors.sucursal?.message}
+          {...form.register('sucursal')}
+        />
+      )}
       <FormMessage message={errors.root?.server?.message} />
       <Button
         type="submit"

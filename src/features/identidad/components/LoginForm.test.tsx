@@ -43,6 +43,19 @@ describe('LoginForm', () => {
     expect(screen.getByLabelText('Sucursal')).toHaveValue('suc-ruta')
   })
 
+  it('en el celular muestra arriba la sucursal recordada, y deja cambiarla', async () => {
+    const computadora = window.matchMedia('')
+    vi.spyOn(window, 'matchMedia').mockReturnValue(Object.assign(computadora, { matches: true }))
+    localStorage.setItem('aval:ultima-sucursal', 'suc-ruta')
+    renderLogin()
+
+    expect(screen.getByText('Ruta')).toBeVisible()
+    expect(screen.queryByLabelText('Sucursal')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la sucursal' }))
+    expect(screen.getByLabelText('Sucursal')).toHaveValue('suc-ruta')
+  })
+
   it('muestra el mensaje del servidor cuando el usuario o la contraseña no son correctos', async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 })).mockResolvedValueOnce(
       jsonResponse(422, {

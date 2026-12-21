@@ -87,6 +87,20 @@
   color: inherit;
 }
 
+.auth__sucursal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.04em;
+}
+
+.auth__sucursal strong {
+  text-transform: uppercase;
+}
+
 /* Celular del predio: con guantes, campos y botones grandes, sin el panel de marca. */
 @media (max-width: 47.99rem) {
   .auth {

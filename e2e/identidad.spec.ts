@@ -73,3 +73,40 @@ test('mi cuenta muestra mis roles y cerrar sesión vuelve a entrar', async ({ pa
   await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible()
 })
+
+test('la sucursal recordada: en el celular se ve arriba y se cambia; en la computadora sigue el campo', async ({
+  page,
+  isMobile,
+}) => {
+  await simularApi(page, { sesion: null, alEntrar: perfilVendedor() })
+  await page.addInitScript(() => {
+    localStorage.setItem('aval:ultima-sucursal', 'suc-ruta')
+  })
+  await page.goto('./entrar')
+  const campo = page.getByLabel('Sucursal')
+  const cambiar = page.getByRole('button', { name: 'Cambiar la sucursal' })
+
+  if (isMobile) {
+    await expect(campo).toHaveCount(0)
+    await cambiar.click()
+  }
+  await expect(cambiar).toHaveCount(0)
+  await expect(campo).toHaveValue('suc-ruta')
+})
+
+test('en el celular entra con la sucursal recordada sin elegirla de nuevo', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'En la computadora el campo está siempre a la vista.')
+  await simularApi(page, { sesion: null, alEntrar: perfilVendedor() })
+  await page.addInitScript(() => {
+    localStorage.setItem('aval:ultima-sucursal', 'suc-ruta')
+  })
+  await page.goto('./entrar')
+  await page.getByLabel('Usuario').fill('vendedora.prueba')
+  await page.getByLabel('Contraseña').fill(CLAVE_CORRECTA)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+
+  await expect(page.getByRole('button', { name: 'Vendedora Prueba · Ruta' })).toBeVisible()
+})
