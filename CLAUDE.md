@@ -75,4 +75,6 @@ Nombres del dominio: `C:\NexoSmart\Projects\avalautoparts_backend\docs\adr\ADR-0
 
 Borradores: siempre por usuario (`useDraftRef(tipo, clave)` → clave local `borrador:{user}:{tipo}:{clave}`); `useDraftAutosave` guarda local con debounce y sube al servidor cada 5 s con `version` (un 409 conserva lo local y devuelve `syncMessage`). Al confirmar la carga, `discardDraft`.
 
+Sin señal (`shared/offline`, ADR-006): lo que se carga en el predio va a una cola en IndexedDB con uuid propio (`encolar`) y `useEmisor` (en la barra) lo manda en orden, solo con la sesión de quien lo cargó. Red caída o 5xx se reintenta; un 4xx queda «sin enviar» con el mensaje del servidor hasta que la persona lo corrija o lo descarte. Las lecturas del predio usan `traerConRespaldo`. El service worker guarda solo la app, nunca respuestas de la API.
+
 E2E: en `e2e/` el backend se simula con `page.route` (`e2e/support/mockApi.ts`); no hace falta backend levantado. En `e2e-real/` no se simula nada: `npm run e2e:real` crea y siembra la base e2e del runner, levanta backend y front y corre contra el Laravel real (`docs/e2e-real.md`). Nunca `page.route` en `e2e-real/`.

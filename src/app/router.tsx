@@ -1,8 +1,11 @@
 import { createBrowserRouter } from 'react-router'
 import { avisosAppRoutes } from '@/features/avisos/routes'
+import { enviosAppRoutes } from '@/features/envios/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
 import { InicioPage } from '@/features/identidad/inicio/InicioPage'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
+import { predioAppRoutes } from '@/features/predio/routes'
+import { stockAppRoutes } from '@/features/stock/routes'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { AppHeader } from './layout/AppHeader'
 import { NotFoundPage } from './routes/NotFoundPage'
@@ -28,6 +31,9 @@ export const router = createBrowserRouter(
           children: [
             { index: true, element: <InicioPage /> },
             ...avisosAppRoutes,
+            ...enviosAppRoutes,
+            ...predioAppRoutes,
+            ...stockAppRoutes,
             ...identidadAppRoutes,
             { path: '*', element: <NotFoundPage /> },
           ],

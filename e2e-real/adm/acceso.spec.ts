@@ -1,9 +1,9 @@
-import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
+import { probarAccesoDelRol, SIN_PERMISO, predioYStockSalvo } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.adm, {
   abre: 'Mi día',
   accesos: [],
-  menu: ['Inicio'],
-  sinPermiso: SIN_PERMISO,
+  menu: ['Inicio', 'Recepciones del día'],
+  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('recepciones')],
 })

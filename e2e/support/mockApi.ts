@@ -17,7 +17,8 @@ export function responder(route: Route, status: number, body: unknown) {
 
 function cuerpo(route: Route): unknown {
   const raw = route.request().postData()
-  return raw === null ? null : JSON.parse(raw)
+  // Las fotos viajan como formulario: no hay JSON que leer.
+  return raw?.startsWith('{') === true ? JSON.parse(raw) : null
 }
 
 function campo(body: unknown, nombre: string): unknown {
@@ -33,7 +34,10 @@ export async function simularApi(page: Page, api: ApiSimulada): Promise<void> {
     const clave = `${request.method()} ${ruta}`
     const body = cuerpo(route)
 
-    const manejador = api.extra?.[clave]
+    // Lo que nace en el celular trae un uuid distinto cada vez: se simula con `:uuid`.
+    const manejador =
+      api.extra?.[clave] ??
+      api.extra?.[clave.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/, ':uuid')]
     if (manejador !== undefined) return manejador(route, body)
 
     switch (clave) {

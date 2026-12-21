@@ -14,6 +14,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
     locale: 'es-AR',
+    // La API se simula con page.route; el service worker se prueba aparte (sin-conexion.spec).
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },

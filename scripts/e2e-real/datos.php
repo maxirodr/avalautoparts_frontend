@@ -49,3 +49,5 @@ DB::table('plantillas_aviso')->insert([
     'created_at' => now(),
     'updated_at' => now(),
 ]);
+
+require __DIR__.'/datos-predio.php';

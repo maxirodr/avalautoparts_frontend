@@ -5,7 +5,7 @@ import { rutaDeApertura } from './destinosDeInicio'
 import { InicioPage } from './InicioPage'
 
 const usuarios = { clave: 'usuarios', nombre: 'Usuarios' }
-const sinPantalla = { clave: 'recepcion', nombre: 'Recepción' }
+const sinPantalla = { clave: 'sin_pantalla', nombre: 'Sin pantalla' }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -33,7 +33,7 @@ describe('InicioPage', () => {
       'href',
       '/usuarios',
     )
-    expect(screen.queryByText('Recepción')).toBeNull()
+    expect(screen.queryByText('Sin pantalla')).toBeNull()
     expect(
       screen.getByRole('link', { name: 'Pedidos esperando tu autorización 4' }),
     ).toHaveAttribute('href', '/autorizaciones')
