@@ -7,7 +7,12 @@ import type { FichaDelCaso } from '../api/fichaApi'
 import { useAvisoDePantalla } from '../componentes/avisoDePantalla'
 import { ChipDeEstado } from '../componentes/ChipDeEstado'
 import { nombreDelVehiculo, rpDelCaso } from '../componentes/nombreDelVehiculo'
-import { rutaDeAvisosDelCaso, rutaDelCaso, rutaDeDocumentos } from '../rutasDeCasos'
+import {
+  rutaDeAvisosDelCaso,
+  rutaDelCaso,
+  rutaDeDocumentos,
+  rutaDeTrasladosDelCaso,
+} from '../rutasDeCasos'
 import { useFichaDelCaso } from '../useCasos'
 import { SituacionDelCaso } from './SituacionDelCaso'
 import '../casos.css'
@@ -31,6 +36,7 @@ export function FichaDelCasoLayout() {
           Ficha
         </NavLink>
         <NavLink to={rutaDeDocumentos(uuid)}>Documentos y fotos</NavLink>
+        <NavLink to={rutaDeTrasladosDelCaso(uuid)}>Traslados</NavLink>
         <NavLink to={rutaDeAvisosDelCaso(uuid)}>Avisos al tramitador</NavLink>
       </nav>
       <FormMessage tone="success" message={aviso?.aviso} />

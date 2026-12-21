@@ -72,3 +72,16 @@ export function perfilAdministracion(): PerfilE2E {
     ],
   }
 }
+
+/** Quien organiza los movimientos: no abre los casos, solo los mueve. */
+export function perfilDeposito(): PerfilE2E {
+  return {
+    ...perfilVendedor(),
+    uuid: 'e2e-usuario-deposito',
+    nombre: 'Depósito Prueba',
+    usuario: 'deposito.prueba',
+    email: 'deposito@e2e.test',
+    roles: [{ uuid: 'rol-deposito', nombre: 'Depósito y logística' }],
+    permisos: ['casos.logistica'],
+  }
+}

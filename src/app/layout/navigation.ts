@@ -1,5 +1,5 @@
 import type { Permission } from '@/app/permissions/permission'
-import { PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
+import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -24,6 +24,7 @@ const con =
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
   { to: '/casos', label: 'Casos', isVisible: con(...PERMISOS_QUE_ABREN_CASOS) },
+  { to: '/logistica', label: 'Logística', isVisible: con(...PERMISOS_DE_LOGISTICA) },
   { to: '/companias', label: 'Compañías', isVisible: con('casos.companias') },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },

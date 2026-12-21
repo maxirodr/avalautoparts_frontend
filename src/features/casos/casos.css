@@ -372,3 +372,36 @@
 .casos-cuerpo {
   white-space: pre-line;
 }
+
+.casos-orden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.casos-orden .casos-subtitulo,
+.casos-tramos__detalle {
+  margin: 0;
+}
+
+.casos-tramos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-tramos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.casos-tramos__detalle {
+  color: var(--color-text-muted);
+}

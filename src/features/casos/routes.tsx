@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
-import { PERMISOS_QUE_ABREN_CASOS } from './permisosDeCasos'
+import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from './permisosDeCasos'
 
 /** Las pantallas de casos, cargadas a demanda. */
 export const casosAppRoutes: RouteObject[] = [
@@ -73,8 +73,67 @@ export const casosAppRoutes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./ficha/DocumentosTab')).DocumentosTab }),
       },
       {
+        path: 'traslados',
+        lazy: async () => ({ Component: (await import('./traslados/TrasladosTab')).TrasladosTab }),
+      },
+      {
         path: 'avisos',
         lazy: async () => ({ Component: (await import('./ficha/AvisosTab')).AvisosTab }),
+      },
+    ],
+  },
+  {
+    path: 'logistica/bateas/:uuid',
+    lazy: async () => {
+      const { BateaPage } = await import('./traslados/BateaPage')
+      return {
+        Component: () => (
+          <RequirePermission permission={PERMISOS_DE_LOGISTICA}>
+            <BateaPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
+  {
+    path: 'logistica',
+    lazy: async () => {
+      const { LogisticaPage } = await import('./traslados/LogisticaPage')
+      return {
+        Component: () => (
+          <RequirePermission permission={PERMISOS_DE_LOGISTICA}>
+            <LogisticaPage />
+          </RequirePermission>
+        ),
+      }
+    },
+    children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import('./traslados/VehiculosTab')).VehiculosTab }),
+      },
+      {
+        path: 'traslados',
+        lazy: async () => ({
+          Component: (await import('./traslados/TrasladosEnCursoTab')).TrasladosEnCursoTab,
+        }),
+      },
+      {
+        path: 'bateas',
+        lazy: async () => ({ Component: (await import('./traslados/BateasTab')).BateasTab }),
+      },
+      {
+        path: 'transportes',
+        lazy: async () => {
+          const { TransportesTab } = await import('./traslados/TransportesTab')
+          return {
+            Component: () => (
+              <RequirePermission permission="casos.companias">
+                <TransportesTab />
+              </RequirePermission>
+            ),
+          }
+        },
       },
     ],
   },

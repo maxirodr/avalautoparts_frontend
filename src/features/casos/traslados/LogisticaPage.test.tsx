@@ -1,0 +1,107 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactElement } from 'react'
+import type { Permission } from '@/app/permissions/permission'
+import { perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
+import { ok, pagina, stubApi } from '@/test/stubApi'
+import { BateaPage } from './BateaPage'
+import { LogisticaPage } from './LogisticaPage'
+import { batea, lugares, otroParado, parado, transporte } from './trasladosDePrueba'
+import { TransportesTab } from './TransportesTab'
+import { VehiculosTab } from './VehiculosTab'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+const maestros = {
+  'GET /predio/ubicaciones': ok(lugares),
+  'GET /casos/transportes': pagina([transporte]),
+}
+function abrir(permisos: Permission[], solapa: ReactElement) {
+  renderWithProviders(<LogisticaPage />, {
+    perfil: { ...perfilDePrueba, permisos },
+    path: '/logistica',
+    entry: '/logistica',
+    children: solapa,
+  })
+}
+
+describe('Logística', () => {
+  it('arma una batea con dos vehículos: sale de donde están parados', async () => {
+    const llamadas = stubApi({
+      ...maestros,
+      'GET /casos/logistica/vehiculos': pagina([parado, otroParado]),
+      'POST /casos/bateas': ok(batea, 'Batea 3 armada.'),
+    })
+    abrir(['casos.logistica'], <VehiculosTab />)
+    await userEvent.click(await screen.findByRole('checkbox', { name: /ZZ999ZZ/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /ZZ888ZZ/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Armar una batea con 2 vehículos' }))
+
+    const ventana = within(screen.getByRole('dialog'))
+    expect(ventana.getByLabelText('Desde')).toHaveValue('ubi-1')
+    await userEvent.selectOptions(ventana.getByLabelText('Hasta'), 'Parque Industrial')
+    await userEvent.selectOptions(ventana.getByLabelText('Transporte'), 'Grúas Ficticias')
+    await userEvent.click(ventana.getByRole('button', { name: 'Armar la batea' }))
+
+    expect(await screen.findByText('Batea 3 armada.')).toBeVisible()
+    expect(llamadas.find(({ clave }) => clave === 'POST /casos/bateas')?.body).toMatchObject({
+      casos: ['caso-1', 'caso-2'],
+      origen: 'ubi-1',
+      destino: 'ubi-2',
+      transporte: 'tr-1',
+    })
+    expect(screen.queryByRole('link', { name: 'Transportes' })).toBeNull()
+  })
+
+  it('quien solo mira no puede mover nada', async () => {
+    stubApi({ ...maestros, 'GET /casos/logistica/vehiculos': pagina([parado]) })
+    abrir(['casos.ver'], <VehiculosTab />)
+    expect(await screen.findByRole('rowheader', { name: '4005' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Trasladar/ })).toBeNull()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('en la batea se carga el COT, y el costo no se ve si el servidor no lo manda', async () => {
+    const llamadas = stubApi({
+      ...maestros,
+      'GET /casos/bateas/ba-1': ok(batea),
+      'PUT /casos/bateas/ba-1': ok(batea, 'La batea quedó corregida.'),
+    })
+    renderWithProviders(<BateaPage />, {
+      perfil: { ...perfilDePrueba, permisos: ['casos.logistica'] },
+      path: '/logistica/bateas/:uuid',
+      entry: '/logistica/bateas/ba-1',
+    })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Batea 3' })).toBeVisible()
+    expect(screen.queryByText('Costo del viaje')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Corregir' }))
+    const ventana = within(screen.getByRole('dialog'))
+    await userEvent.type(ventana.getByLabelText(/COT/), '123456')
+    await userEvent.click(ventana.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByText('La batea quedó corregida.')).toBeVisible()
+    expect(llamadas.find(({ clave }) => clave.startsWith('PUT'))?.body).toMatchObject({
+      cot: '123456',
+    })
+  })
+
+  it('suma un transporte propio a la lista', async () => {
+    const llamadas = stubApi({
+      ...maestros,
+      'POST /casos/transportes': ok(transporte, 'El transporte quedó guardado.'),
+    })
+    abrir(['casos.companias', 'casos.ver'], <TransportesTab />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sumar un transporte' }))
+    const ventana = within(screen.getByRole('dialog'))
+    await userEvent.type(ventana.getByLabelText('Nombre o razón social'), 'Grúa de la casa')
+    await userEvent.selectOptions(ventana.getByLabelText('De quién es'), 'Propio')
+    await userEvent.click(ventana.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByText('El transporte quedó guardado.')).toBeVisible()
+    expect(llamadas.find(({ clave }) => clave.startsWith('POST'))?.body).toMatchObject({
+      razon_social: 'Grúa de la casa',
+      propio: true,
+      activo: true,
+    })
+  })
+})

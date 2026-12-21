@@ -9,3 +9,10 @@ export const rutaDeAvisosDelCaso = (uuid: string) => `${rutaDelCaso(uuid)}/aviso
 
 export const RUTA_COMPANIAS = '/companias'
 export const rutaDeCompania = (uuid: string) => `${RUTA_COMPANIAS}/${encodeURIComponent(uuid)}`
+export const rutaDeTrasladosDelCaso = (uuid: string) => `${rutaDelCaso(uuid)}/traslados`
+
+export const RUTA_LOGISTICA = '/logistica'
+export const RUTA_TRASLADOS = `${RUTA_LOGISTICA}/traslados`
+export const RUTA_BATEAS = `${RUTA_LOGISTICA}/bateas`
+export const RUTA_TRANSPORTES = `${RUTA_LOGISTICA}/transportes`
+export const rutaDeBatea = (uuid: string) => `${RUTA_BATEAS}/${encodeURIComponent(uuid)}`

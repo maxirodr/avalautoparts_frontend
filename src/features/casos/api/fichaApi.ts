@@ -7,6 +7,7 @@ import {
   itemSchema,
   opcionSchema,
 } from './comunes'
+import { posicionSchema, trasladoSchema } from './trasladosApi'
 
 const texto = z.string().nullable()
 
@@ -90,6 +91,8 @@ export const fichaSchema = z.object({
   documentos_faltantes: z.array(documentoFaltanteSchema),
   fotos: z.array(fotoSchema),
   movimientos: z.array(movimientoSchema),
+  posicion: posicionSchema.nullable(),
+  traslados: z.array(trasladoSchema),
   tramite: estadoSchema.nullable(),
   donde: texto,
 })

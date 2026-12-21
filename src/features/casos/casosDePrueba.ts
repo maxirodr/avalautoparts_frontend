@@ -165,6 +165,8 @@ export const fichaDelCaso: FichaDelCaso = {
       created_at: '2026-12-02T12:00:00Z',
     },
   ],
+  posicion: null,
+  traslados: [],
   movimientos: [
     {
       uuid: 'mov-1',
