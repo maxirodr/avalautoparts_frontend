@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { showServerError } from '../components/serverError'
+import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'

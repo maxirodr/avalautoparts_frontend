@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { ValidationError } from '@/shared/api/apiErrors'
-import { applyValidationErrors } from '@/shared/forms/applyValidationErrors'
+import { applyValidationErrors } from './applyValidationErrors'
 
 /**
  * Lleva el error del servidor al formulario: los 422 por campo a su campo; la regla de negocio,

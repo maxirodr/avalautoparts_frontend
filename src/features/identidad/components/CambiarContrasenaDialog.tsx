@@ -6,7 +6,7 @@ import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
 import { cambiarContrasena } from '../api/identidadApi'
 import { cambiarContrasenaSchema, MIN_PASSWORD } from '../schemas/contrasenaSchemas'
-import { showServerError } from './serverError'
+import { showServerError } from '@/shared/forms/showServerError'
 
 interface CambiarContrasenaDialogProps {
   onClose: () => void

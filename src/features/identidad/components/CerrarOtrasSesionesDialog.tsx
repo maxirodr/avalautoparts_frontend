@@ -6,7 +6,7 @@ import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
 import { cerrarOtrasSesiones } from '../api/identidadApi'
 import { confirmarConContrasenaSchema } from '../schemas/contrasenaSchemas'
-import { showServerError } from './serverError'
+import { showServerError } from '@/shared/forms/showServerError'
 
 interface CerrarOtrasSesionesDialogProps {
   onClose: () => void

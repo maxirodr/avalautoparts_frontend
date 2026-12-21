@@ -6,7 +6,7 @@ import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
 import { pedirRecuperacion } from '../api/identidadApi'
 import { AuthLayout } from '../components/AuthLayout'
-import { showServerError } from '../components/serverError'
+import { showServerError } from '@/shared/forms/showServerError'
 import { olvidoSchema, type OlvidoValues } from '../schemas/contrasenaSchemas'
 import { RUTA_ENTRAR } from '../session/navegacionDeSesion'
 

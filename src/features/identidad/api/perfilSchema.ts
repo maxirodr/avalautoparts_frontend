@@ -24,6 +24,8 @@ export const perfilSchema = z.object({
   sucursal: sucursalSchema.nullable(),
   sucursales: z.array(sucursalSchema),
   turno_vence_at: z.string().nullable(),
+  /** Administra a otras personas, por casillero o por área: habilita Usuarios. */
+  administra_personas: z.boolean(),
 })
 
 export type Perfil = z.infer<typeof perfilSchema>

@@ -11,6 +11,8 @@ import { DraftOwnerContext } from '@/shared/forms/draftRef'
 interface Options {
   perfil?: Perfil
   path?: string
+  /** La dirección con la que se entra, si `path` tiene parámetros. */
+  entry?: string
   /** Pantallas extra a las que se puede navegar (para verificar redirecciones). */
   otherRoutes?: Record<string, ReactElement>
 }
@@ -18,7 +20,7 @@ interface Options {
 /** Monta una pantalla con router en memoria, TanStack Query sin reintentos y la sesión dada. */
 export function renderWithProviders(
   ui: ReactElement,
-  { perfil, path = '/', otherRoutes = {} }: Options = {},
+  { perfil, path = '/', entry = path, otherRoutes = {} }: Options = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -32,7 +34,7 @@ export function renderWithProviders(
       { path, element: ui },
       ...Object.entries(otherRoutes).map(([routePath, element]) => ({ path: routePath, element })),
     ],
-    { initialEntries: [path] },
+    { initialEntries: [entry] },
   )
 
   const result = render(
@@ -62,6 +64,7 @@ export const perfilDePrueba: Perfil = {
     { uuid: 'suc-ruta', nombre: 'Ruta' },
   ],
   turno_vence_at: null,
+  administra_personas: false,
 }
 
 export function jsonResponse(status: number, body: unknown): Response {

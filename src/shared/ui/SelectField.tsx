@@ -4,6 +4,8 @@ import './field.css'
 export interface SelectOption {
   value: string
   label: string
+  /** Las opciones del mismo grupo van juntas bajo su título. */
+  group?: string
 }
 
 interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
@@ -41,11 +43,16 @@ export function SelectField({
         {...props}
       >
         {placeholder === undefined ? null : <option value="">{placeholder}</option>}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {[...new Set(options.map(({ group }) => group))].map((group) => {
+          const items = options.filter((option) => option.group === group)
+          return group === undefined ? (
+            <Options key="" items={items} />
+          ) : (
+            <optgroup key={group} label={group}>
+              <Options items={items} />
+            </optgroup>
+          )
+        })}
       </select>
       {error === undefined ? null : (
         <p id={errorId} className="field__error">
@@ -54,4 +61,12 @@ export function SelectField({
       )}
     </div>
   )
+}
+
+function Options({ items }: { items: readonly SelectOption[] }) {
+  return items.map(({ value, label }) => (
+    <option key={value} value={value}>
+      {label}
+    </option>
+  ))
 }

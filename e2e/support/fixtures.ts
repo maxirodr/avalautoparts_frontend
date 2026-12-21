@@ -17,6 +17,7 @@ export interface PerfilE2E {
   sucursal: { uuid: string; nombre: string } | null
   sucursales: { uuid: string; nombre: string }[]
   turno_vence_at: string | null
+  administra_personas: boolean
 }
 
 export function perfilVendedor(): PerfilE2E {
@@ -33,6 +34,7 @@ export function perfilVendedor(): PerfilE2E {
     sucursal: SUCURSALES[0] ?? null,
     sucursales: SUCURSALES,
     turno_vence_at: null,
+    administra_personas: false,
   }
 }
 

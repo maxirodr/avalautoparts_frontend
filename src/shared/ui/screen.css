@@ -1,0 +1,85 @@
+.screen {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.screen__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.screen__header h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.screen__lead {
+  flex: 1 1 20rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap-min);
+}
+
+.screen__actions .button,
+.screen__actions .button-link {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.screen__body {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.screen__main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.screen__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.screen__foot {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Un enlace que se ve como botón secundario (navega, no ejecuta). */
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.button-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 47.99rem) {
+  .screen__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

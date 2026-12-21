@@ -23,3 +23,18 @@ export const errorEnvelopeSchema = z.object({
 })
 
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>
+
+/** Sobre de un listado paginado: `{ data: [...], meta }`. */
+export function paginatedEnvelopeSchema<TItem>(itemSchema: z.ZodType<TItem>) {
+  return z.object({
+    data: z.array(itemSchema),
+    meta: z.object({ current_page: z.number(), last_page: z.number(), total: z.number() }),
+  })
+}
+
+export interface ApiPage<TItem> {
+  items: TItem[]
+  page: number
+  lastPage: number
+  total: number
+}

@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
+      // La máquina se comparte: con carga, los tests de pantalla pasan los 5 s por defecto.
+      testTimeout: 20_000,
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],

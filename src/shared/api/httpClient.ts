@@ -1,94 +1,81 @@
 import type { z } from 'zod'
-import { NetworkError, ResponseShapeError, SessionExpiredError } from './apiErrors'
-import { API_PREFIX, apiBaseUrl } from './config'
-import { ensureCsrfCookie, readXsrfToken, resetCsrfCookie } from './csrf'
-import { successEnvelopeSchema, type ApiSuccess } from './envelope'
-import { notifySessionExpired } from './sessionEvents'
-import { CSRF_TOKEN_MISMATCH, toApiError } from './toApiError'
+import { ResponseShapeError } from './apiErrors'
+import {
+  paginatedEnvelopeSchema,
+  successEnvelopeSchema,
+  type ApiPage,
+  type ApiSuccess,
+} from './envelope'
+import { readJson, send, type RequestInput } from './transport'
 
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-
-export interface ApiRequestOptions<TData> {
+export interface ApiRequestOptions<TData> extends RequestInput {
   /** Esquema de `data`. Para respuestas 204 usar `z.null()`. */
   schema: z.ZodType<TData>
-  method?: HttpMethod
-  body?: unknown
-  signal?: AbortSignal
 }
 
-function isMutation(method: HttpMethod): boolean {
-  return method !== 'GET'
-}
-
-async function send(path: string, method: HttpMethod, body: unknown, signal?: AbortSignal) {
-  const headers = new Headers({ Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' })
-  if (isMutation(method)) {
-    await ensureCsrfCookie()
-    const xsrfToken = readXsrfToken()
-    if (xsrfToken !== null) headers.set('X-XSRF-TOKEN', xsrfToken)
-  }
-  const isFormData = body instanceof FormData
-  if (body !== undefined && !isFormData) headers.set('Content-Type', 'application/json')
-
-  try {
-    return await fetch(`${apiBaseUrl}${API_PREFIX}${path}`, {
-      method,
-      headers,
-      credentials: 'include',
-      ...(signal === undefined ? {} : { signal }),
-      ...(body === undefined ? {} : { body: isFormData ? body : JSON.stringify(body) }),
-    })
-  } catch (error: unknown) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new NetworkError('No hay conexión con el servidor. Revisá la señal y reintentá.', {
-      cause: error,
-    })
-  }
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  if (response.status === 204) return { data: null }
-  const text = await response.text()
-  if (text === '') return {}
-  try {
-    return JSON.parse(text)
-  } catch (error: unknown) {
-    throw new ResponseShapeError(response.status, 'El servidor respondió algo que no es JSON.', {
-      cause: error,
-    })
-  }
+function parseWith<T>(schema: z.ZodType<T>, payload: unknown, status: number, path: string): T {
+  const parsed = schema.safeParse(payload)
+  if (parsed.success) return parsed.data
+  throw new ResponseShapeError(status, `La respuesta de ${path} no tiene la forma esperada.`, {
+    cause: parsed.error,
+  })
 }
 
 /**
- * Único punto de salida hacia la API `/api/v1`. Valida la respuesta con zod en el borde
+ * Salida hacia la API `/api/v1`. Valida la respuesta con zod en el borde
  * y traduce los errores HTTP a clases tipadas (ver `apiErrors.ts`).
  */
 export async function apiRequest<TData>(
   path: string,
-  { schema, method = 'GET', body, signal }: ApiRequestOptions<TData>,
+  { schema, ...input }: ApiRequestOptions<TData>,
 ): Promise<ApiSuccess<TData>> {
-  let response = await send(path, method, body, signal)
-
-  if (response.status === CSRF_TOKEN_MISMATCH && isMutation(method)) {
-    resetCsrfCookie()
-    response = await send(path, method, body, signal)
-  }
-
+  const response = await send(path, input)
   const payload = await readJson(response)
+  const parsed = parseWith(successEnvelopeSchema(schema), payload, response.status, path)
+  return { data: parsed.data, message: parsed.message ?? null }
+}
 
-  if (!response.ok) {
-    const error = toApiError(response.status, payload, response.headers)
-    if (error instanceof SessionExpiredError) notifySessionExpired()
-    throw error
-  }
+/** Un listado paginado del backend: los renglones y en qué página está. */
+export async function apiPage<TItem>(
+  path: string,
+  { itemSchema, signal }: { itemSchema: z.ZodType<TItem>; signal?: AbortSignal },
+): Promise<ApiPage<TItem>> {
+  const response = await send(path, { signal })
+  const payload = await readJson(response)
+  const { data, meta } = parseWith(
+    paginatedEnvelopeSchema(itemSchema),
+    payload,
+    response.status,
+    path,
+  )
+  return { items: data, page: meta.current_page, lastPage: meta.last_page, total: meta.total }
+}
 
-  const parsed = successEnvelopeSchema(schema).safeParse(payload)
-  if (!parsed.success) {
-    throw new ResponseShapeError(
-      response.status,
-      `La respuesta de ${method} ${path} no tiene la forma esperada.`,
-      { cause: parsed.error },
-    )
-  }
-  return { data: parsed.data.data, message: parsed.data.message ?? null }
+export interface ConditionalResult<TData> {
+  data: TData
+  etag: string | null
+}
+
+/** GET con ETag para los sondeos: si no cambió nada (304) devuelve lo que ya se tenía. */
+export async function apiConditional<TData>(
+  path: string,
+  {
+    schema,
+    previous,
+    signal,
+  }: {
+    schema: z.ZodType<TData>
+    previous: ConditionalResult<TData> | undefined
+    signal?: AbortSignal
+  },
+): Promise<ConditionalResult<TData>> {
+  const etag = previous?.etag ?? null
+  const response = await send(path, {
+    signal,
+    ...(etag === null ? {} : { headers: { 'If-None-Match': etag } }),
+  })
+  if (response.status === 304 && previous !== undefined) return previous
+  const payload = await readJson(response)
+  const { data } = parseWith(successEnvelopeSchema(schema), payload, response.status, path)
+  return { data, etag: response.headers.get('ETag') }
 }
