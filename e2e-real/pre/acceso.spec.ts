@@ -2,8 +2,8 @@ import { probarAccesoDelRol, SIN_PERMISO, predioYStockSalvo } from '../support/a
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.pre, {
-  abre: 'Mi día',
-  accesos: [],
+  abre: 'Recepción',
+  accesos: ['Recepción', 'Piezas sugeridas'],
   menu: ['Inicio', 'Recepción', 'Cambiar de lugar', 'Piezas sugeridas'],
   sinPermiso: [
     ...SIN_PERMISO,

@@ -3,8 +3,8 @@ import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
 probarAccesoDelRol(ROLES.ven, {
-  abre: 'Mi día',
-  accesos: [],
+  abre: 'Consulta de stock',
+  accesos: ['Consulta de stock'],
   menu: ['Inicio', 'Stock'],
   sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock')],
 })

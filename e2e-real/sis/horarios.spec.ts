@@ -39,7 +39,7 @@ test('con el horario cambiado, a quien estaba adentro se le cierra la sesión y 
   const otro = await browser.newContext()
   const buscador = await otro.newPage()
   await entrar(buscador, ROLES.bus)
-  await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
+  await expect(buscador.getByRole('heading', { level: 1, name: 'Consulta de stock' })).toBeVisible()
 
   // Una franja de un solo día, que no es ni hoy ni mañana: nunca está adentro.
   const otroDia = DIAS[(new Date().getDay() + 2) % 7] ?? 'Lunes'
@@ -64,7 +64,7 @@ test('con el horario cambiado, a quien estaba adentro se le cierra la sesión y 
   await deNuevo.getByRole('button', { name: 'Guardar el horario' }).click()
   await expect(page.getByRole('row', { name: /^Buscador/ })).toContainText('Cualquier horario')
   await entrar(buscador, ROLES.bus)
-  await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
+  await expect(buscador.getByRole('heading', { level: 1, name: 'Consulta de stock' })).toBeVisible()
   await otro.close()
 })
 
