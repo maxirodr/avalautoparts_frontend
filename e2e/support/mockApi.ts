@@ -16,8 +16,11 @@ export function responder(route: Route, status: number, body: unknown) {
 }
 
 function cuerpo(route: Route): unknown {
-  const raw = route.request().postData()
-  return raw === null ? null : JSON.parse(raw)
+  const request = route.request()
+  const raw = request.postData()
+  // Un archivo viaja como formulario: no es JSON.
+  const esJson = request.headers()['content-type']?.includes('json') === true
+  return raw === null || !esJson ? raw : JSON.parse(raw)
 }
 
 function campo(body: unknown, nombre: string): unknown {

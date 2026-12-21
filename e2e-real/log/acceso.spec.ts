@@ -1,9 +1,9 @@
-import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
+import { probarAccesoDelRol, SIN_PERMISO, SIN_TRAMITES } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.log, {
   abre: 'Mi día',
   accesos: [],
-  menu: ['Inicio'],
-  sinPermiso: SIN_PERMISO,
+  menu: ['Inicio', 'Obleas para pegar'],
+  sinPermiso: [...SIN_PERMISO, ...SIN_TRAMITES],
 })

@@ -3,6 +3,7 @@ import { avisosAppRoutes } from '@/features/avisos/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
 import { InicioPage } from '@/features/identidad/inicio/InicioPage'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
+import { tramitesAppRoutes } from '@/features/tramites/routes'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { AppHeader } from './layout/AppHeader'
 import { NotFoundPage } from './routes/NotFoundPage'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter(
             { index: true, element: <InicioPage /> },
             ...avisosAppRoutes,
             ...identidadAppRoutes,
+            ...tramitesAppRoutes,
             { path: '*', element: <NotFoundPage /> },
           ],
         },

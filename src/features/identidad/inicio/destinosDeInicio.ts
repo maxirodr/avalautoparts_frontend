@@ -1,4 +1,11 @@
 import {
+  RUTA_CATALOGO,
+  RUTA_OBLEAS,
+  RUTA_OBLEAS_PARA_PEGAR,
+  RUTA_TRAMITES,
+  RUTA_URGENTE,
+} from '@/features/tramites/rutasDeTramites'
+import {
   RUTA_ACTIVIDAD,
   RUTA_AUTORIZACIONES,
   RUTA_INICIO,
@@ -16,6 +23,11 @@ const DESTINOS: ReadonlyMap<string, string> = new Map([
   ['permisos', RUTA_PERMISOS],
   ['actividad', RUTA_ACTIVIDAD],
   ['autorizaciones_pendientes', RUTA_AUTORIZACIONES],
+  ['tramites', RUTA_TRAMITES],
+  ['obleas', RUTA_OBLEAS],
+  ['obleas_para_pegar', RUTA_OBLEAS_PARA_PEGAR],
+  ['catalogo_de_piezas', RUTA_CATALOGO],
+  ['pedir_urgente', RUTA_URGENTE],
 ])
 
 export const destinoDe = (clave: string): string | null => DESTINOS.get(clave) ?? null

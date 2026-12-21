@@ -17,6 +17,12 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['ventas.crear'])).not.toContain('Permisos')
   })
 
+  it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
+    expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
+    expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Obleas para pegar'])
+    expect(etiquetas(['tramites.autorizar_excepcion'])).toEqual(['Inicio', 'Trámites', 'Obleas'])
+  })
+
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {
     expect(etiquetas([], true)).toContain('Usuarios')
     expect(etiquetas(['identidad.roles'], false)).not.toContain('Usuarios')
