@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\Avisos\Contracts\Avisador;
 use App\Modules\Avisos\Contracts\AvisoParaPersonas;
+use App\Modules\Avisos\Contracts\RegistroMensajesPreseteados;
 use App\Modules\Avisos\Contracts\SujetoDelAviso;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -51,3 +52,5 @@ DB::table('plantillas_aviso')->insert([
 ]);
 
 require __DIR__.'/datos-predio.php';
+// Un texto de los que trae la importación del sistema actual, por la misma puerta: sin él no sale nada a la compañía.
+app(RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Documentación recibida', 'Hola, recibimos la documentación del vehículo {dominio}.');
