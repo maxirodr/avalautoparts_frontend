@@ -5,7 +5,6 @@ import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { Screen } from '@/shared/ui/Screen'
-import type { SelectOption } from '@/shared/ui/SelectField'
 import { SideFilter } from '@/shared/ui/SideFilter'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
@@ -13,7 +12,7 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { exportarActividad, type FiltrosDeActividad as Filtros } from './actividadApi'
 import { ActividadTabla } from './ActividadTabla'
 import { FiltrosDeActividad } from './FiltrosDeActividad'
-import { useActividad, usePersonasDelFiltro } from './useActividad'
+import { useActividad } from './useActividad'
 
 const TODA = 'toda'
 const INICIAL: Filtros = {
@@ -29,19 +28,14 @@ const INICIAL: Filtros = {
 export function ActividadPage() {
   const [filtros, setFiltros] = useState(INICIAL)
   const [pagina, setPagina] = useState(1)
-  const [persona, setPersona] = useState<SelectOption | null>(null)
   const actividad = useActividad(filtros, pagina)
   const exportar = useMutation({ mutationFn: exportarActividad })
   const registros = actividad.data?.items ?? []
-  const personas = usePersonasDelFiltro(registros, persona)
   const { error } = actividad
   const errorDeFechas = error instanceof ValidationError ? error.fieldErrors.hasta?.[0] : undefined
 
   const cambiar = (cambio: Partial<Filtros>) => {
     exportar.reset()
-    if (cambio.persona !== undefined) {
-      setPersona(personas.find(({ value }) => value === cambio.persona) ?? null)
-    }
     setFiltros({ ...filtros, ...cambio })
     setPagina(1)
   }
@@ -77,12 +71,7 @@ export function ActividadPage() {
         />
       }
     >
-      <FiltrosDeActividad
-        filtros={filtros}
-        personas={personas}
-        onChange={cambiar}
-        errorDeFechas={errorDeFechas}
-      />
+      <FiltrosDeActividad filtros={filtros} onChange={cambiar} errorDeFechas={errorDeFechas} />
       <FormMessage message={exportar.error?.message} />
       {actividad.isPending ? <LoadingState label="Cargando la actividad…" /> : null}
       {error !== null && errorDeFechas === undefined ? (

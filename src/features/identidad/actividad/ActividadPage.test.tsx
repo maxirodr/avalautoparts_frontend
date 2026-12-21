@@ -19,6 +19,10 @@ const registro = {
 }
 const lecturas = {
   [`GET ${RAIZ}`]: pagina([registro]),
+  [`GET ${RAIZ}/personas`]: ok([
+    { uuid: 'per-1', nombre: 'Persona Prueba' },
+    { uuid: 'per-2', nombre: 'Persona Sin Movimientos' },
+  ]),
   [`GET ${RAIZ}/acciones`]: ok([{ accion: 'auth.login', etiqueta: 'Entró al sistema' }]),
 }
 
@@ -27,19 +31,19 @@ afterEach(() => {
 })
 
 describe('ActividadPage', () => {
-  it('arranca en las excepciones y filtra por categoría y persona sin pedir el listado de Usuarios', async () => {
+  it('arranca en las excepciones y filtra por categoría y por cualquier persona, esté o no en lo que se ve', async () => {
     const llamadas = stubApi(lecturas)
     renderWithProviders(<ActividadPage />, { perfil: perfilDePrueba })
     expect(await screen.findByText('Centro · un celular Android · 127.0.0.1')).toBeVisible()
 
     await userEvent.click(screen.getByRole('button', { name: 'Ingresos al sistema' }))
-    await userEvent.selectOptions(screen.getByLabelText('Persona'), 'per-1')
+    await userEvent.selectOptions(screen.getByLabelText('Persona'), 'per-2')
 
     const consultas = llamadas.filter(({ clave }) => clave === `GET ${RAIZ}`)
     expect(consultas.map(({ query }) => [query.get('categoria'), query.get('persona')])).toEqual([
       ['excepciones', null],
       ['ingresos', null],
-      ['ingresos', 'per-1'],
+      ['ingresos', 'per-2'],
     ])
     expect(llamadas.some(({ clave }) => clave === 'GET /identidad/usuarios')).toBe(false)
   })

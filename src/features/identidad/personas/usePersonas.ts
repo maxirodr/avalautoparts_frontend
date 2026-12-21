@@ -14,12 +14,11 @@ import {
 export const personasQueryKey = ['identidad', 'personas'] as const
 const fichaKey = (uuid: string) => [...personasQueryKey, 'ficha', uuid] as const
 
-export function usePersonas(filtros: FiltrosDePersonas, enabled = true) {
+export function usePersonas(filtros: FiltrosDePersonas) {
   return useQuery({
     queryKey: [...personasQueryKey, 'listado', filtros],
     queryFn: () => fetchPersonas(filtros),
     placeholderData: keepPreviousData,
-    enabled,
   })
 }
 

@@ -32,6 +32,8 @@ test('filtra la actividad y baja el Excel con esos filtros', async ({ page }) =>
           meta: { current_page: 1, per_page: 25, total: data.length, last_page: 1 },
         })
       },
+      'GET /identidad/actividad/personas': (route) =>
+        responder(route, 200, { data: [REGISTRO.persona] }),
       'GET /identidad/actividad/acciones': (route) => responder(route, 200, { data: [] }),
       'GET /identidad/actividad/exportar': (route) => {
         exportado = new URL(route.request().url()).search

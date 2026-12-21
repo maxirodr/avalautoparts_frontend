@@ -1,34 +1,27 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { SelectOption } from '@/shared/ui/SelectField'
-import { usePersonas } from '../personas/usePersonas'
-import { usePerfil } from '../session/PerfilContext'
-import { fetchActividad, type FiltrosDeActividad, type Registro } from './actividadApi'
+import {
+  fetchAcciones,
+  fetchActividad,
+  fetchPersonasDelRegistro,
+  type FiltrosDeActividad,
+} from './actividadApi'
 
-export function useActividad(filtros: FiltrosDeActividad, page: number) {
-  return useQuery({
+export const useActividad = (filtros: FiltrosDeActividad, page: number) =>
+  useQuery({
     queryKey: ['identidad', 'actividad', 'listado', filtros, page],
     queryFn: () => fetchActividad(filtros, page),
     placeholderData: keepPreviousData,
   })
-}
 
-/**
- * Las personas del filtro. Quien administra personas las tiene todas; el resto (supervisión) no
- * puede pedir el listado, así que elige entre las que aparecen en lo que está viendo.
- */
-export function usePersonasDelFiltro(
-  registros: readonly Registro[],
-  elegida: SelectOption | null,
-): SelectOption[] {
-  const administra = usePerfil()?.administra_personas === true
-  const todas = usePersonas({ per_page: 100 }, administra)
-  const opciones = new Map<string, string>()
-  if (elegida !== null) opciones.set(elegida.value, elegida.label)
-  for (const { uuid, nombre } of todas.data?.items ?? []) opciones.set(uuid, nombre)
-  for (const { persona } of registros) {
-    if (persona !== null) opciones.set(persona.uuid, persona.nombre)
-  }
-  return [...opciones]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'es'))
-}
+export const useAcciones = () =>
+  useQuery({
+    queryKey: ['identidad', 'actividad', 'acciones'],
+    queryFn: async () => (await fetchAcciones()).data,
+  })
+
+/** Todas las personas, también las que ya no tienen acceso: lo que hicieron sigue en el registro. */
+export const usePersonasDelRegistro = () =>
+  useQuery({
+    queryKey: ['identidad', 'actividad', 'personas'],
+    queryFn: async () => (await fetchPersonasDelRegistro()).data,
+  })

@@ -1,29 +1,27 @@
-import { useQuery } from '@tanstack/react-query'
-import { SelectField, type SelectOption } from '@/shared/ui/SelectField'
+import { SelectField } from '@/shared/ui/SelectField'
 import { TextField } from '@/shared/ui/TextField'
-import { fetchAcciones, type FiltrosDeActividad as Filtros } from './actividadApi'
+import type { FiltrosDeActividad as Filtros } from './actividadApi'
+import { useAcciones, usePersonasDelRegistro } from './useActividad'
 
 interface FiltrosDeActividadProps {
   filtros: Filtros
-  personas: readonly SelectOption[]
   onChange: (cambio: Partial<Filtros>) => void
   /** El servidor rechazó las fechas. */
   errorDeFechas: string | undefined
 }
 
 export function FiltrosDeActividad(props: FiltrosDeActividadProps) {
-  const { filtros, personas, onChange, errorDeFechas } = props
-  const acciones = useQuery({
-    queryKey: ['identidad', 'actividad', 'acciones'],
-    queryFn: async () => (await fetchAcciones()).data,
-  })
+  const { filtros, onChange, errorDeFechas } = props
+  const acciones = useAcciones()
+  const personas = usePersonasDelRegistro()
 
   return (
     <div className="screen__filters">
       <SelectField
         label="Persona"
         placeholder="Todas"
-        options={personas}
+        options={(personas.data ?? []).map(({ uuid, nombre }) => ({ value: uuid, label: nombre }))}
+        error={personas.error?.message}
         value={filtros.persona}
         onChange={(event) => {
           onChange({ persona: event.target.value })
