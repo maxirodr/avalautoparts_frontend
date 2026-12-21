@@ -1,31 +1,28 @@
-import { NAV_ENTRIES, visibleNavEntries, type NavEntry } from './navigation'
+import type { Permission } from '@/app/permissions/permission'
+import { visibleNavEntries } from './navigation'
 
-const entries: NavEntry[] = [
-  { to: '/', label: 'Inicio', permission: null },
-  { to: '/permisos', label: 'Permisos', permission: 'identidad.roles' },
-  { to: '/ventas', label: 'Ventas', permission: 'ventas.ver' },
-]
+function etiquetas(permisos: Permission[], administraPersonas = false): string[] {
+  return visibleNavEntries({ permissions: new Set(permisos), administraPersonas }).map(
+    (entry) => entry.label,
+  )
+}
 
 describe('visibleNavEntries', () => {
-  it('muestra solo los accesos que el usuario puede usar', () => {
-    const visibles = visibleNavEntries(entries, {
-      status: 'authenticated',
-      permissions: new Set(['ventas.ver']),
-    })
+  it('sin permisos especiales solo muestra Inicio', () => {
+    expect(etiquetas(['ventas.crear'])).toEqual(['Inicio'])
+  })
 
-    expect(visibles.map((entry) => entry.label)).toEqual(['Inicio', 'Ventas'])
+  it('cada acceso aparece con su permiso', () => {
+    expect(etiquetas(['identidad.roles'])).toContain('Permisos')
+    expect(etiquetas(['ventas.crear'])).not.toContain('Permisos')
+  })
+
+  it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {
+    expect(etiquetas([], true)).toContain('Usuarios')
+    expect(etiquetas(['identidad.roles'], false)).not.toContain('Usuarios')
   })
 
   it('sin sesión no muestra ningún acceso', () => {
-    expect(visibleNavEntries(entries, { status: 'anonymous' })).toEqual([])
-    expect(visibleNavEntries(entries, { status: 'loading' })).toEqual([])
-  })
-
-  it('el menú real siempre tiene Inicio para cualquiera con sesión', () => {
-    const visibles = visibleNavEntries(NAV_ENTRIES, {
-      status: 'authenticated',
-      permissions: new Set(),
-    })
-    expect(visibles.map((entry) => entry.label)).toContain('Inicio')
+    expect(visibleNavEntries(null)).toEqual([])
   })
 })

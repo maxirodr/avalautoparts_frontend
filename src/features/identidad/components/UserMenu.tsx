@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { RUTA_AVISOS } from '@/features/avisos/rutasDeAvisos'
 import { Button } from '@/shared/ui/Button'
 import { usePerfil } from '../session/PerfilContext'
 import { RUTA_MI_CUENTA } from '../session/navegacionDeSesion'
@@ -60,6 +61,9 @@ export function UserMenu() {
           </div>
           <Link className="user-menu__item" to={RUTA_MI_CUENTA} onClick={cerrar}>
             Mi cuenta
+          </Link>
+          <Link className="user-menu__item" to={RUTA_AVISOS} onClick={cerrar}>
+            Avisos
           </Link>
           <button
             type="button"

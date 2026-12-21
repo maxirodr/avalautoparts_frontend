@@ -1,11 +1,22 @@
 import { NavLink } from 'react-router'
 import { useSessionState } from '@/app/permissions/PermissionsContext'
+import { Campana } from '@/features/avisos/components/Campana'
 import { UserMenu } from '@/features/identidad/components/UserMenu'
-import { NAV_ENTRIES, visibleNavEntries } from './navigation'
+import { usePerfil } from '@/features/identidad/session/PerfilContext'
+import { visibleNavEntries } from './navigation'
 import './appHeader.css'
 
 export function AppHeader() {
-  const entries = visibleNavEntries(NAV_ENTRIES, useSessionState())
+  const session = useSessionState()
+  const perfil = usePerfil()
+  const entries = visibleNavEntries(
+    session.status === 'authenticated'
+      ? {
+          permissions: session.permissions,
+          administraPersonas: perfil?.administra_personas === true,
+        }
+      : null,
+  )
 
   return (
     <header className="app-header">
@@ -23,6 +34,7 @@ export function AppHeader() {
           ))}
         </ul>
       </nav>
+      <Campana />
       <UserMenu />
     </header>
   )

@@ -1,0 +1,39 @@
+.campana {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  color: inherit;
+}
+
+.campana:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+.campana__icono {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.campana__cantidad {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.5rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-ink);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.aviso-cuerpo {
+  margin: 0;
+  font-weight: 400;
+  white-space: pre-line;
+}

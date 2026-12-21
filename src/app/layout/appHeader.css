@@ -49,3 +49,15 @@
   outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* En el celular la marca, los avisos y la cuenta van en una línea y el menú abajo, a todo el ancho. */
+@media (max-width: 47.99rem) {
+  .app-header__brand {
+    flex: 1;
+  }
+
+  .app-header__nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

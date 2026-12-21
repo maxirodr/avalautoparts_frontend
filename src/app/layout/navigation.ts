@@ -1,25 +1,34 @@
-import type { Permission, SessionState } from '@/app/permissions/permission'
+import type { Permission } from '@/app/permissions/permission'
+
+/** Lo que hace falta saber de la persona para armar su menú. */
+export interface NavAccess {
+  permissions: ReadonlySet<Permission>
+  /** Administra a otras personas, por casillero o por área (lo dice el servidor). */
+  administraPersonas: boolean
+}
 
 export interface NavEntry {
   to: string
   label: string
-  /** `null` = la ve cualquiera con sesión. */
-  permission: Permission | null
+  isVisible: (access: NavAccess) => boolean
 }
+
+const siempre = () => true
+const con =
+  (permission: Permission) =>
+  ({ permissions }: NavAccess) =>
+    permissions.has(permission)
 
 /** El menú principal. Cada módulo suma su entrada con el permiso que la habilita. */
 export const NAV_ENTRIES: readonly NavEntry[] = [
-  { to: '/', label: 'Inicio', permission: null },
-  { to: '/permisos', label: 'Permisos', permission: 'identidad.roles' },
+  { to: '/', label: 'Inicio', isVisible: siempre },
+  { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
+  { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
+  { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
+  { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
 ]
 
 /** Solo las entradas que el usuario puede usar: nunca se muestra un acceso que lleva a "sin permiso". */
-export function visibleNavEntries(
-  entries: readonly NavEntry[],
-  session: SessionState,
-): readonly NavEntry[] {
-  if (session.status !== 'authenticated') return []
-  return entries.filter(
-    (entry) => entry.permission === null || session.permissions.has(entry.permission),
-  )
+export function visibleNavEntries(access: NavAccess | null): readonly NavEntry[] {
+  return access === null ? [] : NAV_ENTRIES.filter((entry) => entry.isVisible(access))
 }

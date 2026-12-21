@@ -17,6 +17,33 @@ export const identidadAppRoutes: RouteObject[] = [
     path: 'mi-cuenta',
     lazy: async () => ({ Component: (await import('./pages/MiCuentaPage')).MiCuentaPage }),
   },
+  // Sin <RequirePermission>: también entra quien administra un área sin tener el casillero.
+  // Lo decide el servidor, y un 403 se muestra como «sin permiso».
+  {
+    path: 'usuarios',
+    lazy: async () => ({
+      Component: (await import('./personas/PersonasPage')).PersonasPage,
+    }),
+  },
+  {
+    path: 'usuarios/:uuid',
+    lazy: async () => ({
+      Component: (await import('./personas/PersonaPage')).PersonaPage,
+    }),
+  },
+  {
+    path: 'actividad',
+    lazy: async () => {
+      const { ActividadPage } = await import('./actividad/ActividadPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="identidad.ver_actividad">
+            <ActividadPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
   {
     path: 'permisos',
     lazy: async () => {

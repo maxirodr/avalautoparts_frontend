@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router'
+import { avisosAppRoutes } from '@/features/avisos/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
 import { AppLayout } from '@/shared/layout/AppLayout'
@@ -26,6 +27,7 @@ export const router = createBrowserRouter(
           ),
           children: [
             { index: true, element: <InicioPage /> },
+            ...avisosAppRoutes,
             ...identidadAppRoutes,
             { path: '*', element: <NotFoundPage /> },
           ],

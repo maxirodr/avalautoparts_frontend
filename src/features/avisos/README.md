@@ -3,8 +3,8 @@
 Avisos dentro del sistema para todos; correo opcional por usuario.
 
 - **Documento del sistema:** §4 (transversal) (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C.
-- **Permisos:** strings `avisos.<accion>` que define el backend (ej. `avisos.ver`). Nunca nombres de rol.
-- **Estado:** vacío (Sprint 0).
+- **Permisos:** `avisos.configurar` (correo de cada persona) y `parametros.editar` (textos); la bandeja es de cualquiera con sesión. Nunca nombres de rol.
+- **Estado:** campana, bandeja, avisos por correo (propio y de cada persona) y textos de los avisos (Entrega 1). Pendiente: a quién le llega cada aviso por compañía (espera al módulo Casos).
 
 ## Estructura (crear al necesitarla)
 
@@ -20,4 +20,6 @@ avisos/
 
 ## Reglas del módulo
 
-_Se completan con la primera pantalla: qué decide el backend, qué carga es larga (borrador automático), qué se usa en el celular._
+- La campana pregunta cada 30 s con el ETag anterior: un 304 deja lo que ya se veía.
+- Un aviso enlaza a su origen solo si la pantalla existe: cada módulo suma su destino en `origenDelAviso.ts`.
+- Lo que va entre llaves en un texto lo completa el servidor.

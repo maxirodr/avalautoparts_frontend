@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { MiCorreoDeAvisos } from '@/features/avisos/components/MiCorreoDeAvisos'
 import { Button } from '@/shared/ui/Button'
+import { Chip } from '@/shared/ui/Chip'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { SelectField } from '@/shared/ui/SelectField'
 import { TextField } from '@/shared/ui/TextField'
@@ -51,6 +53,8 @@ export function MiCuentaPage() {
           />
           <FormMessage message={cambiarSucursal.error?.message} />
           <FormMessage tone="success" message={cambiarSucursal.data?.message ?? aviso} />
+          <h2 className="mi-cuenta__subtitulo">Avisos</h2>
+          <MiCorreoDeAvisos />
           <h2 className="mi-cuenta__subtitulo">Seguridad</h2>
           <div className="mi-cuenta__acciones">
             <Button
@@ -73,8 +77,8 @@ export function MiCuentaPage() {
           <h2 className="mi-cuenta__subtitulo">Mis roles</h2>
           <ul className="chips" aria-label="Mis roles">
             {perfil.roles.map((rol) => (
-              <li key={rol.uuid} className="chip">
-                {rol.nombre}
+              <li key={rol.uuid}>
+                <Chip>{rol.nombre}</Chip>
               </li>
             ))}
           </ul>
