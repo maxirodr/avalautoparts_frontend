@@ -6,6 +6,10 @@ export const RUTA_OLVIDE = '/olvide-mi-contrasena'
 export const RUTA_RECUPERAR = '/recuperar-contrasena'
 export const RUTA_MI_CUENTA = '/mi-cuenta'
 export const RUTA_INICIO = '/'
+export const RUTA_PERMISOS = '/permisos'
+export const RUTA_USUARIOS = '/usuarios'
+export const RUTA_ACTIVIDAD = '/actividad'
+export const rutaDePersona = (uuid: string) => `${RUTA_USUARIOS}/${encodeURIComponent(uuid)}`
 
 /** Lo que viaja en `location.state` hacia la pantalla de entrar. */
 export const estadoDeEntradaSchema = z.object({

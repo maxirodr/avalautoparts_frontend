@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
+import { Chip } from '@/shared/ui/Chip'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { ErrorState } from '@/shared/ui/states/ErrorState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
+import { AdministradoresDeAreaDialog } from '../areas/AdministradoresDeAreaDialog'
 import { CombinarRolesDialog } from './CombinarRolesDialog'
 import { CrearRolDialog } from './CrearRolDialog'
 import { EditarRolDialog } from './EditarRolDialog'
@@ -13,7 +16,11 @@ import { useGuardarMatriz, useMatriz } from './useMatriz'
 import './matriz.css'
 
 type Ventana =
-  { tipo: 'crear' } | { tipo: 'combinar' } | { tipo: 'editar'; rol: RolDeMatriz } | null
+  | { tipo: 'crear' }
+  | { tipo: 'combinar' }
+  | { tipo: 'administradores' }
+  | { tipo: 'editar'; rol: RolDeMatriz }
+  | null
 
 function pendientes(cantidad: number): string {
   return cantidad === 1
@@ -25,6 +32,7 @@ function pendientes(cantidad: number): string {
 export function MatrizPage() {
   const matriz = useMatriz()
   const guardar = useGuardarMatriz()
+  const nombraAdministradores = useCan('identidad.delegar')
   const [edicion, setEdicion] = useState<Edicion>({})
   const [ventana, setVentana] = useState<Ventana>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -49,9 +57,7 @@ export function MatrizPage() {
         <h1 id="matriz-titulo">Panel de permisos</h1>
         <p className="matriz__bajada">Cambiar un permiso es marcar o desmarcar un casillero.</p>
         <div className="matriz__estado">
-          {matriz.data.es_administrador_general ? (
-            <span className="chip">Administrador general</span>
-          ) : null}
+          {matriz.data.es_administrador_general ? <Chip>Administrador general</Chip> : null}
           {cambios.length > 0 ? <span role="status">{pendientes(cambios.length)}</span> : null}
           <Button
             className="button--primary matriz__guardar"
@@ -98,6 +104,15 @@ export function MatrizPage() {
         >
           Dividir o combinar roles
         </Button>
+        {nombraAdministradores ? (
+          <Button
+            onClick={() => {
+              setVentana({ tipo: 'administradores' })
+            }}
+          >
+            Nombrar un administrador de área
+          </Button>
+        ) : null}
       </div>
       <p className="matriz__pie">
         Los roles se pueden dividir, combinar o crear de cero, incluido un colaborador externo con
@@ -108,6 +123,9 @@ export function MatrizPage() {
       ) : null}
       {ventana?.tipo === 'combinar' ? (
         <CombinarRolesDialog roles={matriz.data.roles} onClose={cerrarVentana} onDone={terminar} />
+      ) : null}
+      {ventana?.tipo === 'administradores' ? (
+        <AdministradoresDeAreaDialog onClose={cerrarVentana} onDone={terminar} />
       ) : null}
       {ventana?.tipo === 'editar' ? (
         <EditarRolDialog rol={ventana.rol} onClose={cerrarVentana} onDone={terminar} />

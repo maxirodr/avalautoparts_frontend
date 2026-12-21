@@ -79,7 +79,8 @@ export function manejadoresDeMatriz(matriz: MatrizSimulada, guardados: unknown[]
     'GET /identidad/matriz': (route: Route) => responder(route, 200, { data: matriz }),
     'PUT /identidad/matriz': (route: Route, body: unknown) => {
       guardados.push(body)
-      const roles: unknown = typeof body === 'object' && body !== null ? Reflect.get(body, 'roles') : null
+      const roles: unknown =
+        typeof body === 'object' && body !== null ? Reflect.get(body, 'roles') : null
       if (Array.isArray(roles)) {
         const cambios: unknown[] = roles
         for (const cambio of cambios) {
