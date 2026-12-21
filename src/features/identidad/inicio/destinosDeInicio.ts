@@ -1,0 +1,27 @@
+import {
+  RUTA_ACTIVIDAD,
+  RUTA_AUTORIZACIONES,
+  RUTA_INICIO,
+  RUTA_PERMISOS,
+  RUTA_USUARIOS,
+} from '../session/navegacionDeSesion'
+import type { Inicio } from './inicioApi'
+
+/**
+ * La pantalla de cada clave que manda el servidor. Cada módulo suma la suya cuando la pantalla
+ * existe: lo que no está acá no se dibuja como acceso.
+ */
+const DESTINOS: ReadonlyMap<string, string> = new Map([
+  ['usuarios', RUTA_USUARIOS],
+  ['permisos', RUTA_PERMISOS],
+  ['actividad', RUTA_ACTIVIDAD],
+  ['autorizaciones_pendientes', RUTA_AUTORIZACIONES],
+])
+
+export const destinoDe = (clave: string): string | null => DESTINOS.get(clave) ?? null
+
+/** Dónde se abre el sistema al entrar: la pantalla de su trabajo o, si no hay, el inicio. */
+export function rutaDeApertura(inicio: Inicio | undefined): string {
+  const abre = inicio?.abre ?? null
+  return (abre === null ? null : destinoDe(abre.clave)) ?? RUTA_INICIO
+}

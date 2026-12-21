@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { resetCsrfCookie } from '@/shared/api/csrf'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
+import { ok, stubApi } from '@/test/stubApi'
 import { LoginForm } from './LoginForm'
 
 const sucursales = perfilDePrueba.sucursales
@@ -20,7 +21,7 @@ afterEach(() => {
 function renderLogin() {
   return renderWithProviders(<LoginForm sucursales={sucursales} destino={undefined} />, {
     path: '/entrar',
-    otherRoutes: { '/': <h1>Inicio</h1> },
+    otherRoutes: { '/': <h1>Inicio</h1>, '/usuarios': <h1>Usuarios</h1> },
   })
 }
 
@@ -71,6 +72,38 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
     expect(await screen.findByText('El usuario o la contraseña no son correctos.')).toBeVisible()
+  })
+
+  it.each([
+    ['abre en la pantalla de su trabajo', { clave: 'usuarios', nombre: 'Usuarios' }, 'Usuarios'],
+    ['si esa pantalla no existe, en el inicio', { clave: 'otra', nombre: 'Otra' }, 'Inicio'],
+  ])('%s', async (_, abre, titulo) => {
+    stubApi({
+      'POST /identidad/login': ok(perfilDePrueba),
+      'GET /identidad/inicio': ok({ abre, accesos: [], numeros: [] }),
+    })
+    localStorage.setItem('aval:ultima-sucursal', 'suc-ruta')
+    renderLogin()
+    await userEvent.type(screen.getByLabelText('Usuario'), 'vendedora.prueba')
+    await userEvent.type(screen.getByLabelText('Contraseña'), 'una-clave-larga')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByRole('heading', { name: titulo })).toBeVisible()
+  })
+
+  it('fuera de su horario no entra y dice por qué', async () => {
+    const mensaje = 'No podés entrar en este horario.'
+    stubApi({
+      'POST /identidad/login': () =>
+        jsonResponse(403, { message: mensaje, errors: { acceso: 'fuera_de_horario' } }),
+    })
+    localStorage.setItem('aval:ultima-sucursal', 'suc-ruta')
+    renderLogin()
+    await userEvent.type(screen.getByLabelText('Usuario'), 'vendedora.prueba')
+    await userEvent.type(screen.getByLabelText('Contraseña'), 'una-clave-larga')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByText(mensaje)).toBeVisible()
   })
 
   it('al entrar recuerda la sucursal y va al inicio', async () => {

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { hashKey, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSessionActions } from '@/app/permissions/SessionActionsContext'
@@ -12,8 +12,10 @@ import { TextField } from '@/shared/ui/TextField'
 import { CELULAR, useMediaQuery } from '@/shared/ui/useMediaQuery'
 import { login } from '../api/identidadApi'
 import type { Sucursal } from '../api/perfilSchema'
+import { rutaDeApertura } from '../inicio/destinosDeInicio'
+import { inicioQueryOptions } from '../inicio/inicioApi'
 import { loginSchema, type LoginValues } from '../schemas/loginSchema'
-import { RUTA_INICIO, RUTA_OLVIDE } from '../session/navegacionDeSesion'
+import { RUTA_OLVIDE } from '../session/navegacionDeSesion'
 import { perfilQueryKey } from '../session/perfilQuery'
 import { leerUltimaSucursal, recordarSucursal } from '../session/ultimaSucursal'
 import { SucursalDelEquipo } from './SucursalDelEquipo'
@@ -45,10 +47,18 @@ export function LoginForm({ sucursales, destino }: LoginFormProps) {
   const entrar = useMutation({
     mutationFn: login,
     onSuccess: async ({ data }, credenciales) => {
-      queryClient.setQueryData(perfilQueryKey, data)
+      // Lo que quedó de quien usó antes este equipo no puede verlo quien entra ahora.
+      queryClient.removeQueries({
+        type: 'inactive',
+        predicate: ({ queryHash }) => queryHash !== hashKey(perfilQueryKey),
+      })
       recordarSucursal(credenciales.sucursal)
+      // Cada uno abre en la pantalla de su trabajo. Si no se pudo saber cuál, en el inicio.
+      const inicio = await queryClient.query(inicioQueryOptions).catch(() => undefined)
+      // Recién ahora: guardar el perfil ya abre la sesión, y desde ahí la persona puede navegar.
+      queryClient.setQueryData(perfilQueryKey, data)
       signIn(data.permisos)
-      await navigate(destino ?? RUTA_INICIO, { replace: true })
+      await navigate(destino ?? rutaDeApertura(inicio), { replace: true })
     },
     onError: (error) => {
       // Si la rechazada es la sucursal, tiene que poder elegir otra.

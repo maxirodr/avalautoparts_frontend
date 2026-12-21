@@ -15,7 +15,7 @@ test('sin sesión manda a entrar; con la clave correcta entra y vuelve al inicio
   await page.getByLabel('Sucursal').selectOption({ label: 'Centro' })
   await page.getByRole('button', { name: 'Entrar' }).click()
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Aval Autopartes' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Vendedora Prueba · Centro' })).toBeVisible()
 })
 

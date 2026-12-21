@@ -61,6 +61,8 @@ export async function simularApi(page: Page, api: ApiSimulada): Promise<void> {
           message: `Ahora estás trabajando en ${sucursal?.nombre ?? ''}.`,
         })
       }
+      case 'GET /identidad/inicio':
+        return responder(route, 200, { data: { abre: null, accesos: [], numeros: [] } })
       case 'GET /avisos/resumen':
         return responder(route, 200, { data: { no_leidos: 0, ultimos: [] } })
       case 'GET /avisos/mi-correo':

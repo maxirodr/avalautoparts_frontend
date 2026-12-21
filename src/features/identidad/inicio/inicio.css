@@ -1,0 +1,48 @@
+.inicio__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.inicio__accesos {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.inicio__titulo {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.inicio__tarjeta {
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  min-height: 6rem;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.inicio__tarjeta:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.inicio__nombre {
+  color: var(--color-text-muted);
+}
+
+.inicio__valor {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.inicio__acceso {
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

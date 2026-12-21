@@ -1,10 +1,10 @@
 import { createBrowserRouter } from 'react-router'
 import { avisosAppRoutes } from '@/features/avisos/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
+import { InicioPage } from '@/features/identidad/inicio/InicioPage'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { AppHeader } from './layout/AppHeader'
-import { InicioPage } from './routes/InicioPage'
 import { NotFoundPage } from './routes/NotFoundPage'
 import { RouteErrorBoundary } from './routes/RouteErrorBoundary'
 
