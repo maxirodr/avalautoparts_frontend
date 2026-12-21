@@ -5,10 +5,16 @@ import { enElMenu, expect } from './test'
 export const COMPANIA = 'Aseguradora Ficticia'
 export const TRAMITADOR = 'Tramitador Ficticio · tramitador@e2e.test'
 
-/** Da de alta un caso por la pantalla. Deja abierta su ficha y devuelve el RP que tomó. */
-export async function darDeAltaCaso(page: Page, dominio: string, tipo = '04D'): Promise<string> {
+/** Espera el alta: el buscador de la bandeja también dice «dominio» y se llevaría lo escrito. */
+export async function abrirElAlta(page: Page): Promise<void> {
   await enElMenu(page, 'Casos').click()
   await page.getByRole('link', { name: 'Nuevo caso' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Nuevo caso' })).toBeVisible()
+}
+
+/** Da de alta un caso por la pantalla. Deja abierta su ficha y devuelve el RP que tomó. */
+export async function darDeAltaCaso(page: Page, dominio: string, tipo = '04D'): Promise<string> {
+  await abrirElAlta(page)
   await page.getByLabel('Dominio').fill(dominio)
   await page.getByLabel('Marca', { exact: true }).selectOption('Marca Ficticia')
   await page.getByLabel('Modelo', { exact: true }).selectOption('Modelo Uno')

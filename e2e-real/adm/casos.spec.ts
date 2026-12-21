@@ -1,4 +1,4 @@
-import { abrirCaso, darDeAltaCaso, rpDeLaFicha } from '../support/casos'
+import { abrirCaso, abrirElAlta, darDeAltaCaso, rpDeLaFicha } from '../support/casos'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
@@ -22,16 +22,14 @@ test('lo cargado a medias queda guardado y se retoma desde otra computadora', as
   page,
   browser,
 }) => {
-  await enElMenu(page, 'Casos').click()
-  await page.getByRole('link', { name: 'Nuevo caso' }).click()
+  await abrirElAlta(page)
   await page.getByLabel('Dominio').fill('ZZ203ZZ')
   await page.getByRole('button', { name: 'Guardar borrador' }).click()
   await expect(page.getByText('El borrador quedó guardado.')).toBeVisible()
 
   const otra = await browser.newPage()
   await entrar(otra, ROLES.adm)
-  await enElMenu(otra, 'Casos').click()
-  await otra.getByRole('link', { name: 'Nuevo caso' }).click()
+  await abrirElAlta(otra)
   await expect(otra.getByText('Seguís desde lo último que se guardó.')).toBeVisible()
   await expect(otra.getByLabel('Dominio')).toHaveValue('ZZ203ZZ')
   await otra.getByRole('button', { name: 'Empezar de nuevo' }).click()
