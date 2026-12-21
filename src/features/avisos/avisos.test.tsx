@@ -66,11 +66,15 @@ describe('BandejaPage', () => {
 })
 
 describe('rutaDelOrigen', () => {
-  it('arma el enlace solo para los tipos con pantalla', () => {
-    const destinos = { caso: (uuid: string) => `/casos/${uuid}` }
-    expect(rutaDelOrigen({ tipo: 'caso', uuid: 'c-1' }, destinos)).toBe('/casos/c-1')
-    expect(rutaDelOrigen({ tipo: 'orden', uuid: 'o-1' }, destinos)).toBeNull()
-    expect(rutaDelOrigen(null, destinos)).toBeNull()
+  it('arma el enlace solo para lo que tiene pantalla y esa persona puede abrir', () => {
+    const administra = { ...perfilDePrueba, administra_personas: true }
+    expect(rutaDelOrigen({ tipo: 'autorizacion', uuid: 'a-1' }, perfilDePrueba)).toBe(
+      '/autorizaciones/a-1',
+    )
+    expect(rutaDelOrigen({ tipo: 'persona', uuid: 'p-1' }, administra)).toBe('/usuarios/p-1')
+    expect(rutaDelOrigen({ tipo: 'persona', uuid: 'p-1' }, perfilDePrueba)).toBeNull()
+    expect(rutaDelOrigen({ tipo: 'orden', uuid: 'o-1' }, administra)).toBeNull()
+    expect(rutaDelOrigen(null, administra)).toBeNull()
   })
 })
 

@@ -21,5 +21,5 @@ avisos/
 ## Reglas del módulo
 
 - La campana pregunta cada 30 s con el ETag anterior: un 304 deja lo que ya se veía.
-- Un aviso enlaza a su origen solo si la pantalla existe: cada módulo suma su destino en `origenDelAviso.ts`.
+- Un aviso enlaza a su origen solo si la pantalla existe: y la persona puede abrirla: cada módulo suma su destino en `origenDelAviso.ts`.
 - Lo que va entre llaves en un texto lo completa el servidor.

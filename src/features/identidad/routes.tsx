@@ -31,6 +31,32 @@ export const identidadAppRoutes: RouteObject[] = [
       Component: (await import('./personas/PersonaPage')).PersonaPage,
     }),
   },
+  // Los pedidos son de cualquiera con sesión: el servidor manda solo los que le tocan.
+  {
+    path: 'autorizaciones',
+    lazy: async () => ({
+      Component: (await import('./autorizaciones/AutorizacionesPage')).AutorizacionesPage,
+    }),
+  },
+  {
+    path: 'autorizaciones/:uuid',
+    lazy: async () => ({
+      Component: (await import('./autorizaciones/AutorizacionPage')).AutorizacionPage,
+    }),
+  },
+  {
+    path: 'horarios-de-acceso',
+    lazy: async () => {
+      const { HorariosPage } = await import('./horarios/HorariosPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="identidad.franjas">
+            <HorariosPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
   {
     path: 'actividad',
     lazy: async () => {

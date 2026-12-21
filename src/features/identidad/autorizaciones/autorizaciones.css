@@ -1,0 +1,27 @@
+.pedido__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap-min);
+}
+
+.pedido__detalle {
+  margin: var(--space-1) 0 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.pedido__datos {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.pedido__datos dt {
+  color: var(--color-text-muted);
+}
+
+.pedido__datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

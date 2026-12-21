@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { usePerfil } from '@/features/identidad/session/PerfilContext'
 import { cuando } from '@/shared/format/cuando'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { Button } from '@/shared/ui/Button'
@@ -25,6 +26,7 @@ const SIN_LEER = 'sin-leer'
 
 /** La bandeja de avisos (C.0): lo que le tiene que llegar a cada persona, dentro del sistema. */
 export function BandejaPage() {
+  const perfil = usePerfil()
   const [bandeja, setBandeja] = useState(SIN_LEER)
   const [pagina, setPagina] = useState(1)
   const soloSinLeer = bandeja === SIN_LEER
@@ -41,7 +43,7 @@ export function BandejaPage() {
     {
       header: 'Qué pasó',
       cell: (aviso) => {
-        const origen = rutaDelOrigen(aviso.sujeto)
+        const origen = rutaDelOrigen(aviso.sujeto, perfil)
         return (
           <>
             {origen === null ? aviso.titulo : <Link to={origen}>{aviso.titulo}</Link>}

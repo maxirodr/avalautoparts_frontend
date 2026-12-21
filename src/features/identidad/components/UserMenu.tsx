@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { RUTA_AVISOS } from '@/features/avisos/rutasDeAvisos'
 import { Button } from '@/shared/ui/Button'
 import { usePerfil } from '../session/PerfilContext'
-import { RUTA_MI_CUENTA } from '../session/navegacionDeSesion'
+import { RUTA_AUTORIZACIONES, RUTA_MI_CUENTA } from '../session/navegacionDeSesion'
 import { useLogout } from '../session/useLogout'
 import { CambiarSucursalDialog } from './CambiarSucursalDialog'
 import './userMenu.css'
@@ -64,6 +64,9 @@ export function UserMenu() {
           </Link>
           <Link className="user-menu__item" to={RUTA_AVISOS} onClick={cerrar}>
             Avisos
+          </Link>
+          <Link className="user-menu__item" to={RUTA_AUTORIZACIONES} onClick={cerrar}>
+            Autorizaciones
           </Link>
           <button
             type="button"
