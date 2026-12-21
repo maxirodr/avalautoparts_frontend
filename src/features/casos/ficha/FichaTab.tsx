@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useCan } from '@/app/permissions/PermissionsContext'
 import { rutaDeCompletar, rutaDeEditar } from '../rutasDeCasos'
+import { AccionesDelCaso } from './AccionesDelCaso'
 import { DatosDelCaso } from './DatosDelCaso'
 import { LoQueFalta } from './LoQueFalta'
 import { Movimientos } from './Movimientos'
@@ -30,6 +31,7 @@ export function FichaTab() {
             </Link>
           ) : null}
         </div>
+        <AccionesDelCaso caso={caso} />
         <PasoAPaso caso={caso} />
       </div>
       <div className="screen__main">

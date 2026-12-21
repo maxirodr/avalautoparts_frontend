@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
+import { PERMISOS_QUE_ABREN_CASOS } from './permisosDeCasos'
 
 /** Las pantallas de casos, cargadas a demanda. */
 export const casosAppRoutes: RouteObject[] = [
@@ -9,7 +10,7 @@ export const casosAppRoutes: RouteObject[] = [
       const { BandejaDeCasosPage } = await import('./bandeja/BandejaDeCasosPage')
       return {
         Component: () => (
-          <RequirePermission permission="casos.ver">
+          <RequirePermission permission={PERMISOS_QUE_ABREN_CASOS}>
             <BandejaDeCasosPage />
           </RequirePermission>
         ),
@@ -71,6 +72,36 @@ export const casosAppRoutes: RouteObject[] = [
         path: 'documentos',
         lazy: async () => ({ Component: (await import('./ficha/DocumentosTab')).DocumentosTab }),
       },
+      {
+        path: 'avisos',
+        lazy: async () => ({ Component: (await import('./ficha/AvisosTab')).AvisosTab }),
+      },
     ],
+  },
+  {
+    path: 'companias',
+    lazy: async () => {
+      const { CompaniasPage } = await import('./companias/CompaniasPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="casos.companias">
+            <CompaniasPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
+  {
+    path: 'companias/:uuid',
+    lazy: async () => {
+      const { CompaniaPage } = await import('./companias/CompaniaPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="casos.companias">
+            <CompaniaPage />
+          </RequirePermission>
+        ),
+      }
+    },
   },
 ]

@@ -343,3 +343,32 @@
     gap: var(--space-1);
   }
 }
+
+.casos-falta p {
+  margin: 0;
+}
+
+.casos-falta a {
+  color: inherit;
+}
+
+.casos-parte {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.casos-parte > .casos-subtitulo,
+.casos-parte > p {
+  margin: 0;
+}
+
+.casos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+}
+
+.casos-cuerpo {
+  white-space: pre-line;
+}

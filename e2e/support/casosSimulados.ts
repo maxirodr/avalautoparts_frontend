@@ -202,6 +202,52 @@ export function manejadoresDeCasos(
       ficha.fotos.push(nueva)
       return responder(route, 201, { data: nueva, message: 'La foto quedó guardada.' })
     },
+    'POST /casos/caso-1/movimientos': (route: Route, body: unknown) => {
+      mandados.push({ clave: 'POST /casos/caso-1/movimientos', body })
+      ficha.movimientos.push({
+        uuid: 'mov-1',
+        tipo: estado('retiro', 'Retirado'),
+        fecha: '2026-12-21T12:00:00Z',
+        comentario: null,
+        origen: 'manual',
+        por: 'Administración Prueba',
+      })
+      return responder(route, 201, { data: ficha, message: 'El movimiento quedó registrado.' })
+    },
+    'POST /casos/caso-1/anulacion': (route: Route, body: unknown) => {
+      mandados.push({ clave: 'POST /casos/caso-1/anulacion', body })
+      ficha.anulacion = { pedido: 'aut-1', motivo: null, anulado_at: null }
+      return responder(route, 201, { data: ficha, message: 'La anulación quedó pedida.' })
+    },
+    'GET /casos/caso-1/avisos': dato([
+      {
+        asunto: 'Vehículo retirado',
+        cuerpo: 'El ZZ999ZZ ya se retiró.',
+        email: 'tramitador@e2e.test',
+        estado: 'enviado',
+        creado_at: '2026-12-21T12:00:00Z',
+        enviado_at: '2026-12-21T12:00:05Z',
+      },
+    ]),
+    'GET /avisos/companias/1/tramitadores': dato({
+      tramitadores: [
+        {
+          id: 1,
+          nombre: 'Tramitador Ficticio',
+          email: 'tramitador@e2e.test',
+          activo: true,
+          avisos: [],
+        },
+      ],
+      avisos_disponibles: [
+        { tipo_aviso: 'vehiculo_retirado', nombre: 'Vehículo retirado', activo: true },
+      ],
+    }),
+    'PUT /avisos/companias/1/tramitadores': (route: Route, body: unknown) => {
+      mandados.push({ clave: 'PUT /avisos/companias/1/tramitadores', body })
+      return responder(route, 200, { data: null, message: 'Quedó guardado a quién le llega.' })
+    },
+    'GET /avisos/companias/1/envios': lista([]),
     'GET /archivos/foto-1': foto,
     'GET /archivos/foto-1/miniatura': foto,
   }

@@ -61,6 +61,45 @@ test('lo cargado a medias sigue ahí al recargar la página', async ({ page }) =
   await expect(page.getByLabel('Dominio')).toHaveValue('ZZ123ZZ')
 })
 
+test('elige a quién le llega cada aviso, registra el retiro y pide la anulación', async ({
+  page,
+}) => {
+  const mandados: { clave: string; body: unknown }[] = []
+  const sesion = perfilAdministracion()
+  const extra = manejadoresDeCasos(fichaSimulada(), mandados)
+  await simularApi(page, { sesion, alEntrar: sesion, extra })
+
+  await page.goto('/companias')
+  await page.getByRole('link', { name: 'Aseguradora Ficticia' }).click()
+  await page
+    .getByRole('group', { name: 'Tramitador Ficticio' })
+    .getByRole('checkbox', { name: 'Vehículo retirado' })
+    .check()
+  await page.getByRole('button', { name: 'Guardar a quién le llega' }).click()
+  await expect(page.getByText('Quedó guardado a quién le llega.')).toBeVisible()
+
+  await page.goto('/casos/caso-1')
+  await page.getByRole('button', { name: 'Registrar un movimiento' }).click()
+  await page.getByRole('dialog').getByLabel('Qué pasó').selectOption('Retirado')
+  await page.getByRole('dialog').getByRole('button', { name: 'Registrar' }).click()
+  await expect(page.getByText('El movimiento quedó registrado.')).toBeVisible()
+  await page.getByRole('link', { name: 'Avisos al tramitador' }).click()
+  await expect(page.getByRole('table', { name: 'Avisos al tramitador' })).toContainText(
+    'tramitador@e2e.test',
+  )
+
+  await page.goto('/casos/caso-1')
+  await page.getByRole('button', { name: 'Pedir la anulación' }).click()
+  await page.getByRole('dialog').getByLabel('Motivo').fill('Se cargó dos veces')
+  await page.getByRole('dialog').getByRole('button', { name: 'Pedir la anulación' }).click()
+  await expect(page.getByRole('region', { name: 'Anulación' })).toContainText('espera autorización')
+  expect(mandados.map(({ clave }) => clave)).toEqual([
+    'PUT /avisos/companias/1/tramitadores',
+    'POST /casos/caso-1/movimientos',
+    'POST /casos/caso-1/anulacion',
+  ])
+})
+
 test('quien no ve los casos no tiene la entrada ni entra por la dirección', async ({ page }) => {
   const sesion = perfilVendedor()
   await simularApi(page, { sesion, alEntrar: sesion })

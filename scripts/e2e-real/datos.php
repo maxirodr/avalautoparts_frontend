@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Datos que ninguna pantalla puede crear todavía (los emiten módulos que faltan): avisos para dos
- * personas y un texto de aviso. Usa los contratos y modelos de Avisos, solo sobre la base del runner.
+ * personas y los textos de dos avisos. Usa los contratos y modelos de Avisos, solo sobre la base del runner.
  * Se corre desde la carpeta del backend, después de sembrar. Todo inventado.
  */
 
@@ -43,17 +43,22 @@ foreach (['primero', 'segundo', 'tercero'] as $cual) {
     ));
 }
 
-DB::table('plantillas_aviso')->insert([
-    'uuid' => (string) Str::uuid(),
-    'tipo_aviso' => 'prueba_e2e',
-    'nombre' => 'Aviso de prueba al tramitador',
-    'canal' => 'email',
-    'asunto' => 'Novedades del {dominio}',
-    'cuerpo' => 'Hola, el vehículo {dominio} tiene novedades.',
-    'activo' => true,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
+foreach ([
+    ['prueba_e2e', 'Aviso de prueba al tramitador', 'Hola, el vehículo {dominio} tiene novedades.'],
+    ['vehiculo_retirado', 'Vehículo retirado', 'Hola, el {dominio} ya se retiró.'],
+] as [$tipoAviso, $nombre, $cuerpo]) {
+    DB::table('plantillas_aviso')->insert([
+        'uuid' => (string) Str::uuid(),
+        'tipo_aviso' => $tipoAviso,
+        'nombre' => $nombre,
+        'canal' => 'email',
+        'asunto' => 'Novedades del {dominio}',
+        'cuerpo' => $cuerpo,
+        'activo' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
 
 // Casos: una compañía con su tramitador, una marca con su modelo, y un vehículo que el predio recibió sin caso cargado.
 $companias = app(RegistroCompanias::class);

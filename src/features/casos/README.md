@@ -4,7 +4,7 @@ Alta del vehículo, RP, ficha, documentos, traslados, bateas, pagos y gastos del
 
 - **Documento del sistema:** §6.1 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.1.
 - **Permisos:** strings `casos.<accion>` que define el backend (ej. `casos.ver`). Nunca nombres de rol.
-- **Estado:** bandeja, alta (con borrador), completar el que está por identificar, corregir, ficha, documentos y fotos con su encuadre 3×2. Faltan: avisos, hitos, complicado, anulación, traslados, costos, el circuito del 08 y las impresiones.
+- **Estado:** bandeja, alta (con borrador), completar el que está por identificar, corregir, ficha, documentos y fotos con su encuadre 3×2; compañías con sus tramitadores y a quién le llega cada aviso, movimientos, caso complicado y anulación con autorización. Faltan: traslados, costos, el circuito del 08 y las impresiones.
 
 ## Estructura
 
@@ -14,6 +14,7 @@ casos/
   bandeja/      la lista con sus filtros (los filtros viven en la dirección)
   alta/         el formulario del caso: alta, completar y corregir usan el mismo
   ficha/        el armazón con sus solapas y lo de cada una
+  companias/    compañías, tramitadores y la grilla de avisos de cada una
   componentes/  lo que comparten las pantallas de Casos
   routes.tsx    rutas lazy, cada una con <RequirePermission>
 ```
@@ -26,4 +27,6 @@ casos/
 - **La posición del vehículo no se carga en el alta**: sale de los traslados y de la recepción.
 - **Piezas esperadas**: solo se ofrecen las que administración activó en el catálogo para ese tipo de vehículo.
 - **Pago y factura** solo los ve quien tiene `casos.ver_costos`: el servidor no manda esos datos al resto.
+- **Casos se abre con tres permisos distintos** (`permisosDeCasos.ts`): además de `casos.ver`, lo abre quien puede marcar o levantar un caso complicado, porque tiene que verlo para decidir. Es la misma regla del servidor.
+- **Anular** no anula: deja un pedido que resuelve otra persona en Autorizaciones.
 - **Datos de los tests:** `casosDePrueba.ts`, todos inventados.

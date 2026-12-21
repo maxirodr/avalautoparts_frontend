@@ -1,4 +1,5 @@
 import type { Permission } from '@/app/permissions/permission'
+import { PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -15,14 +16,15 @@ export interface NavEntry {
 
 const siempre = () => true
 const con =
-  (permission: Permission) =>
+  (...alguno: readonly Permission[]) =>
   ({ permissions }: NavAccess) =>
-    permissions.has(permission)
+    alguno.some((permission) => permissions.has(permission))
 
 /** El menú principal. Cada módulo suma su entrada con el permiso que la habilita. */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
-  { to: '/casos', label: 'Casos', isVisible: con('casos.ver') },
+  { to: '/casos', label: 'Casos', isVisible: con(...PERMISOS_QUE_ABREN_CASOS) },
+  { to: '/companias', label: 'Compañías', isVisible: con('casos.companias') },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },

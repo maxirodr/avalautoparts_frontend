@@ -7,8 +7,9 @@ import type { FichaDelCaso } from '../api/fichaApi'
 import { useAvisoDePantalla } from '../componentes/avisoDePantalla'
 import { ChipDeEstado } from '../componentes/ChipDeEstado'
 import { nombreDelVehiculo, rpDelCaso } from '../componentes/nombreDelVehiculo'
-import { rutaDelCaso, rutaDeDocumentos } from '../rutasDeCasos'
+import { rutaDeAvisosDelCaso, rutaDelCaso, rutaDeDocumentos } from '../rutasDeCasos'
 import { useFichaDelCaso } from '../useCasos'
+import { SituacionDelCaso } from './SituacionDelCaso'
 import '../casos.css'
 
 /** La ficha del caso (C.1): la cabecera con el RP y una solapa por tema. */
@@ -24,11 +25,13 @@ export function FichaDelCasoLayout() {
   return (
     <article className="screen">
       <CabeceraDelCaso ficha={ficha.data} />
+      <SituacionDelCaso caso={ficha.data} />
       <nav className="casos-solapas" aria-label="Partes del caso">
         <NavLink end to={rutaDelCaso(uuid)}>
           Ficha
         </NavLink>
         <NavLink to={rutaDeDocumentos(uuid)}>Documentos y fotos</NavLink>
+        <NavLink to={rutaDeAvisosDelCaso(uuid)}>Avisos al tramitador</NavLink>
       </nav>
       <FormMessage tone="success" message={aviso?.aviso} />
       <FormMessage message={aviso?.problema} />

@@ -4,6 +4,6 @@ import { ROLES } from '../support/roles'
 probarAccesoDelRol(ROLES.sup, {
   abre: 'Mi día',
   accesos: ['Registro de actividad'],
-  menu: ['Inicio', 'Actividad'],
+  menu: ['Inicio', 'Casos', 'Actividad'],
   sinPermiso: ['usuarios', 'permisos', 'horarios-de-acceso', 'textos-de-los-avisos'],
 })
