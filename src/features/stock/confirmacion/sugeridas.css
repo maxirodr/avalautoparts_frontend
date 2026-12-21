@@ -80,6 +80,9 @@
 
 .revisar__foto {
   position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-target-large);
 }
 
 .revisar__foto input {
