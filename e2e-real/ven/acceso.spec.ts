@@ -2,7 +2,12 @@ import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
-probarAccesoDelRol(ROLES.ven, { menu: ['Inicio'], sinPermiso: SIN_PERMISO })
+probarAccesoDelRol(ROLES.ven, {
+  abre: 'Mi día',
+  accesos: [],
+  menu: ['Inicio'],
+  sinPermiso: SIN_PERMISO,
+})
 
 test('con la contraseña equivocada muestra el mensaje del servidor y no entra', async ({
   page,

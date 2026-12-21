@@ -1,7 +1,7 @@
 import { enlaceDelCorreo } from '../support/correo'
 import { abrirFicha, darDeAlta } from '../support/personas'
 import { ROLES } from '../support/roles'
-import { cerrarSesion, contrasenaE2e, entrar, expect, test } from '../support/test'
+import { cerrarSesion, contrasenaE2e, enElMenu, entrar, expect, test } from '../support/test'
 
 const SISTEMA = 'Sistema de Prueba · Centro'
 
@@ -43,7 +43,7 @@ test('da de alta a una persona, que elige su contraseña con el enlace del corre
 
 test('un usuario repetido se rechaza con el mensaje del servidor', async ({ page }) => {
   await entrar(page, ROLES.sis)
-  await page.getByRole('link', { name: 'Usuarios' }).click()
+  await enElMenu(page, 'Usuarios').click()
   await page.getByRole('button', { name: 'Dar de alta una persona' }).click()
   const ventana = page.getByRole('dialog')
   await ventana.getByLabel('Nombre').fill('Repetida')
@@ -64,8 +64,8 @@ test('un rol sumado con un clic rige en el momento; sacarlo, también', async ({
   const otroNavegador = await browser.newContext()
   const multirol = await otroNavegador.newPage()
   await entrar(multirol, { usuario: 'multirol', sucursal: 'Parque Industrial' })
-  await expect(multirol.getByRole('link', { name: 'Inicio' })).toBeVisible()
-  await expect(multirol.getByRole('link', { name: 'Usuarios' })).toHaveCount(0)
+  await expect(enElMenu(multirol, 'Inicio')).toBeVisible()
+  await expect(enElMenu(multirol, 'Usuarios')).toHaveCount(0)
 
   await abrirFicha(page, 'Multirol de Prueba')
   const administrador = page.getByRole('checkbox', { name: 'Administrador', exact: true })
@@ -73,14 +73,14 @@ test('un rol sumado con un clic rige en el momento; sacarlo, también', async ({
   await expect(administrador).toBeChecked()
   await expect(administrador).toBeEnabled()
   await multirol.reload()
-  await expect(multirol.getByRole('link', { name: 'Usuarios' })).toBeVisible()
+  await expect(enElMenu(multirol, 'Usuarios')).toBeVisible()
 
   await administrador.click()
   await expect(administrador).not.toBeChecked()
   await expect(administrador).toBeEnabled()
   await multirol.reload()
-  await expect(multirol.getByRole('link', { name: 'Inicio' })).toBeVisible()
-  await expect(multirol.getByRole('link', { name: 'Usuarios' })).toHaveCount(0)
+  await expect(enElMenu(multirol, 'Inicio')).toBeVisible()
+  await expect(enElMenu(multirol, 'Usuarios')).toHaveCount(0)
   await otroNavegador.close()
 })
 
@@ -99,13 +99,13 @@ test('un acceso puntual se suma con su motivo y se deshace', async ({ page, brow
   const otroNavegador = await browser.newContext()
   const conAcceso = await otroNavegador.newPage()
   await entrar(conAcceso, { usuario: 'solo-lectura', sucursal: 'Centro' })
-  await expect(conAcceso.getByRole('link', { name: 'Permisos' })).toBeVisible()
+  await expect(enElMenu(conAcceso, 'Permisos')).toBeVisible()
 
   await page.getByRole('button', { name: `Deshacer: ${acceso}` }).click()
   await expect(page.getByText('No tiene accesos puntuales')).toBeVisible()
   await conAcceso.reload()
-  await expect(conAcceso.getByRole('link', { name: 'Inicio' })).toBeVisible()
-  await expect(conAcceso.getByRole('link', { name: 'Permisos' })).toHaveCount(0)
+  await expect(enElMenu(conAcceso, 'Inicio')).toBeVisible()
+  await expect(enElMenu(conAcceso, 'Permisos')).toHaveCount(0)
   await otroNavegador.close()
 })
 

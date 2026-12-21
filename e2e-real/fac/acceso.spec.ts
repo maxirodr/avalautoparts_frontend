@@ -2,7 +2,12 @@ import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
-probarAccesoDelRol(ROLES.fac, { menu: ['Inicio'], sinPermiso: SIN_PERMISO })
+probarAccesoDelRol(ROLES.fac, {
+  abre: 'Mi día',
+  accesos: [],
+  menu: ['Inicio'],
+  sinPermiso: SIN_PERMISO,
+})
 
 test('quien no tiene la sucursal no entra en ella y sí en la suya', async ({ page }) => {
   await entrar(page, { usuario: 'otra-sucursal', sucursal: 'Centro' })

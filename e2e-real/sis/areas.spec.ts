@@ -1,6 +1,6 @@
 import { abrirFicha, darDeAlta } from '../support/personas'
 import { ROLES } from '../support/roles'
-import { entrar, expect, test } from '../support/test'
+import { enElMenu, entrar, expect, test } from '../support/test'
 
 test('quien administra un área ve y da de alta solo a la gente de su área', async ({
   page,
@@ -29,7 +29,7 @@ test('quien administra un área ve y da de alta solo a la gente de su área', as
   await entrar(deVentas, ROLES.ven)
   await expect(deVentas.getByRole('button', { name: 'Vendedor de Prueba · Centro' })).toBeVisible()
   await deVentas.reload()
-  await deVentas.getByRole('link', { name: 'Usuarios' }).click()
+  await enElMenu(deVentas, 'Usuarios').click()
   await deVentas.getByRole('button', { name: /^Todas/ }).click()
   await expect(deVentas.getByRole('link', { name: 'Gente de Ventas' })).toBeVisible()
   await expect(deVentas.getByRole('link', { name: 'Predio de Prueba' })).toHaveCount(0)

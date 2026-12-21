@@ -63,3 +63,9 @@ export async function cerrarSesion(page: Page, menu: string): Promise<void> {
   await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible()
 }
+
+/** Una entrada del menú de arriba (el inicio repite algunas como accesos). */
+export const enElMenu = (page: Page, entrada: string) =>
+  page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: entrada, exact: true })

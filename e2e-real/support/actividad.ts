@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { RolDePrueba } from './roles'
-import { entrar, expect, test } from './test'
+import { enElMenu, entrar, expect, test } from './test'
 
 /** El registro: ver los ingresos, filtrar por persona y bajar el Excel con lo filtrado. */
 export function probarActividad(rol: RolDePrueba): void {
@@ -11,11 +11,11 @@ export function probarActividad(rol: RolDePrueba): void {
     const otroNavegador = await browser.newContext()
     const buscador = await otroNavegador.newPage()
     await entrar(buscador, { usuario: 'buscador', sucursal: 'Parque Industrial' })
-    await expect(buscador.getByRole('link', { name: 'Inicio' })).toBeVisible()
+    await expect(enElMenu(buscador, 'Inicio')).toBeVisible()
     await otroNavegador.close()
 
     await entrar(page, rol)
-    await page.getByRole('link', { name: 'Actividad' }).click()
+    await enElMenu(page, 'Actividad').click()
     await page.getByRole('button', { name: 'Ingresos al sistema' }).click()
     const tabla = page.getByRole('table', { name: 'Registro de actividad' })
     await expect(tabla.getByRole('row', { name: new RegExp(rol.nombre) }).first()).toBeVisible()
@@ -43,7 +43,7 @@ export function probarActividad(rol: RolDePrueba): void {
     page,
   }) => {
     await entrar(page, rol)
-    await page.getByRole('link', { name: 'Actividad' }).click()
+    await enElMenu(page, 'Actividad').click()
     await page.getByLabel('Desde').fill('2026-12-10')
     await page.getByLabel('Hasta').fill('2026-12-01')
     await expect(page.getByText('La fecha «hasta» no puede ser anterior a «desde».')).toBeVisible()

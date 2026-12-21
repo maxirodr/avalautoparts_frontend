@@ -1,9 +1,11 @@
 import { probarAccesoDelRol } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
-import { cerrarSesion, entrar, expect, test } from '../support/test'
+import { cerrarSesion, enElMenu, entrar, expect, test } from '../support/test'
 
 probarAccesoDelRol(ROLES.sis, {
-  menu: ['Inicio', 'Usuarios', 'Permisos', 'Actividad', 'Textos de avisos'],
+  abre: 'Usuarios',
+  accesos: ['Usuarios', 'Permisos', 'Registro de actividad'],
+  menu: ['Inicio', 'Usuarios', 'Permisos', 'Horarios', 'Actividad', 'Textos de avisos'],
   sinPermiso: [],
 })
 
@@ -11,10 +13,7 @@ test('abre el panel con la matriz real y cambia de sucursal sin volver a entrar'
   page,
 }) => {
   await entrar(page, ROLES.sis)
-  await page
-    .getByRole('navigation', { name: 'Principal' })
-    .getByRole('link', { name: 'Permisos' })
-    .click()
+  await enElMenu(page, 'Permisos').click()
   await expect(page.getByRole('heading', { name: 'Panel de permisos' })).toBeVisible()
   await expect(page.getByRole('checkbox').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Guardar los cambios' })).toBeDisabled()

@@ -2,6 +2,10 @@ import type { RolDePrueba } from './roles'
 import { cerrarSesion, entrar, expect, test } from './test'
 
 interface LoQueVe {
+  /** El título de la pantalla en la que abre el sistema. */
+  abre: string
+  /** Los accesos de su inicio: solo los que ya tienen pantalla. */
+  accesos: string[]
   /** Las entradas exactas de su menú: ni una más. */
   menu: string[]
   /** Pantallas que, aun yendo por la dirección, le dicen que no tiene permiso. */
@@ -13,12 +17,16 @@ export const SIN_PERMISO = [
   'usuarios',
   'usuarios/avisos-por-correo',
   'permisos',
+  'horarios-de-acceso',
   'actividad',
   'textos-de-los-avisos',
 ]
 
 /** Lo que todo rol tiene que cumplir: entra, ve su menú y nada más, cuida su cuenta y sale. */
-export function probarAccesoDelRol(rol: RolDePrueba, { menu, sinPermiso }: LoQueVe): void {
+export function probarAccesoDelRol(
+  rol: RolDePrueba,
+  { abre, accesos, menu, sinPermiso }: LoQueVe,
+): void {
   const quien = `${rol.nombre} · ${rol.sucursal}`
 
   test(`${rol.usuario} entra, ve solo su menú y al salir la sesión queda cerrada`, async ({
@@ -28,6 +36,12 @@ export function probarAccesoDelRol(rol: RolDePrueba, { menu, sinPermiso }: LoQue
     await expect(page.getByRole('button', { name: quien })).toBeVisible()
     const principal = page.getByRole('navigation', { name: 'Principal' })
     await expect(principal.getByRole('link')).toHaveText(menu)
+    await expect(page.getByRole('heading', { level: 1, name: abre })).toBeVisible()
+    await principal.getByRole('link', { name: 'Inicio' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: 'Lo que hago todo el día' }).getByRole('link'),
+    ).toHaveText(accesos)
 
     await cerrarSesion(page, quien)
     // La sesión se cerró en el servidor: recargar no la recupera.
@@ -37,7 +51,7 @@ export function probarAccesoDelRol(rol: RolDePrueba, { menu, sinPermiso }: LoQue
 
   test(`${rol.usuario} abre su bandeja y elige recibir los avisos por correo`, async ({ page }) => {
     await entrar(page, rol)
-    await page.getByRole('link', { name: /^Avisos/ }).click()
+    await page.getByRole('link', { name: /^Avisos(: \d+ sin leer)?$/ }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Avisos' })).toBeVisible()
 
     await page.goto('./mi-cuenta')
@@ -48,6 +62,15 @@ export function probarAccesoDelRol(rol: RolDePrueba, { menu, sinPermiso }: LoQue
     await expect(page.getByText('Vas a recibir tus avisos también por correo.')).toBeVisible()
     await page.reload()
     await expect(correo).toBeChecked()
+  })
+
+  test(`${rol.usuario} ve la bandeja de autorizaciones, sin pedidos todavía`, async ({ page }) => {
+    await entrar(page, rol)
+    await page.getByRole('button', { name: quien }).click()
+    await page.getByRole('link', { name: 'Autorizaciones' }).click()
+    await expect(page.getByText('Ningún pedido espera tu respuesta')).toBeVisible()
+    await page.getByRole('button', { name: 'Lo que pediste' }).click()
+    await expect(page.getByText('No pediste ninguna autorización')).toBeVisible()
   })
 
   if (sinPermiso.length > 0) {

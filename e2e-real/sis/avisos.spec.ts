@@ -1,9 +1,9 @@
 import { ROLES } from '../support/roles'
-import { entrar, expect, test } from '../support/test'
+import { enElMenu, entrar, expect, test } from '../support/test'
 
 test('activa los avisos por correo de otra persona', async ({ page }) => {
   await entrar(page, ROLES.sis)
-  await page.getByRole('link', { name: 'Usuarios' }).click()
+  await enElMenu(page, 'Usuarios').click()
   await page.getByRole('link', { name: 'Avisos por correo' }).click()
   const correo = page.getByRole('checkbox', { name: 'Avisos por correo para Buscador de Prueba' })
   await expect(correo).not.toBeChecked()
@@ -16,7 +16,7 @@ test('activa los avisos por correo de otra persona', async ({ page }) => {
 
 test('cambia el texto de un aviso y el cambio queda', async ({ page }) => {
   await entrar(page, ROLES.sis)
-  await page.getByRole('link', { name: 'Textos de avisos' }).click()
+  await enElMenu(page, 'Textos de avisos').click()
   const editar = page.getByRole('button', {
     name: 'Editar el texto de Aviso de prueba al tramitador',
   })
