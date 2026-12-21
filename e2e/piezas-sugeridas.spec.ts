@@ -46,7 +46,7 @@ test('confirma en una tanda lo que ve en el vehículo, con el estado y una foto'
   await page.getByRole('link', { name: /RP 99001/ }).click()
 
   const capot = page.getByRole('listitem', { name: 'Capot' })
-  await capot.getByRole('button', { name: 'Está' }).click()
+  await capot.getByRole('button', { name: 'Está', exact: true }).click()
   await capot.getByRole('button', { name: 'Muy bueno' }).click()
   await capot.getByLabel('Sacar foto').setInputFiles(fotoDePrueba)
   await expect(capot.getByText('Foto guardada.')).toBeVisible()
