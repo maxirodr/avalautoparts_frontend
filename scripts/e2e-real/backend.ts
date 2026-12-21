@@ -83,6 +83,7 @@ export function prepareBackend(config: RunnerConfig): void {
     ['artisan', 'migrate:fresh', '--force', '--seed', '--seeder=Database\\Seeders\\E2eBaseSeeder'],
     { cwd: config.backendDir, env },
   )
+  runToEnd('php', [resolve(import.meta.dirname, 'datos.php')], { cwd: config.backendDir, env })
 }
 
 /**

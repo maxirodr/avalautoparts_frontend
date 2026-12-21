@@ -117,7 +117,8 @@ export function backendEnv(config: RunnerConfig): NodeJS.ProcessEnv {
     APP_ENV: 'e2e',
     APP_DEBUG: 'false',
     APP_URL: config.frontOrigin,
-    FRONTEND_URL: config.frontOrigin,
+    // Con la subcarpeta: es la base de los enlaces de los correos.
+    FRONTEND_URL: config.appUrl,
     LARAVEL_STORAGE_PATH: config.storageDir,
     DB_CONNECTION: 'mysql',
     DB_HOST: config.db.host,

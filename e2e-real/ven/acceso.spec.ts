@@ -1,0 +1,15 @@
+import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
+import { ROLES } from '../support/roles'
+import { entrar, expect, test } from '../support/test'
+
+probarAccesoDelRol(ROLES.ven, { menu: ['Inicio'], sinPermiso: SIN_PERMISO })
+
+test('con la contraseña equivocada muestra el mensaje del servidor y no entra', async ({
+  page,
+}) => {
+  await entrar(page, { ...ROLES.ven, contrasena: 'no-es-la-clave-de-e2e' })
+
+  await expect(page.getByText('El usuario o la contraseña no son correctos.')).toBeVisible()
+  await expect(page).toHaveURL(/\/entrar$/)
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0)
+})

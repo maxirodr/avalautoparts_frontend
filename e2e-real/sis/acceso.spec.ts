@@ -1,0 +1,32 @@
+import { probarAccesoDelRol } from '../support/accesoDelRol'
+import { ROLES } from '../support/roles'
+import { cerrarSesion, entrar, expect, test } from '../support/test'
+
+probarAccesoDelRol(ROLES.sis, {
+  menu: ['Inicio', 'Usuarios', 'Permisos', 'Actividad', 'Textos de avisos'],
+  sinPermiso: [],
+})
+
+test('abre el panel con la matriz real y cambia de sucursal sin volver a entrar', async ({
+  page,
+}) => {
+  await entrar(page, ROLES.sis)
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Permisos' })
+    .click()
+  await expect(page.getByRole('heading', { name: 'Panel de permisos' })).toBeVisible()
+  await expect(page.getByRole('checkbox').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Guardar los cambios' })).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Sistema de Prueba · Centro' }).click()
+  await page.getByRole('button', { name: 'Cambiar de sucursal' }).click()
+  await page.getByLabel('Sucursal donde estoy trabajando').selectOption({ label: 'Ruta' })
+  await page.getByRole('button', { name: 'Cambiar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sistema de Prueba · Ruta' })).toBeVisible()
+
+  // El cambio quedó en la sesión del servidor, no solo en pantalla.
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sistema de Prueba · Ruta' })).toBeVisible()
+  await cerrarSesion(page, 'Sistema de Prueba · Ruta')
+})

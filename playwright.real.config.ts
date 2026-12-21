@@ -19,6 +19,10 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: isCI,
   retries: 0,
+  // El backend atiende de a una request y la máquina es compartida (hasta 4 runners a la vez):
+  // los 5 s por defecto daban rojos por lentitud, no por errores.
+  timeout: 180_000,
+  expect: { timeout: 20_000 },
   reporter: 'list',
   use: {
     baseURL,

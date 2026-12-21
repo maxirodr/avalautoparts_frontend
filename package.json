@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "e2e:real": "node scripts/e2e-real/main.ts"
+    "e2e:real": "node scripts/e2e-real/main.ts",
+    "e2e:puerta": "node scripts/e2e-real/puerta.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",

@@ -46,6 +46,7 @@ async function main(): Promise<number> {
         ...process.env,
         E2E_REAL_BASE_URL: config.appUrl,
         E2E_PASSWORD: config.password,
+        E2E_REAL_LARAVEL_LOG: resolve(config.storageDir, 'logs', 'laravel.log'),
         E2E_REAL_OUTPUT_DIR: resolve(config.workDir, 'test-results'),
       },
     },

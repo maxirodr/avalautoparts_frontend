@@ -5,7 +5,7 @@ Los e2e de `e2e/` simulan la API con `page.route`. Los de `e2e-real/` **no simul
 ```bash
 npm run e2e:real                       # runner "a", base avalautoparts_e2e_a, front bajo /aval/
 npm run e2e:real -- --headed           # lo que va después de -- se le pasa a Playwright
-npm run e2e:real -- e2e-real/identidad.spec.ts -g "vendedor"
+npm run e2e:real -- e2e-real/ven/       # los de un rol
 ```
 
 Requisitos: el backend clonado al lado (`../avalautoparts_backend`, con `composer install` hecho), `php` en el PATH y MySQL de Laragon en `127.0.0.1:3306` (root sin contraseña). No hace falta el cliente `mysql`. No hace falta tocar el `.env` del backend.
@@ -65,8 +65,31 @@ Get-Job | Wait-Job | Receive-Job
 
 Dos corridas con el **mismo** sufijo a la vez se pisan la base: un sufijo, un runner.
 
-## Qué cubre hoy (`e2e-real/identidad.spec.ts`)
+## La puerta de roles (`npm run e2e:puerta`)
 
-Entrar con usuario + contraseña + sucursal; el menú muestra solo lo permitido (el vendedor no ve **Permisos** y la dirección muestra "sin permiso"; el administrador del sistema lo ve y abre el panel con la matriz real); cambiar de sucursal desde el menú (y que sobreviva a recargar); cerrar sesión vuelve a entrar; contraseña equivocada muestra el mensaje del servidor; un usuario sin la sucursal no entra en ella y sí en la suya. Cada test falla ante un error de consola, un error de la página o una respuesta 5xx (`e2e-real/support/test.ts`).
+Corre los ocho roles, cada uno con su usuario y **solo sus specs** (`e2e-real/<rol>/`), en su propio runner (sufijo = rol, base `avalautoparts_e2e_<rol>`), y al final informa el resultado de cada uno.
+
+```bash
+npm run e2e:puerta                 # todos los roles
+npm run e2e:puerta -- ven sis      # algunos
+E2E_MAX_PARALELO=2 npm run e2e:puerta
+```
+
+- Hasta **4 runners a la vez** (`E2E_MAX_PARALELO` acepta de 1 a 4: la máquina es compartida).
+- Sale con error si un rol falla, si **no corrió ningún test**, si alguno quedó salteado o si no llegó a levantar.
+- La salida completa de cada rol queda en `.e2e-real/<rol>/salida.log` y las cuentas en `informe.json`.
+- Si el backend principal está a medio editar, apuntá `E2E_BACKEND_DIR` a un worktree suyo (`git worktree add --detach` de `origin/main`, con su propio `vendor` y su `.env`).
+
+## Qué cubre hoy
+
+| Carpeta        | Qué prueba con el usuario de ese rol                                                                                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Los ocho roles | Entra en su sucursal, ve exactamente su menú, abre su bandeja, activa sus avisos por correo y al salir la sesión queda cerrada. Lo que no le toca dice «sin permiso» yendo por la dirección.                                                                                                     |
+| `ven`          | Contraseña equivocada. La campana, marcar uno y todos como leídos.                                                                                                                                                                                                                               |
+| `fac`          | No entra en una sucursal que no es suya.                                                                                                                                                                                                                                                         |
+| `sup`          | Consultar, filtrar y exportar la actividad.                                                                                                                                                                                                                                                      |
+| `sis`          | Alta de una persona hasta que elige su contraseña con el enlace del correo y entra; roles con un clic; acceso puntual con motivo; sacar y devolver el acceso; administrador de área; actividad; avisos por correo de otra persona; textos de los avisos; panel de permisos y cambio de sucursal. |
+
+`scripts/e2e-real/datos.php` agrega, después de sembrar, los avisos y el texto de aviso que todavía ninguna pantalla puede crear (los emiten módulos que faltan). El correo no sale: el enlace se lee del log de Laravel del runner. Cada test falla ante un error de consola, un error de la página o una respuesta 5xx (`e2e-real/support/test.ts`).
 
 No corre en CI (necesita el backend): se corre en local o en la máquina de QA antes de la puerta de staging.
