@@ -1,0 +1,117 @@
+.sugeridas,
+.sugeridas__fotos,
+.revisar {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sugeridas__vehiculo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--touch-target-large);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sugeridas__vehiculo span {
+  display: grid;
+}
+
+.sugeridas__vehiculo:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sugeridas__vehiculo img {
+  width: 6rem;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.sugeridas__fotos {
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+
+.sugeridas__fotos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.revisar > li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.revisar__botones,
+.revisar__estados {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--touch-gap-min);
+}
+
+.revisar__boton {
+  min-height: var(--touch-target-large);
+}
+
+.revisar__boton[aria-pressed='true'] {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-ink-text);
+}
+
+.revisar__boton--no-esta[aria-pressed='true'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.revisar__foto {
+  position: relative;
+}
+
+.revisar__foto input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.revisar__foto:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.revisar__guardar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: var(--color-bg);
+}
+
+@media (min-width: 48rem) {
+  .revisar > li {
+    grid-template-columns: 1fr 18rem;
+    align-items: center;
+  }
+
+  .revisar__estados {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
