@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { fichaSimulada, manejadoresDeCasos } from './support/casosSimulados'
+import { manejadoresDeCasos } from './support/casosSimulados'
+import { fichaSimulada } from './support/fichaSimulada'
 import { perfilAdministracion, perfilVendedor } from './support/fixtures'
 import { simularApi } from './support/mockApi'
 
