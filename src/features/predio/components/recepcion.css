@@ -1,0 +1,101 @@
+.recepcion {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 40rem;
+}
+
+.recepcion h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.recepcion p {
+  margin: 0;
+}
+
+.recepcion__bloque {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.recepcion__ayuda {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.recepcion__patente input {
+  min-height: var(--touch-target-large);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.1em;
+}
+
+.recepcion__resumen {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.recepcion__resumen strong {
+  font-size: var(--font-size-lg);
+}
+
+.por-identificar {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+}
+
+.veredicto {
+  overflow: hidden;
+  border: 2px solid var(--color-chip-text);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.veredicto--no-apto {
+  border-color: var(--color-danger);
+}
+
+.recepcion .veredicto__titulo {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-chip-text);
+  color: var(--color-ink-text);
+  font-size: var(--font-size-xl);
+  text-transform: uppercase;
+}
+
+.recepcion .veredicto--no-apto .veredicto__titulo {
+  background: var(--color-danger);
+}
+
+.veredicto__cuerpo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.veredicto__rp {
+  display: grid;
+  line-height: 1;
+}
+
+.veredicto__rp strong {
+  font-size: 3rem;
+}
+
+.veredicto__nombre {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.recepcion .veredicto__motivo {
+  padding: 0 var(--space-4) var(--space-4);
+}
