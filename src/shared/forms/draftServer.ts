@@ -40,6 +40,8 @@ export async function syncDraftToServer(ref: DraftRef): Promise<DraftSyncResult>
   if (stored === null || stored.syncedAt === stored.savedAt) return 'al_dia'
 
   const version = stored.serverVersion ?? (await fetchServerDraft(ref))?.version ?? 0
+  // Se confirmó la carga mientras se averiguaba la versión: subirlo lo volvería a crear en el servidor.
+  if (!hasDraft(ref)) return 'al_dia'
   const payload = draftPayloadSchema.parse(stored)
   try {
     const { data } = await apiRequest(draftPath(ref), {
@@ -47,8 +49,11 @@ export async function syncDraftToServer(ref: DraftRef): Promise<DraftSyncResult>
       body: { payload, version },
       schema: serverDraftSchema,
     })
-    const latest = readStoredDraft(ref) ?? stored
-    writeStoredDraft(ref, { ...latest, serverVersion: data.version, syncedAt: stored.savedAt })
+    // Si mientras subía se confirmó la carga, el borrador ya se descartó: no se lo vuelve a crear.
+    const latest = readStoredDraft(ref)
+    if (latest !== null) {
+      writeStoredDraft(ref, { ...latest, serverVersion: data.version, syncedAt: stored.savedAt })
+    }
     return 'subido'
   } catch (error: unknown) {
     if (error instanceof ConflictError) return 'conflicto'
