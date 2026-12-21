@@ -42,7 +42,7 @@ describe('useLogout', () => {
   it('sube los borradores locales antes de cerrar la sesión y los borra del equipo', async () => {
     saveDraft(borrador, 1, { dominio: 'AB123CD' })
     fetchMock
-      .mockResolvedValueOnce(jsonResponse(404, {}))
+      .mockResolvedValueOnce(jsonResponse(200, { data: null }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(
         jsonResponse(200, { data: { tipo: 'caso_alta', clave: 'nuevo', payload: {}, version: 1 } }),
