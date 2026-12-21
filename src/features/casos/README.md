@@ -4,20 +4,26 @@ Alta del vehículo, RP, ficha, documentos, traslados, bateas, pagos y gastos del
 
 - **Documento del sistema:** §6.1 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.1.
 - **Permisos:** strings `casos.<accion>` que define el backend (ej. `casos.ver`). Nunca nombres de rol.
-- **Estado:** vacío (Sprint 0).
+- **Estado:** bandeja, alta (con borrador), completar el que está por identificar, corregir, ficha, documentos y fotos con su encuadre 3×2. Faltan: avisos, hitos, complicado, anulación, traslados, costos, el circuito del 08 y las impresiones.
 
-## Estructura (crear al necesitarla)
+## Estructura
 
 ```
 casos/
-  pages/       una pantalla por tarea, cada una con carga / vacío / error / sin permiso
-  components/  piezas visuales del módulo
-  hooks/       use* con TanStack Query (queries y mutations)
-  api/         llamadas con apiRequest + esquemas zod de la respuesta
-  schemas/     esquemas zod de formularios (forma, no reglas de negocio)
-  routes.tsx   rutas lazy del módulo, cada una envuelta en <RequirePermission>
+  api/          llamadas con apiRequest + esquemas zod de la respuesta
+  bandeja/      la lista con sus filtros (los filtros viven en la dirección)
+  alta/         el formulario del caso: alta, completar y corregir usan el mismo
+  ficha/        el armazón con sus solapas y lo de cada una
+  componentes/  lo que comparten las pantallas de Casos
+  routes.tsx    rutas lazy, cada una con <RequirePermission>
 ```
 
 ## Reglas del módulo
 
-_Se completan con la primera pantalla: qué decide el backend, qué carga es larga (borrador automático), qué se usa en el celular._
+- **El RP lo pone el servidor.** El que se ve en el alta es el que tocaría ahora; el que vale es el de la respuesta.
+- **El alta se guarda sola** (en la computadora y en el servidor, `borradores/caso_alta/{clave}`). Las fotos no entran en el borrador: se suben al dar de alta, de a una; si alguna falla el caso ya quedó y se dice cuál.
+- **Completar y corregir** mandan el mismo formulario; el servidor decide qué se puede cambiar en cada estado.
+- **La posición del vehículo no se carga en el alta**: sale de los traslados y de la recepción.
+- **Piezas esperadas**: solo se ofrecen las que administración activó en el catálogo para ese tipo de vehículo.
+- **Pago y factura** solo los ve quien tiene `casos.ver_costos`: el servidor no manda esos datos al resto.
+- **Datos de los tests:** `casosDePrueba.ts`, todos inventados.

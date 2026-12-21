@@ -86,6 +86,9 @@ export function prepareBackend(config: RunnerConfig): void {
   runToEnd('php', [resolve(import.meta.dirname, 'datos.php')], { cwd: config.backendDir, env })
 }
 
+const imagickArgs = ({ imagickDir }: RunnerConfig): string[] =>
+  imagickDir === null ? [] : ['-d', `extension=${resolve(imagickDir, 'php_imagick.dll')}`]
+
 /**
  * `php -S` directo y no `artisan serve`: el servidor embebido no pone las variables del entorno
  * en `$_ENV`/`$_SERVER` (variables_order=GPCS), y Laravel solo lee LARAVEL_STORAGE_PATH de ahí;
@@ -99,7 +102,14 @@ export async function startBackend(config: RunnerConfig): Promise<ChildProcess> 
   )
   const child = startService(
     'php',
-    ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${config.backendPort}`, router],
+    [
+      '-d',
+      'variables_order=EGPCS',
+      ...imagickArgs(config),
+      '-S',
+      `127.0.0.1:${config.backendPort}`,
+      router,
+    ],
     { cwd: resolve(config.backendDir, 'public'), env: backendEnv(config), logFile },
   )
   log(`Backend en http://127.0.0.1:${config.backendPort} (log: ${logFile})`)

@@ -12,6 +12,11 @@ use App\Models\User;
 use App\Modules\Avisos\Contracts\Avisador;
 use App\Modules\Avisos\Contracts\AvisoParaPersonas;
 use App\Modules\Avisos\Contracts\SujetoDelAviso;
+use App\Modules\Casos\Contracts\CompaniaMigrada;
+use App\Modules\Casos\Contracts\RegistrarCasoPorIdentificar;
+use App\Modules\Casos\Contracts\RegistroCompanias;
+use App\Modules\Casos\Contracts\RegistroMarcasModelos;
+use App\Modules\Casos\Contracts\TramitadorMigrado;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -49,3 +54,11 @@ DB::table('plantillas_aviso')->insert([
     'created_at' => now(),
     'updated_at' => now(),
 ]);
+
+// Casos: una compañía con su tramitador, una marca con su modelo, y un vehículo que el predio recibió sin caso cargado.
+$companias = app(RegistroCompanias::class);
+$compania = $companias->registrarCompania(new CompaniaMigrada('Aseguradora Ficticia', null, [], null, null));
+$companias->registrarTramitador($compania, new TramitadorMigrado('Tramitador Ficticio', 'tramitador@e2e.test', null));
+$marcas = app(RegistroMarcasModelos::class);
+$marcas->registrarModelo($marcas->registrarMarca('Marca Ficticia'), 'Modelo Uno');
+app(RegistrarCasoPorIdentificar::class)->registrar((string) Str::uuid(), 'ZZ111ZZ', 'Llegó en grúa sin papeles', null);

@@ -49,3 +49,26 @@ export function perfilAdministrador(): PerfilE2E {
     permisos: ['identidad.roles', 'identidad.administrar_todo'],
   }
 }
+
+export function perfilAdministracion(): PerfilE2E {
+  return {
+    ...perfilVendedor(),
+    uuid: 'e2e-usuario-administracion',
+    nombre: 'Administración Prueba',
+    usuario: 'administracion.prueba',
+    email: 'administracion@e2e.test',
+    roles: [{ uuid: 'rol-administracion', nombre: 'Administración' }],
+    permisos: [
+      'casos.ver',
+      'casos.crear',
+      'casos.editar',
+      'casos.documentos',
+      'casos.companias',
+      'casos.trasladar',
+      'casos.anular',
+      'casos.pagos',
+      'casos.ver_costos',
+      'casos08.gestionar',
+    ],
+  }
+}

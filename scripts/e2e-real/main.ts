@@ -32,6 +32,10 @@ async function main(): Promise<number> {
   log(`Runner "${config.suffix}" — base ${config.database} — backend ${config.backendDir}`)
   if (config.passwordWasGenerated) log('E2E_PASSWORD no vino: se generó una para esta corrida')
 
+  if (config.imagickDir === null) {
+    log('E2E_IMAGICK_DIR no vino: las pruebas que suben fotos no se corren')
+  }
+
   prepareBackend(config)
   services.push(await startBackend(config))
   services.push(await startFrontend(config, frontendDir))

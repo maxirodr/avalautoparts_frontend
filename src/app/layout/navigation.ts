@@ -22,6 +22,7 @@ const con =
 /** El menú principal. Cada módulo suma su entrada con el permiso que la habilita. */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
+  { to: '/casos', label: 'Casos', isVisible: con('casos.ver') },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },

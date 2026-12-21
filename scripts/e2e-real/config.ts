@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:net'
-import { resolve } from 'node:path'
+import { delimiter, resolve } from 'node:path'
 
 /** Todo lo que define un runner: su base, sus puertos, su host, su carpeta de trabajo. */
 export interface RunnerConfig {
@@ -19,6 +19,8 @@ export interface RunnerConfig {
   appUrl: string
   password: string
   passwordWasGenerated: boolean
+  /** Carpeta con `php_imagick.dll` y sus DLL, si el PHP de la máquina no trae la extensión. */
+  imagickDir: string | null
   db: { host: string; port: string; username: string; password: string }
 }
 
@@ -96,6 +98,7 @@ export async function readConfig(frontendDir: string): Promise<RunnerConfig> {
     // backend apuntara a otra base el login fallaría en vez de dar un verde falso.
     password: givenPassword === '' ? randomBytes(18).toString('base64url') : givenPassword,
     passwordWasGenerated: givenPassword === '',
+    imagickDir: process.env.E2E_IMAGICK_DIR ?? null,
     db: {
       host: process.env.E2E_DB_HOST ?? '127.0.0.1',
       port: process.env.E2E_DB_PORT ?? '3306',
@@ -103,6 +106,11 @@ export async function readConfig(frontendDir: string): Promise<RunnerConfig> {
       password: process.env.E2E_DB_PASSWORD ?? '',
     },
   }
+}
+
+/** Windows busca las DLL de ImageMagick en el PATH del proceso. */
+function imagickEnv(dir: string | null): NodeJS.ProcessEnv {
+  return dir === null ? {} : { PATH: `${dir}${delimiter}${process.env.PATH ?? ''}` }
 }
 
 /**
@@ -114,6 +122,7 @@ export function backendEnv(config: RunnerConfig): NodeJS.ProcessEnv {
   const prefix = `aval_e2e_${config.suffix}_`
   return {
     ...process.env,
+    ...imagickEnv(config.imagickDir),
     APP_ENV: 'e2e',
     APP_DEBUG: 'false',
     APP_URL: config.frontOrigin,

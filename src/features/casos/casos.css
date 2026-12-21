@@ -1,0 +1,345 @@
+.casos-buscar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.casos-rp,
+.casos-cabecera__rp {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.casos-subtitulo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+/* Formulario del caso */
+.casos-form,
+.casos-form__datos,
+.casos-form__costado {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.casos-form__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.casos-form__cuerpo:has(> .casos-form__costado:not(:empty)) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.casos-grupo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.casos-grupo > legend {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+.casos-grupo > .checkbox-field {
+  align-self: end;
+}
+
+.casos-grupo__ancho {
+  grid-column: 1 / -1;
+}
+
+.casos-form__acciones,
+.casos-retomado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.casos-piezas {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.casos-piezas > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.casos-piezas__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+  max-height: 30rem;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.casos-rp-propuesto {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-ink-text);
+}
+
+.casos-rp-propuesto p {
+  margin: 0;
+}
+
+.casos-rp-propuesto__titulo,
+.casos-rp-propuesto__nota {
+  color: var(--color-ink-muted);
+}
+
+.casos-rp-propuesto__numero {
+  color: var(--color-accent);
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Elegir archivos: el input queda para el teclado y el lector; se toca la etiqueta. */
+.casos-elegir {
+  position: relative;
+}
+
+.casos-elegir__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.casos-elegir__input:focus-visible + label {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.casos-elegir__input:disabled + label {
+  opacity: 0.6;
+}
+
+.casos-fotos-elegidas {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-fotos-elegidas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+/* Ficha */
+.casos-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.casos-cabecera p,
+.casos-cabecera__rp {
+  margin: 0;
+}
+
+.casos-cabecera__rp {
+  font-size: var(--font-size-display);
+  line-height: 1.1;
+}
+
+.casos-cabecera__rp > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.casos-cabecera__vehiculo {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.casos-cabecera__detalle {
+  color: var(--color-text-muted);
+}
+
+.casos-solapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.casos-solapas a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-4);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.casos-solapas a[aria-current='page'] {
+  border-bottom-color: var(--color-text);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.casos-solapas a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+}
+
+.casos-ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.casos-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.casos-datos dt {
+  color: var(--color-text-muted);
+}
+
+.casos-datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.casos-pasos,
+.casos-movimientos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-pasos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.casos-pasos__detalle {
+  color: var(--color-text-muted);
+}
+
+.casos-movimientos li {
+  display: grid;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.casos-falta {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.casos-falta ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.casos-completo {
+  margin: 0;
+  color: var(--color-success);
+}
+
+.casos-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-fotos li {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.casos-fotos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--color-border);
+  object-fit: contain;
+  background: var(--color-surface);
+}
+
+.casos-encuadre {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.casos-encuadre img {
+  display: block;
+  max-width: 100%;
+  max-height: 50dvh;
+}
+
+.casos-encuadre__recuadro {
+  position: absolute;
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 0 0 100vmax var(--color-scrim);
+  pointer-events: none;
+}
+
+.casos-encuadre__control {
+  display: grid;
+}
+
+.casos-encuadre__control input {
+  min-height: var(--touch-target-min);
+}
+
+@media (max-width: 47.99rem) {
+  .casos-form__cuerpo:has(> .casos-form__costado:not(:empty)),
+  .casos-ficha,
+  .casos-pasos li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .casos-pasos li {
+    justify-items: start;
+    gap: var(--space-1);
+  }
+}

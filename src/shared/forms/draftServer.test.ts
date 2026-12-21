@@ -45,7 +45,7 @@ describe('syncDraftToServer', () => {
   it('la primera subida averigua la versión del servidor (0 si no existe) y manda el payload', async () => {
     saveDraft(REF, 3, { dominio: 'AB123CD' })
     fetchMock
-      .mockResolvedValueOnce(json(404, { message: 'No hay borrador.' }))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
 
@@ -66,7 +66,7 @@ describe('syncDraftToServer', () => {
   it('sin cambios desde la última subida no vuelve a mandar nada', async () => {
     saveDraft(REF, 1, { dominio: 'AB' })
     fetchMock
-      .mockResolvedValueOnce(json(404, {}))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
     await syncDraftToServer(REF)
@@ -96,7 +96,7 @@ describe('uploadUserDrafts', () => {
     saveDraft(REF, 1, { dominio: 'AB' })
     saveDraft(otroUsuario, 1, { dominio: 'CD' })
     fetchMock
-      .mockResolvedValueOnce(json(404, {}))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
 
