@@ -161,13 +161,15 @@ export const traslados: Escenarios = {
     const armada = await bateaArmada(mundo, unico)
     const cot = `COT${unico}`.slice(0, 40)
     const { casos, origen, destino } = armada
+    const transporte = await unTransporte(mundo)
     return {
       hacer: async () => [
         await yo.put(`/casos/bateas/${armada.uuid}`, {
           casos,
           origen,
           destino,
-          grua_propia: true,
+          grua_propia: false,
+          transporte,
           cot,
         }),
       ],

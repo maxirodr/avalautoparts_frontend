@@ -43,15 +43,25 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const abrir = () => {
+const abrir = (permisos = ['casos.companias']) => {
   renderWithProviders(<CompaniaPage />, {
-    perfil: { ...perfilDePrueba, permisos: ['casos.companias'] },
+    perfil: { ...perfilDePrueba, permisos },
     path: '/companias/:uuid',
     entry: '/companias/com-1',
   })
 }
 
 describe('CompaniaPage', () => {
+  it('a quien solo mira los casos le muestra la compañía, sin nada para cambiar', async () => {
+    stubApi(lecturas)
+    abrir(['casos.ver'])
+
+    expect(await screen.findByRole('table', { name: 'Tramitadores de la compañía' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Cambiar sus datos' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sumar un tramitador' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Cambiar a / })).toBeNull()
+  })
+
   it('elige a quién le llega cada aviso y manda la grilla entera', async () => {
     const llamadas = stubApi({
       ...lecturas,

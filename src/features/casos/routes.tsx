@@ -1,6 +1,10 @@
 import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
-import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from './permisosDeCasos'
+import {
+  PERMISOS_DE_LOGISTICA,
+  PERMISOS_QUE_ABREN_CASOS,
+  PERMISOS_DE_MAESTROS,
+} from './permisosDeCasos'
 
 /** Las pantallas de casos, cargadas a demanda. */
 export const casosAppRoutes: RouteObject[] = [
@@ -132,7 +136,7 @@ export const casosAppRoutes: RouteObject[] = [
           const { TransportesTab } = await import('./traslados/TransportesTab')
           return {
             Component: () => (
-              <RequirePermission permission="casos.companias">
+              <RequirePermission permission={PERMISOS_DE_MAESTROS}>
                 <TransportesTab />
               </RequirePermission>
             ),
@@ -170,7 +174,7 @@ export const casosAppRoutes: RouteObject[] = [
       const { CompaniasPage } = await import('./companias/CompaniasPage')
       return {
         Component: () => (
-          <RequirePermission permission="casos.companias">
+          <RequirePermission permission={PERMISOS_DE_MAESTROS}>
             <CompaniasPage />
           </RequirePermission>
         ),
@@ -183,7 +187,7 @@ export const casosAppRoutes: RouteObject[] = [
       const { CompaniaPage } = await import('./companias/CompaniaPage')
       return {
         Component: () => (
-          <RequirePermission permission="casos.companias">
+          <RequirePermission permission={PERMISOS_DE_MAESTROS}>
             <CompaniaPage />
           </RequirePermission>
         ),

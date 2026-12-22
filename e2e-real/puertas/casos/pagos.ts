@@ -90,7 +90,9 @@ export const pagos: Escenarios = {
     const { uuid } = await facturaCargada(mundo, unico)
     const otro = `${unico}x`
     return {
-      hacer: async () => [await yo.put(`/casos/facturas/${uuid}`, facturaDe(otro))],
+      hacer: async () => [
+        await yo.put(`/casos/facturas/${uuid}`, { ...facturaDe(otro), sin_detalle: true }),
+      ],
       quedoHecho: async () => (await buscarFactura(mundo, otro))?.uuid === uuid,
     }
   },

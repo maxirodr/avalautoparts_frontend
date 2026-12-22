@@ -17,3 +17,6 @@ export const PERMISOS_DE_LOGISTICA: readonly Permission[] = [
   'casos.trasladar',
   'casos.logistica',
 ]
+
+/** Miran las compañías y los transportes: quien los administra y quien ve los casos. Cambiarlos, solo el primero. */
+export const PERMISOS_DE_MAESTROS: readonly Permission[] = ['casos.companias', 'casos.ver']

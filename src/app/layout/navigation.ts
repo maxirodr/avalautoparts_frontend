@@ -32,7 +32,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   { to: '/logistica', label: 'Logística', isVisible: con(...PERMISOS_DE_LOGISTICA) },
   { to: '/pagos', label: 'Pagos', isVisible: con('casos.ver_costos') },
-  { to: '/companias', label: 'Compañías', isVisible: con('casos.companias') },
+  { to: '/companias', label: 'Compañías', isVisible: con('casos.companias', 'casos.ver') },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },

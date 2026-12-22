@@ -1,3 +1,4 @@
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { useState } from 'react'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { Button } from '@/shared/ui/Button'
@@ -15,6 +16,7 @@ import { useTransportes } from './useTraslados'
 
 /** Las grúas y los transportes: de esta lista se eligen, no se escriben a mano. */
 export function TransportesTab() {
+  const edita = useCan('casos.companias')
   const [texto, setTexto] = useState('')
   const [pagina, setPagina] = useState(1)
   const [abierto, setAbierto] = useState<Transporte | 'nuevo' | null>(null)
@@ -30,7 +32,7 @@ export function TransportesTab() {
     setAviso(null)
     setAbierto(cual)
   }
-  const columnas: readonly Column<Transporte>[] = [
+  const datos: readonly Column<Transporte>[] = [
     { header: 'Transporte', cell: ({ razon_social }) => razon_social },
     { header: 'De quién es', cell: ({ propio }) => (propio ? 'Propio' : 'De un tercero') },
     { header: 'Teléfono', cell: ({ telefono }) => telefono ?? '—' },
@@ -39,24 +41,31 @@ export function TransportesTab() {
       cell: ({ activo }) =>
         activo ? <Chip tone="success">En uso</Chip> : <Chip tone="muted">Dado de baja</Chip>,
     },
-    {
-      header: 'Cambios',
-      cell: (transporte) => (
-        <Button aria-label={`Cambiar ${transporte.razon_social}`} onClick={abrir(transporte)}>
-          Cambiar
-        </Button>
-      ),
-    },
   ]
+  const columnas: readonly Column<Transporte>[] = !edita
+    ? datos
+    : [
+        ...datos,
+        {
+          header: 'Cambios',
+          cell: (transporte) => (
+            <Button aria-label={`Cambiar ${transporte.razon_social}`} onClick={abrir(transporte)}>
+              Cambiar
+            </Button>
+          ),
+        },
+      ]
 
   return (
     <>
       <FormMessage tone="success" message={aviso} />
-      <div className="screen__actions">
-        <Button className="button--primary" onClick={abrir('nuevo')}>
-          Sumar un transporte
-        </Button>
-      </div>
+      {edita ? (
+        <div className="screen__actions">
+          <Button className="button--primary" onClick={abrir('nuevo')}>
+            Sumar un transporte
+          </Button>
+        </div>
+      ) : null}
       <TextField
         label="Buscar un transporte"
         type="search"

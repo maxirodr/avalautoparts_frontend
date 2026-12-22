@@ -48,7 +48,15 @@ export const logistica: Pantallas = {
       await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
       return 'logistica/traslados'
     },
-    control: boton('Registrar la salida'),
+    control: (page) => page.getByRole('heading', { name: /^Orden de traslado \d+$/ }),
+  },
+  'traslados-show': {
+    ...LOGISTICA,
+    camino: async (contexto) => {
+      await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
+      return 'logistica/traslados'
+    },
+    control: (page) => page.getByRole('heading', { name: /^Orden de traslado \d+$/ }),
   },
   'bateas-index': {
     ...LOGISTICA,
@@ -59,8 +67,8 @@ export const logistica: Pantallas = {
     control: (page) => page.getByRole('table', { name: 'Bateas' }),
   },
   'bateas-show': { camino: bateaEn(), pantallaEntera: true, control: titulo(/^Batea \d+$/) },
+  // Una acción dentro de una pantalla que también miran otros: sin la entrada del menú.
   'bateas-store': {
-    ...LOGISTICA,
     camino: async (contexto) => {
       await casoNuevo(contexto.mundo, contexto.unico)
       return 'logistica'
@@ -74,8 +82,8 @@ export const logistica: Pantallas = {
   'bateas-salida': enLaBatea(boton('Registrar la salida')),
   'bateas-llegada': enLaBatea(boton('Registrar la llegada'), ['salida']),
   'transportes-index': {
-    ...LOGISTICA,
     camino: 'logistica/transportes',
-    control: boton('Sumar un transporte'),
+    pantallaEntera: true,
+    control: (page) => page.getByRole('table', { name: 'Transportes' }),
   },
 }

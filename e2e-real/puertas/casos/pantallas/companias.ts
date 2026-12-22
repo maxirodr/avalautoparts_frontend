@@ -60,19 +60,16 @@ export const companias: Pantallas = {
     control: (page) => page.getByRole('table', { name: 'Facturas de los proveedores' }),
   },
   'facturas-store': {
-    ...PAGOS,
     camino: 'pagos',
     control: boton('Cargar una factura'),
     abre: ventana(/./),
   },
   'facturas-update': {
-    ...PAGOS,
     camino: facturaNueva,
     control: boton(/^Corregir /),
     abre: ventana(/./),
   },
   'ordenes-pago-store': {
-    ...PAGOS,
     camino: facturaNueva,
     antes: (page) => page.getByRole('checkbox', { name: /^Pagar / }),
     control: boton(/^Armar la orden de pago/),

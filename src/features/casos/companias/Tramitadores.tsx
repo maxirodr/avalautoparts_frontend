@@ -7,7 +7,7 @@ import type { Compania, Tramitador } from '../api/companiasApi'
 import { TramitadorDialog } from './TramitadorDialog'
 
 /** Las personas de la compañía que llevan los casos. */
-export function Tramitadores({ compania }: { compania: Compania }) {
+export function Tramitadores({ compania, edita }: { compania: Compania; edita: boolean }) {
   const [abierto, setAbierto] = useState<Tramitador | 'nuevo' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const tramitadores = compania.tramitadores ?? []
@@ -15,7 +15,7 @@ export function Tramitadores({ compania }: { compania: Compania }) {
     setAviso(null)
     setAbierto(cual)
   }
-  const columnas: readonly Column<Tramitador>[] = [
+  const datos: readonly Column<Tramitador>[] = [
     { header: 'Tramitador', cell: ({ nombre }) => nombre },
     { header: 'Correo', cell: ({ email }) => email ?? 'Sin correo' },
     { header: 'Teléfono', cell: ({ telefono }) => telefono ?? '—' },
@@ -24,15 +24,20 @@ export function Tramitadores({ compania }: { compania: Compania }) {
       cell: ({ activo }) =>
         activo ? <Chip tone="success">En uso</Chip> : <Chip tone="muted">Dado de baja</Chip>,
     },
-    {
-      header: 'Cambios',
-      cell: (tramitador) => (
-        <Button aria-label={`Cambiar a ${tramitador.nombre}`} onClick={abrir(tramitador)}>
-          Cambiar
-        </Button>
-      ),
-    },
   ]
+  const columnas: readonly Column<Tramitador>[] = !edita
+    ? datos
+    : [
+        ...datos,
+        {
+          header: 'Cambios',
+          cell: (tramitador) => (
+            <Button aria-label={`Cambiar a ${tramitador.nombre}`} onClick={abrir(tramitador)}>
+              Cambiar
+            </Button>
+          ),
+        },
+      ]
 
   return (
     <section className="casos-parte" aria-labelledby="tramitadores">
@@ -50,9 +55,11 @@ export function Tramitadores({ compania }: { compania: Compania }) {
           rowKey={({ uuid }) => uuid}
         />
       )}
-      <div className="screen__actions">
-        <Button onClick={abrir('nuevo')}>Sumar un tramitador</Button>
-      </div>
+      {edita ? (
+        <div className="screen__actions">
+          <Button onClick={abrir('nuevo')}>Sumar un tramitador</Button>
+        </div>
+      ) : null}
       {abierto === null ? null : (
         <TramitadorDialog
           compania={compania.uuid}

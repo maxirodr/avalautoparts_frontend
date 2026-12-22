@@ -1,3 +1,4 @@
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { DataTable, type Column } from '@/shared/table/DataTable'
@@ -39,6 +40,7 @@ const COLUMNAS: readonly Column<Compania>[] = [
 /** Las compañías con sus tramitadores: a quién se le compra y a quién se le avisa. */
 export function CompaniasPage() {
   const navigate = useNavigate()
+  const edita = useCan('casos.companias')
   const [texto, setTexto] = useState('')
   const [pagina, setPagina] = useState(1)
   const [sumando, setSumando] = useState(false)
@@ -55,14 +57,16 @@ export function CompaniasPage() {
       title="Compañías"
       lead="Sus datos, sus tramitadores y a quién le llega cada aviso"
       actions={
-        <Button
-          className="button--primary"
-          onClick={() => {
-            setSumando(true)
-          }}
-        >
-          Sumar una compañía
-        </Button>
+        edita ? (
+          <Button
+            className="button--primary"
+            onClick={() => {
+              setSumando(true)
+            }}
+          >
+            Sumar una compañía
+          </Button>
+        ) : undefined
       }
     >
       <TextField

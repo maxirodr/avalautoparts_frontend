@@ -123,12 +123,15 @@ const lugaresLibres = z.array(
  * Con el predio lleno por las celdas anteriores, Supervisión (que configura el predio) suma un
  * sector provisorio: no tiene tope y no se llena con la zona. Solo en la base de este runner.
  */
-async function sectorProvisorio(mundo: Mundo, unico: string, predio: string | undefined) {
-  if (predio === undefined) throw new Error('No hay ningún predio para recibir.')
+async function sectorProvisorio(mundo: Mundo, unico: string) {
   const supervision = await mundo.como('supervision')
+  const lugares = datos(await supervision.get('/predio/ubicaciones'), ubicaciones)
   const zonas = z.array(z.object({ uuid: z.string() }))
-  const [zona] = datos(await supervision.get(`/predio/ubicaciones/${predio}/zonas`), zonas)
-  if (zona === undefined) throw new Error('El predio no tiene zonas.')
+  let zona: { uuid: string } | undefined
+  for (const { uuid } of lugares) {
+    zona ??= datos(await supervision.get(`/predio/ubicaciones/${uuid}/zonas`), zonas)[0]
+  }
+  if (zona === undefined) throw new Error('Ningún predio tiene zonas.')
   const provisorio = { es_provisorio: true, nombre: `Puerta ${unico}`.slice(0, 40) }
   const creado = await supervision.post(`/predio/zonas/${zona.uuid}/sectores`, provisorio)
   return datos(creado, z.object({ uuid: z.string() })).uuid
@@ -138,7 +141,7 @@ export async function porIdentificar(mundo: Mundo, unico: string): Promise<strin
   const predio = await mundo.como('predio')
   const predios = datos(await predio.get('/predio/lugares-libres'), lugaresLibres)
   const libre = predios.flatMap(({ sectores }) => sectores).find(({ lleno }) => !lleno)
-  const sector = libre?.uuid ?? (await sectorProvisorio(mundo, unico, predios[0]?.uuid))
+  const sector = libre?.uuid ?? (await sectorProvisorio(mundo, unico))
   const uuid = crypto.randomUUID()
   const recibido = { uuid, sector_uuid: sector, dominio: dominioDe(unico) }
   datos(await predio.post('/predio/vehiculos-por-identificar', recibido), z.unknown())

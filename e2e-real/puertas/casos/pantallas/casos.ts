@@ -19,7 +19,8 @@ const motivo = { motivo: 'Prueba de la puerta' }
 export const casos: Pantallas = {
   store: { ...ALTA, control: boton('Dar de alta el caso') },
   'store-08': { ...ALTA, control: (page) => page.getByLabel('Tipo de caso') },
-  opciones: { ...ALTA, control: (page) => page.getByLabel('Tipo de caso') },
+  // Las listas se leen en la bandeja: sus filtros.
+  opciones: { ...BANDEJA, control: (page) => page.getByLabel('Tipo de caso') },
   modelos: { ...ALTA, control: (page) => page.getByLabel('Modelo', { exact: true }) },
   'rp-propuesto': {
     ...ALTA,
@@ -69,11 +70,6 @@ export const casos: Pantallas = {
     ventana('Orden de traslado'),
     'traslados',
   ),
-  'traslados-show': {
-    camino: fichaDe('traslados', conTraslado),
-    pantallaEntera: true,
-    control: (page) => page.getByRole('heading', { name: /^Orden de traslado \d+$/ }),
-  },
   'tramos-salida': enLaFicha(
     boton('Registrar la salida'),
     ventana(/^Salió /),

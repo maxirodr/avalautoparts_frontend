@@ -1,3 +1,4 @@
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Button } from '@/shared/ui/Button'
@@ -18,6 +19,7 @@ import '../casos.css'
 export function CompaniaPage() {
   const { uuid = '' } = useParams()
   const compania = useCompania(uuid)
+  const edita = useCan('casos.companias')
   const llegada = useAvisoDePantalla()
   const [editando, setEditando] = useState(false)
   const [guardado, setGuardado] = useState<string | null>(null)
@@ -33,14 +35,16 @@ export function CompaniaPage() {
       title={data.razon_social}
       lead={data.activo ? 'Compañía' : 'Dada de baja: no se elige en casos nuevos'}
       actions={
-        <Button
-          onClick={() => {
-            setGuardado(null)
-            setEditando(true)
-          }}
-        >
-          Cambiar sus datos
-        </Button>
+        edita ? (
+          <Button
+            onClick={() => {
+              setGuardado(null)
+              setEditando(true)
+            }}
+          >
+            Cambiar sus datos
+          </Button>
+        ) : undefined
       }
     >
       <FormMessage tone="success" message={guardado ?? llegada?.aviso} />
@@ -53,8 +57,8 @@ export function CompaniaPage() {
           ['Sus 04C vienen', etiquetaDelCosto(data.costo_04c)],
         ]}
       />
-      <Tramitadores compania={data} />
-      <QuienRecibeCadaAviso compania={data.id} />
+      <Tramitadores edita={edita} compania={data} />
+      {edita ? <QuienRecibeCadaAviso compania={data.id} /> : null}
       <EnviosDeLaCompania compania={data.id} />
       {editando ? (
         <CompaniaDialog
