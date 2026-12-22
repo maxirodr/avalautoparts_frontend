@@ -1,0 +1,48 @@
+import type { Cliente, Respuesta } from './cliente.ts'
+import type { Mundo } from './mundo.ts'
+
+export interface Contexto {
+  usuario: string
+  /** El usuario en prueba, con su sesión (o sin ella si no puede entrar). */
+  yo: Cliente
+  /** false: no puede entrar al sistema, así que un 401 es el rechazo que corresponde. */
+  conSesion: boolean
+  mundo: Mundo
+  /** Distinto en cada celda, para que los datos de una no se crucen con los de otra. */
+  unico: string
+}
+
+interface Comun {
+  /** Lo que hace el usuario. Tiene que pasar por todas las rutas de la acción. */
+  hacer: () => Promise<Respuesta[]>
+  /** Algo más que tiene que cumplir la respuesta: devuelve qué está mal, o null. */
+  ademas?: (respuestas: Respuesta[]) => Promise<string | null>
+  /** El escenario le corta la sesión a propósito: ahí el 401 es la respuesta que corresponde. */
+  cortaLaSesion?: boolean
+  /** Por qué hoy no se puede comprobar un «si». Los rechazos se prueban igual. */
+  siNoSePuede?: string
+  /** Deja todo como estaba, cuando la acción toca algo que otra celda usa. */
+  limpiar?: () => Promise<unknown>
+}
+
+/** Cambia algo: `quedoHecho` lo comprueba por otro lado, antes (tiene que dar no) y después. */
+export interface Cambio extends Comun {
+  quedoHecho: () => Promise<boolean>
+}
+
+/** Solo mira: `trajo` compara la respuesta con datos que el escenario ya conoce. */
+export interface Lectura extends Comun {
+  trajo: (respuestas: Respuesta[]) => boolean | Promise<boolean>
+}
+
+export type Prueba = Cambio | Lectura
+
+/** Prepara datos propios y devuelve qué hacer y cómo comprobarlo. */
+export type Escenario = (contexto: Contexto) => Promise<Prueba>
+
+/** Una acción que hoy no se puede probar: queda "sin probar", con el motivo a la vista. */
+export interface NoSePuede {
+  sinProbar: string
+}
+
+export type Escenarios = Record<string, Escenario | NoSePuede>
