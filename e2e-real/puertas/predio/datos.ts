@@ -22,7 +22,15 @@ export async function como<T>(
 const referencia = z.object({ uuid: z.string() })
 const casoSchema = z.object({ uuid: z.string(), rp: z.number() })
 export type Caso = z.infer<typeof casoSchema>
-const pedibles = z.array(z.object({ pieza_uuid: z.string() }))
+const esperados = z.array(z.object({ piezas: z.array(referencia) }))
+
+/** Las piezas que administración pide para un auto, tomadas de uno de los datos de prueba. */
+async function piezasPedibles(mundo: Mundo): Promise<string[]> {
+  const lista = await como(mundo, 'predio', (c) => c.get('/predio/vehiculos-esperados'), esperados)
+  const conPiezas = lista.find(({ piezas }) => piezas.length > 0)
+  if (conPiezas === undefined) throw new Error('Ningún vehículo esperado trae piezas.')
+  return conPiezas.piezas.map(({ uuid }) => uuid)
+}
 
 /** Un vehículo por llegar, cargado por administración. El 08 no trae piezas. */
 export async function casoNuevo(
@@ -30,19 +38,8 @@ export async function casoNuevo(
   unico: string,
   tipo: 'ipv' | 'formulario_08' = 'ipv',
 ): Promise<Caso> {
-  const catalogo =
-    tipo === 'ipv'
-      ? await como(
-          mundo,
-          'administracion',
-          (c) => c.get('/tramites/piezas-que-se-piden?tipo_vehiculo=auto'),
-          pedibles,
-        )
-      : []
-  const piezas = catalogo.slice(0, 3).map(({ pieza_uuid }) => ({
-    pieza: pieza_uuid,
-    recuperable: true,
-  }))
+  const catalogo = tipo === 'ipv' ? await piezasPedibles(mundo) : []
+  const piezas = catalogo.map((pieza) => ({ pieza, recuperable: true }))
   return como(
     mundo,
     'administracion',

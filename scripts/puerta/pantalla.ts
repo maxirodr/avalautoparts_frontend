@@ -38,7 +38,9 @@ const falla = (detalle: string): Veredicto => ({ estado: 'falla', detalle })
 /** Espera a que la pantalla termine de cargar: antes de eso, "no se ve" no significa nada. */
 async function asentada(page: Page): Promise<void> {
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: ESPERA })
-  await expect(page.getByRole('status').filter({ hasText: /^Cargando/ })).toHaveCount(0, {
+  await expect(
+    page.getByRole('status').filter({ hasText: /^(Cargando|Abriendo tu sesión)/ }),
+  ).toHaveCount(0, {
     timeout: ESPERA,
   })
 }

@@ -52,7 +52,11 @@ const ZONAS = { camino: 'predio/zonas', entrada: 'Zonas y sectores', pantallaEnt
 export const pantallas: Pantallas = {
   'vehiculo-buscar': CAMBIO,
   'vehiculo-piezas': RECEPCION,
-  'vehiculo-piezas-08': RECEPCION,
+  // Al que recibe un 08 no se le ofrece ninguna pieza para marcar.
+  'vehiculo-piezas-08': {
+    camino: 'recepcion',
+    control: (page) => page.getByRole('region', { name: 'Piezas del vehículo' }),
+  },
   'recepcion-recibir': RECEPCION,
   'recepcion-no-apto': RECEPCION,
   'recepcion-08': RECEPCION,

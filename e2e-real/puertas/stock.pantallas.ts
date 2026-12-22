@@ -56,12 +56,25 @@ export const pantallas: Pantallas = {
   'sugeridas-confirmar': confirmar((page) =>
     page.getByRole('list', { name: 'Piezas a confirmar' }),
   ),
-  'pieza-foto': confirmar((page) => page.getByLabel('Sacar foto')),
+  // La foto se saca en la misma tanda, al lado de cada pieza.
+  'pieza-foto': confirmar((page) => page.getByRole('list', { name: 'Piezas a confirmar' })),
   'depositos-ver': {
     ...DEPOSITOS,
+    camino: async ({ mundo, unico }) => {
+      await crearEstanteria(mundo, `E${unico}`.slice(0, 40))
+      return 'stock/depositos'
+    },
     control: (page) => page.getByRole('table', { name: /^Estanterías de/ }),
   },
-  'estanteria-crear': { ...DEPOSITOS, control: boton(/^Agregar estantería en/), abre: ventana },
+  'estanteria-crear': {
+    ...DEPOSITOS,
+    camino: async ({ mundo, unico }) => {
+      await crearEstanteria(mundo, `E${unico}`.slice(0, 40))
+      return 'stock/depositos'
+    },
+    control: boton(/^Agregar estantería en/),
+    abre: ventana,
+  },
   'estanteria-editar': {
     ...DEPOSITOS,
     camino: async ({ mundo, unico }) => {

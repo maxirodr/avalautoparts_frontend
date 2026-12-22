@@ -10,10 +10,32 @@ const deposito = z.object({ uuid: z.string(), estanterias: z.array(estanteria) }
 const losDepositos = (mundo: Mundo) =>
   como(mundo, 'supervision', (c) => c.get('/stock/depositos'), z.array(deposito))
 
-async function unDeposito(mundo: Mundo): Promise<string> {
+/** Un depósito de autopartes propio de la puerta: los datos de prueba no traen ninguno. */
+async function armarDeposito(mundo: Mundo): Promise<string> {
   const [primero] = await losDepositos(mundo)
-  if (primero === undefined) throw new Error('No hay ningún depósito de autopartes.')
-  return primero.uuid
+  if (primero !== undefined) return primero.uuid
+  const nuevo = await como(
+    mundo,
+    'supervision',
+    (c) =>
+      c.post('/predio/ubicaciones', {
+        nombre: 'Depósito de la puerta',
+        tipo: 'propia',
+        funciones: ['guarda_autopartes'],
+      }),
+    z.object({ uuid: z.string() }),
+  )
+  return nuevo.uuid
+}
+
+const armados = new WeakMap<Mundo, Promise<string>>()
+
+function unDeposito(mundo: Mundo): Promise<string> {
+  const ya = armados.get(mundo)
+  if (ya !== undefined) return ya
+  const nuevo = armarDeposito(mundo)
+  armados.set(mundo, nuevo)
+  return nuevo
 }
 
 const estanterias = async (mundo: Mundo) =>
