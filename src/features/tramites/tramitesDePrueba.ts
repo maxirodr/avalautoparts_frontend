@@ -20,7 +20,7 @@ export const administracion: Perfil = {
 /** El perfil de solo lectura: ve todo con los casilleros de lectura (seguridad.md §2). */
 export const soloLectura: Perfil = {
   ...perfilDePrueba,
-  permisos: ['casos.ver', 'casos.ver_costos', 'panel.ver'],
+  permisos: ['tramites.consultar', 'casos.ver', 'panel.ver'],
 }
 export const supervision: Perfil = {
   ...perfilDePrueba,
