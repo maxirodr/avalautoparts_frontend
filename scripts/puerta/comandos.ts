@@ -18,3 +18,12 @@ export function commit(carpeta: string): string {
   const sucio = salidaDe('git', ['status', '--porcelain'], carpeta) !== ''
   return sucio ? `${corto} con cambios sin commitear` : corto
 }
+
+/** Lo pedido por parámetro, o todo. Lo que se deja afuera sale "sin probar": nunca en verde. */
+export function elegir(pedido: string | undefined, todos: string[], que: string): string[] {
+  if (pedido === undefined) return todos
+  const elegidos = pedido.split(',')
+  const desconocidos = elegidos.filter((uno) => !todos.includes(uno))
+  if (desconocidos.length > 0) throw new Error(`No existe ${que}: ${desconocidos.join(', ')}.`)
+  return elegidos
+}

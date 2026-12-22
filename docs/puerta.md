@@ -13,6 +13,8 @@ Una sola puerta a la vez: la máquina es compartida. Lo que se deja afuera con `
 
 ## Qué hace
 
+Una sola puerta a la vez en toda la máquina: al arrancar toma el candado `GET_LOCK('puerta-e2e')` de MySQL (no usa ninguna base) y lo tiene mientras corre. Si otra puerta lo tiene, espera avisando quién (módulo, carpeta, pid y hora). Si la corrida termina o se cae, la conexión se cierra y el candado se suelta solo.
+
 1. Lee lo esperado del backend: `docs/qa/puertas/esperado/<modulo>.json`.
 2. Le pide a Laravel sus rutas y corta el verde si una ruta del módulo no tiene fila, si una fila nombra una ruta que no existe, si no tiene escenario o si no nombra a los 12.
 3. Reparte los usuarios entre los runners. Cada uno tiene su base (`avalautoparts_e2e_p<modulo><n>`) y su backend.

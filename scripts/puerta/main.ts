@@ -8,7 +8,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { stopService } from '../e2e-real/processes.ts'
-import { commit, salidaDe } from './comandos.ts'
+import { soltarCandado, tomarCandado } from './candado.ts'
+import { commit, elegir, salidaDe } from './comandos.ts'
 import { huecosDeCobertura } from './cobertura.ts'
 import { cargarEscenarios } from './escenarios.ts'
 import { cargarEsperado, usuariosDe } from './esperado.ts'
@@ -32,15 +33,6 @@ for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     for (const hijo of enMarcha) stopService(hijo)
     process.exit(130)
   })
-}
-
-/** Lo pedido por parámetro, o todo. Lo que se deja afuera sale "sin probar": nunca en verde. */
-function elegir(pedido: string | undefined, todos: string[], que: string): string[] {
-  if (pedido === undefined) return todos
-  const elegidos = pedido.split(',')
-  const desconocidos = elegidos.filter((uno) => !todos.includes(uno))
-  if (desconocidos.length > 0) throw new Error(`No existe ${que}: ${desconocidos.join(', ')}.`)
-  return elegidos
 }
 
 /** Siempre la misma en esta máquina: con otra no se podría reusar la semilla. */
@@ -72,6 +64,10 @@ async function main(): Promise<number> {
   if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > MAXIMO) {
     throw new Error(`--runners va de 1 a ${MAXIMO}: la máquina es compartida.`)
   }
+  await tomarCandado(
+    `${modulo} desde ${frontendDir} (pid ${process.pid}, ${new Date().toISOString()})`,
+    decir,
+  )
 
   const backendDir = desdeElFront(process.env.E2E_BACKEND_DIR, '../avalautoparts_backend')
   const carpetaEsperado = process.env.PUERTA_ESPERADO_DIR
@@ -195,4 +191,6 @@ try {
 } catch (error) {
   process.stderr.write(`[puerta] ${error instanceof Error ? error.message : String(error)}\n`)
   process.exitCode = 1
+} finally {
+  soltarCandado()
 }
