@@ -1,23 +1,27 @@
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
-test('ve la ocupación, qué hay en un sector y dónde está un vehículo', async ({ page }) => {
-  await entrar(page, ROLES.sup)
-  await enElMenu(page, 'Predio').click()
-  const parque = page.getByRole('region', { name: 'Parque Industrial' })
-  await expect(parque.getByRole('button', { name: /^D-1/ })).toContainText('Completo')
-  await parque.getByRole('button', { name: /^D-2/ }).click()
-  await expect(page.getByRole('dialog').getByText('RP 900006')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await page.getByLabel('¿Dónde está?').fill('900006')
-  await page.keyboard.press('Enter')
-  await expect(page.getByText(/Parque Industrial · D-2/)).toBeVisible()
+test(
+  've la ocupación, qué hay en un sector y dónde está un vehículo',
+  { tag: '@H-SUP-04' },
+  async ({ page }) => {
+    await entrar(page, ROLES.sup)
+    await enElMenu(page, 'Predio').click()
+    const parque = page.getByRole('region', { name: 'Parque Industrial' })
+    await expect(parque.getByRole('button', { name: /^D-1/ })).toContainText('Completo')
+    await parque.getByRole('button', { name: /^D-2/ }).click()
+    await expect(page.getByRole('dialog').getByText('RP 900006')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByLabel('¿Dónde está?').fill('900006')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(/Parque Industrial · D-2/)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Recepciones del día' }).click()
-  await expect(page.getByRole('row').filter({ hasText: '900006' })).toBeVisible()
-})
+    await page.getByRole('link', { name: 'Recepciones del día' }).click()
+    await expect(page.getByRole('row').filter({ hasText: '900006' })).toBeVisible()
+  },
+)
 
-test('arma una zona con su sector y le cambia el tope', async ({ page }) => {
+test('arma una zona con su sector y le cambia el tope', { tag: '@H-SUP-05' }, async ({ page }) => {
   await entrar(page, ROLES.sup)
   await enElMenu(page, 'Zonas y sectores').click()
   await page.getByLabel('Ubicación').selectOption({ label: 'La Loma' })
@@ -39,19 +43,25 @@ test('arma una zona con su sector y le cambia el tope', async ({ page }) => {
   await expect(zona.getByRole('button', { name: /^A-1/ })).toContainText('Tope: 7')
 })
 
-test('marca una ubicación como depósito y le suma una estantería', async ({ page }) => {
-  await entrar(page, ROLES.sup)
-  await enElMenu(page, 'Zonas y sectores').click()
-  await page.getByLabel('Ubicación').selectOption({ label: 'Garrafas' })
-  await page.getByRole('button', { name: 'Editar la ubicación' }).click()
-  await page.getByLabel('Guarda autopartes').check()
-  await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+test(
+  'marca una ubicación como depósito y le suma una estantería',
+  { tag: '@H-SUP-27' },
+  async ({ page }) => {
+    await entrar(page, ROLES.sup)
+    await enElMenu(page, 'Zonas y sectores').click()
+    await page.getByLabel('Ubicación').selectOption({ label: 'Garrafas' })
+    await page.getByRole('button', { name: 'Editar la ubicación' }).click()
+    await page.getByLabel('Guarda autopartes').check()
+    await page.getByRole('button', { name: 'Guardar' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  await enElMenu(page, 'Depósitos').click()
-  await page.getByRole('button', { name: 'Agregar estantería en Garrafas' }).click()
-  await page.getByLabel('Nombre').fill('Estantería 1')
-  await page.getByLabel(/^Cuántas piezas entran/).fill('30')
-  await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByRole('row').filter({ hasText: 'Estantería 1' })).toContainText('30 libres')
-})
+    await enElMenu(page, 'Depósitos').click()
+    await page.getByRole('button', { name: 'Agregar estantería en Garrafas' }).click()
+    await page.getByLabel('Nombre').fill('Estantería 1')
+    await page.getByLabel(/^Cuántas piezas entran/).fill('30')
+    await page.getByRole('button', { name: 'Guardar' }).click()
+    await expect(page.getByRole('row').filter({ hasText: 'Estantería 1' })).toContainText(
+      '30 libres',
+    )
+  },
+)

@@ -32,6 +32,12 @@ export class Cliente {
   put = (camino: string, cuerpo: unknown = {}) => this.pedir('PUT', camino, cuerpo)
   patch = (camino: string, cuerpo: unknown = {}) => this.pedir('PATCH', camino, cuerpo)
   borrar = (camino: string, cuerpo: unknown = {}) => this.pedir('DELETE', camino, cuerpo)
+  /** Un archivo, como lo sube el formulario de la pantalla. */
+  subir = (camino: string, campo: string, archivo: Blob, nombre: string) => {
+    const formulario = new FormData()
+    formulario.append(campo, archivo, nombre)
+    return this.pedir('POST', camino, formulario)
+  }
 
   async pedir(metodo: string, camino: string, cuerpo?: unknown): Promise<Respuesta> {
     // Sin el token, un 419 taparía la respuesta que se quiere ver.
@@ -57,9 +63,12 @@ export class Cliente {
         Referer: `${this.#origen.front}/`,
         Cookie: [...this.#cookies].map(([clave, valor]) => `${clave}=${valor}`).join('; '),
         'X-XSRF-TOKEN': decodeURIComponent(this.#cookies.get('XSRF-TOKEN') ?? ''),
-        ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(cuerpo === undefined || cuerpo instanceof FormData
+          ? {}
+          : { 'Content-Type': 'application/json' }),
       },
-      body: cuerpo === undefined ? null : JSON.stringify(cuerpo),
+      body:
+        cuerpo === undefined ? null : cuerpo instanceof FormData ? cuerpo : JSON.stringify(cuerpo),
       redirect: 'manual',
       signal: AbortSignal.timeout(LIMITE_MS),
     })

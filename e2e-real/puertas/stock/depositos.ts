@@ -1,0 +1,64 @@
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import type { Escenarios } from '../../../scripts/puerta/escenario.ts'
+import type { Mundo } from '../../../scripts/puerta/mundo.ts'
+import { como } from '../predio/datos.ts'
+
+const estanteria = z.object({ uuid: z.string(), nombre: z.string() })
+const deposito = z.object({ uuid: z.string(), estanterias: z.array(estanteria) })
+
+const losDepositos = (mundo: Mundo) =>
+  como(mundo, 'supervision', (c) => c.get('/stock/depositos'), z.array(deposito))
+
+async function unDeposito(mundo: Mundo): Promise<string> {
+  const [primero] = await losDepositos(mundo)
+  if (primero === undefined) throw new Error('No hay ningún depósito de autopartes.')
+  return primero.uuid
+}
+
+const estanterias = async (mundo: Mundo) =>
+  (await losDepositos(mundo)).flatMap((uno) => uno.estanterias)
+
+const nombreNuevo = (unico: string) => `E${unico}${randomUUID().slice(0, 4)}`.slice(0, 40)
+
+export async function crearEstanteria(mundo: Mundo, nombre: string) {
+  const uuid = await unDeposito(mundo)
+  return como(
+    mundo,
+    'supervision',
+    (c) => c.post(`/stock/depositos/${uuid}/estanterias`, { nombre, capacidad: 10 }),
+    estanteria,
+  )
+}
+
+export const depositos: Escenarios = {
+  'depositos-ver': async ({ yo, mundo, unico }) => {
+    const nombre = nombreNuevo(unico)
+    await crearEstanteria(mundo, nombre)
+    return {
+      hacer: async () => [await yo.get('/stock/depositos')],
+      trajo: ([respuesta]) => respuesta?.texto.includes(nombre) === true,
+    }
+  },
+  'estanteria-crear': async ({ yo, mundo, unico }) => {
+    const uuid = await unDeposito(mundo)
+    const nombre = nombreNuevo(unico)
+    return {
+      hacer: async () => [
+        await yo.post(`/stock/depositos/${uuid}/estanterias`, { nombre, capacidad: 10 }),
+      ],
+      quedoHecho: async () => (await estanterias(mundo)).some((una) => una.nombre === nombre),
+    }
+  },
+  'estanteria-editar': async ({ yo, mundo, unico }) => {
+    const { uuid } = await crearEstanteria(mundo, nombreNuevo(unico))
+    const nombre = nombreNuevo(unico)
+    return {
+      hacer: async () => [
+        await yo.put(`/stock/estanterias/${uuid}`, { nombre, capacidad: 10, activo: true }),
+      ],
+      quedoHecho: async () =>
+        (await estanterias(mundo)).some((una) => una.uuid === uuid && una.nombre === nombre),
+    }
+  },
+}
