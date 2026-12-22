@@ -1,7 +1,8 @@
-import { spawn, type ChildProcess } from 'node:child_process'
-import { closeSync, existsSync, openSync, readFileSync, rmSync } from 'node:fs'
+import type { ChildProcess } from 'node:child_process'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
+import { correrHijo } from './hijo.ts'
 import type { Comprobacion } from './informe.ts'
 import type { Celda } from './veredicto.ts'
 
@@ -9,12 +10,13 @@ const celdas = z.array(
   z.object({
     accion: z.string(),
     usuario: z.string(),
-    esperado: z.enum(['si', 'no', 'regla', 'vacio', 'sin definir']),
+    esperado: z.enum(['si', 'no', 'regla', 'vacio', 'propio', 'sin definir']),
     estado: z.enum([
       'hizo',
       'rechazado',
       'frenado por regla',
       'vacio',
+      'solo lo propio',
       'falla',
       'contradicción 404',
       'sin probar',
@@ -36,9 +38,11 @@ const resultado = z.object({
 })
 
 /** Los límites de entrada frenarían a la puerta, no a un atacante: esos los prueba el backend. */
-const SIN_LIMITES = {
+export const SIN_LIMITES = {
   // Entrar cuesta mucho procesador a propósito; acá se entra cientos de veces.
   BCRYPT_ROUNDS: '4',
+  // En la base compartida, cada request escribía el contador de intentos.
+  E2E_CACHE: 'file',
   LOGIN_MAX_POR_USUARIO: '100000',
   LOGIN_MAX_POR_IP: '100000',
   LOGIN_VENTANA_SEGUNDOS: '1',
@@ -83,12 +87,10 @@ export async function lanzarRunner(
   const bitacora = resolve(trabajo, `runner-${numero}.log`)
   // Lo de una corrida anterior daría un verde falso.
   rmSync(salida, { force: true })
-  const log = openSync(bitacora, 'w')
   decir(`Runner ${numero}: ${usuarios.join(', ')} (ver ${bitacora})`)
-  const hijo = spawn(
-    process.execPath,
-    [
-      resolve(import.meta.dirname, 'runner.ts'),
+  const codigo = await correrHijo({
+    script: 'puerta/runner.ts',
+    args: [
       `--modulo=${modulo}`,
       `--esperado=${pedido.archivoEsperado}`,
       `--rutas=${pedido.archivoRutas}`,
@@ -97,24 +99,10 @@ export async function lanzarRunner(
       `--partes=${pedido.partes}`,
       `--salida=${salida}`,
     ],
-    {
-      env: { ...process.env, ...SIN_LIMITES, E2E_SUFFIX: `p${modulo.slice(0, 14)}${numero}` },
-      stdio: ['ignore', log, log],
-      windowsHide: true,
-      detached: process.platform !== 'win32',
-    },
-  )
-  closeSync(log)
-  enMarcha.add(hijo)
-  const codigo = await new Promise<number>((listo) => {
-    hijo.once('error', () => {
-      listo(1)
-    })
-    hijo.once('close', (code) => {
-      listo(code ?? 1)
-    })
+    env: { ...SIN_LIMITES, E2E_SUFFIX: `p${modulo.slice(0, 14)}${numero}` },
+    bitacora,
+    enMarcha,
   })
-  enMarcha.delete(hijo)
   decir(`Runner ${numero}: terminó con código ${codigo}`)
   const parte = existsSync(salida)
     ? resultado.parse(JSON.parse(readFileSync(salida, 'utf8')))
