@@ -8,7 +8,7 @@ export const parametrosRoutes: RouteObject[] = [
       const { ParametrosPage } = await import('./ParametrosPage')
       return {
         Component: () => (
-          <RequirePermission permission="parametros.editar">
+          <RequirePermission permission={['parametros.editar', 'identidad.consultar']}>
             <ParametrosPage />
           </RequirePermission>
         ),

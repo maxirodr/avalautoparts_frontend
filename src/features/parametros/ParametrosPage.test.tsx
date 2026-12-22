@@ -35,6 +35,18 @@ const tipos = {
 }
 
 describe('ParametrosPage', () => {
+  it('a quien solo consulta le muestra los valores, sin nada para cambiar', async () => {
+    stubApi({ 'GET /parametros': ok([reclamo, avisos, tipos]) })
+    renderWithProviders(<ParametrosPage />, {
+      perfil: { ...perfilDePrueba, permisos: ['identidad.consultar'] },
+      path: '/parametros',
+      entry: '/parametros',
+    })
+
+    expect(await screen.findByText('El reclamo está apagado.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Cambiar: / })).toBeNull()
+  })
+
   it('muestra lo que falta definir con lo que deja apagado, y lo carga', async () => {
     let actual = reclamo
     const llamadas = stubApi({

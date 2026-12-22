@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
@@ -48,6 +49,7 @@ export function ParametrosPage() {
     queryKey: parametrosKey,
     queryFn: async () => (await fetchParametros()).data,
   })
+  const edita = useCan('parametros.editar')
   const [cambiando, setCambiando] = useState<Parametro | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
 
@@ -64,24 +66,27 @@ export function ParametrosPage() {
     })),
     { titulo: 'Otros', filas: data.filter(({ modulo }) => !CONOCIDAS.includes(modulo)) },
   ].filter(({ filas }) => filas.length > 0)
-  const columnas: readonly Column<Parametro>[] = [
-    ...COLUMNAS,
-    {
-      header: 'Cambios',
-      cell: (parametro) =>
-        seEdita(parametro) ? (
-          <Button
-            aria-label={`Cambiar: ${parametro.descripcion}`}
-            onClick={() => {
-              setAviso(null)
-              setCambiando(parametro)
-            }}
-          >
-            {parametro.valor === null ? 'Definir' : 'Cambiar'}
-          </Button>
-        ) : null,
-    },
-  ]
+  // Solo lectura los mira: sin la columna de cambios.
+  const columnas: readonly Column<Parametro>[] = !edita
+    ? COLUMNAS
+    : [
+        ...COLUMNAS,
+        {
+          header: 'Cambios',
+          cell: (parametro) =>
+            seEdita(parametro) ? (
+              <Button
+                aria-label={`Cambiar: ${parametro.descripcion}`}
+                onClick={() => {
+                  setAviso(null)
+                  setCambiando(parametro)
+                }}
+              >
+                {parametro.valor === null ? 'Definir' : 'Cambiar'}
+              </Button>
+            ) : null,
+        },
+      ]
 
   return (
     <Screen

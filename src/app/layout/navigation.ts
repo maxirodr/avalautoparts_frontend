@@ -37,7 +37,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
-  { to: '/parametros', label: 'Parámetros', isVisible: con('parametros.editar') },
+  {
+    to: '/parametros',
+    label: 'Parámetros',
+    isVisible: con('parametros.editar', 'identidad.consultar'),
+  },
   { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
 ]
 
