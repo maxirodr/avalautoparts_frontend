@@ -2,12 +2,13 @@
  * `npm run puerta -- --modulo=<modulo> [--runners=N] [--usuarios=a,b] [--acciones=x,y]`:
  * cada acción de un módulo terminado, con los 12 usuarios, contra el backend real. Ver docs/puerta.md.
  */
-import { spawnSync, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { stopService } from '../e2e-real/processes.ts'
+import { commit, salidaDe } from './comandos.ts'
 import { huecosDeCobertura } from './cobertura.ts'
 import { cargarEscenarios } from './escenarios.ts'
 import { cargarEsperado, usuariosDe } from './esperado.ts'
@@ -30,23 +31,6 @@ for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     for (const hijo of enMarcha) stopService(hijo)
     process.exit(130)
   })
-}
-
-function salidaDe(comando: string, args: string[], cwd: string): string {
-  const { status, stdout, stderr } = spawnSync(comando, args, {
-    cwd,
-    encoding: 'utf8',
-    windowsHide: true,
-    maxBuffer: 64 * 1024 * 1024,
-  })
-  if (status !== 0) throw new Error(`Falló ${comando} ${args.join(' ')}: ${stdout}${stderr}`)
-  return stdout.trim()
-}
-
-function commit(carpeta: string): string {
-  const corto = salidaDe('git', ['rev-parse', '--short', 'HEAD'], carpeta)
-  const sucio = salidaDe('git', ['status', '--porcelain'], carpeta) !== ''
-  return sucio ? `${corto} con cambios sin commitear` : corto
 }
 
 /** Lo pedido por parámetro, o todo. Lo que se deja afuera sale "sin probar": nunca en verde. */
@@ -179,9 +163,13 @@ async function main(): Promise<number> {
     comprobaciones: partes.flatMap(({ comprobaciones }) => comprobaciones),
     historias,
   }
+  const parcial =
+    [values.usuarios, values.acciones, values.partes].some((filtro) => filtro !== undefined) ||
+    process.env.PUERTA_REUSAR_BASE !== undefined
   const informe = resolve(
     desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
-    `${modulo}.md`,
+    // Una corrida recortada nunca pisa el informe de la completa.
+    parcial ? `${modulo}.parcial.md` : `${modulo}.md`,
   )
   mkdirSync(dirname(informe), { recursive: true })
   writeFileSync(informe, `${armarInforme(datos).trimEnd()}\n`)

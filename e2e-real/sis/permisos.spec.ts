@@ -29,7 +29,7 @@ test(
 
     await entrar(page, ROLES.sis)
     await expect(page.getByRole('button', { name: 'Sistema de Prueba · Centro' })).toBeVisible()
-    await cambiarPermiso(page, VER_ACTIVIDAD, 'Supervisión')
+    await cambiarPermiso(page, VER_ACTIVIDAD, 'Supervisión y dirección')
 
     await supervision.reload()
     await expect(enElMenu(supervision, 'Inicio')).toBeVisible()
@@ -39,7 +39,7 @@ test(
       supervision.getByRole('heading', { name: 'No tenés permiso para ver esto' }),
     ).toBeVisible()
 
-    await cambiarPermiso(page, VER_ACTIVIDAD, 'Supervisión')
+    await cambiarPermiso(page, VER_ACTIVIDAD, 'Supervisión y dirección')
     await supervision.reload()
     await expect(enElMenu(supervision, 'Actividad')).toBeVisible()
     await otroNavegador.close()
@@ -51,12 +51,10 @@ test('crea un rol nuevo y aparece en la grilla', { tag: '@H-SIS-03' }, async ({ 
   await enElMenu(page, 'Permisos').click()
   await page.getByRole('button', { name: 'Crear un rol nuevo' }).click()
   const ventana = page.getByRole('dialog')
-  await ventana.getByLabel('Nombre del rol').fill('Colaborador externo')
+  await ventana.getByLabel('Nombre del rol').fill('Tasador externo')
   await ventana.getByRole('button', { name: 'Crear el rol' }).click()
   await expect(ventana).toHaveCount(0)
-  await expect(
-    page.getByRole('button', { name: 'Opciones del rol Colaborador externo' }),
-  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opciones del rol Tasador externo' })).toBeVisible()
 })
 
 test(

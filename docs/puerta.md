@@ -19,7 +19,7 @@ Una sola puerta a la vez: la máquina es compartida. Lo que se deja afuera con `
 4. Por cada celda prepara datos propios, hace la acción con la sesión de ese usuario y comprueba el efecto por otro lado.
 5. Con el mismo usuario entra en un navegador de verdad y mira cada acción con `pantalla: true`: a quien puede se le muestra y abre; a quien no, no le aparece, ni yendo por la dirección.
 6. Al final corre las pruebas de `e2e-real/` marcadas con las historias del módulo, sobre otra base.
-7. Escribe el informe en `.e2e-real/informes/<modulo>.md` (fuera de los repos). Va a `docs/qa/puertas/` del backend solo cuando corre contra un backend sin las fallas conocidas. Termina en error si algo no está en verde.
+7. Escribe el informe en `.e2e-real/informes/<modulo>.md` (fuera de los repos); una corrida recortada con `--usuarios`, `--acciones`, `--partes` o `PUERTA_REUSAR_BASE`, en `<modulo>.parcial.md`, sin pisar el de la completa. Va a `docs/qa/puertas/` del backend solo cuando corre contra un backend sin las fallas conocidas. Termina en error si algo no está en verde.
 
 | Celda   | Verde solo si                                                                                |
 | ------- | -------------------------------------------------------------------------------------------- |
