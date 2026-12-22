@@ -11,62 +11,64 @@ async function abrirHorarioDe(page: Page, rol: string) {
   return page.getByRole('dialog')
 }
 
-test('quien intenta entrar fuera de su horario no entra, y al administrador general le llega el aviso', async ({
-  page,
-  browser,
-}) => {
-  const otro = await browser.newContext()
-  const afuera = await otro.newPage()
-  await entrar(afuera, FUERA)
-  await expect(afuera.getByText(/^No podés entrar en este horario/)).toBeVisible()
-  await expect(afuera).toHaveURL(/\/entrar$/)
-  await otro.close()
+test(
+  'quien intenta entrar fuera de su horario no entra, y al administrador general le llega el aviso',
+  { tag: ['@H-SIS-06', '@H-SIS-13'] },
+  async ({ page, browser }) => {
+    const otro = await browser.newContext()
+    const afuera = await otro.newPage()
+    await entrar(afuera, FUERA)
+    await expect(afuera.getByText(/^No podés entrar en este horario/)).toBeVisible()
+    await expect(afuera).toHaveURL(/\/entrar$/)
+    await otro.close()
 
-  await entrar(page, ROLES.sis)
-  await page.getByRole('link', { name: /^Avisos: \d+ sin leer$/ }).click()
-  const aviso = page.getByRole('row', { name: /Intento de entrar fuera de horario/ })
-  await expect(aviso).toContainText('Fuera de Horario de Prueba intentó entrar')
-  await aviso.getByRole('link').click()
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Fuera de Horario de Prueba' }),
-  ).toBeVisible()
-})
+    await entrar(page, ROLES.sis)
+    await page.getByRole('link', { name: /^Avisos: \d+ sin leer$/ }).click()
+    const aviso = page.getByRole('row', { name: /Intento de entrar fuera de horario/ })
+    await expect(aviso).toContainText('Fuera de Horario de Prueba intentó entrar')
+    await aviso.getByRole('link').click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Fuera de Horario de Prueba' }),
+    ).toBeVisible()
+  },
+)
 
-test('con el horario cambiado, a quien estaba adentro se le cierra la sesión y le dice por qué', async ({
-  page,
-  browser,
-}) => {
-  const otro = await browser.newContext()
-  const buscador = await otro.newPage()
-  await entrar(buscador, ROLES.bus)
-  await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
+test(
+  'con el horario cambiado, a quien estaba adentro se le cierra la sesión y le dice por qué',
+  { tag: '@H-SIS-06' },
+  async ({ page, browser }) => {
+    const otro = await browser.newContext()
+    const buscador = await otro.newPage()
+    await entrar(buscador, ROLES.bus)
+    await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
 
-  // Una franja de un solo día, que no es ni hoy ni mañana: nunca está adentro.
-  const otroDia = DIAS[(new Date().getDay() + 2) % 7] ?? 'Lunes'
-  await entrar(page, ROLES.sis)
-  const ventana = await abrirHorarioDe(page, 'Buscador')
-  await ventana.getByRole('radio', { name: 'Solo en estas franjas' }).check()
-  for (const dia of DIAS) {
-    await ventana.getByRole('checkbox', { name: dia }).setChecked(dia === otroDia)
-  }
-  await ventana.getByRole('button', { name: 'Guardar el horario' }).click()
-  await expect(page.getByText('Se guardó el horario. Rige desde ahora.')).toBeVisible()
-  await expect(page.getByRole('row', { name: /^Buscador/ })).toContainText('de 08:00 a 18:00')
+    // Una franja de un solo día, que no es ni hoy ni mañana: nunca está adentro.
+    const otroDia = DIAS[(new Date().getDay() + 2) % 7] ?? 'Lunes'
+    await entrar(page, ROLES.sis)
+    const ventana = await abrirHorarioDe(page, 'Buscador')
+    await ventana.getByRole('radio', { name: 'Solo en estas franjas' }).check()
+    for (const dia of DIAS) {
+      await ventana.getByRole('checkbox', { name: dia }).setChecked(dia === otroDia)
+    }
+    await ventana.getByRole('button', { name: 'Guardar el horario' }).click()
+    await expect(page.getByText('Se guardó el horario. Rige desde ahora.')).toBeVisible()
+    await expect(page.getByRole('row', { name: /^Buscador/ })).toContainText('de 08:00 a 18:00')
 
-  await buscador.reload()
-  await expect(
-    buscador.getByText('Terminó tu horario de acceso: se cerró la sesión.'),
-  ).toBeVisible()
+    await buscador.reload()
+    await expect(
+      buscador.getByText('Terminó tu horario de acceso: se cerró la sesión.'),
+    ).toBeVisible()
 
-  // Con «Cualquier horario» vuelve a entrar.
-  const deNuevo = await abrirHorarioDe(page, 'Buscador')
-  await deNuevo.getByRole('radio', { name: 'Cualquier horario' }).check()
-  await deNuevo.getByRole('button', { name: 'Guardar el horario' }).click()
-  await expect(page.getByRole('row', { name: /^Buscador/ })).toContainText('Cualquier horario')
-  await entrar(buscador, ROLES.bus)
-  await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
-  await otro.close()
-})
+    // Con «Cualquier horario» vuelve a entrar.
+    const deNuevo = await abrirHorarioDe(page, 'Buscador')
+    await deNuevo.getByRole('radio', { name: 'Cualquier horario' }).check()
+    await deNuevo.getByRole('button', { name: 'Guardar el horario' }).click()
+    await expect(page.getByRole('row', { name: /^Buscador/ })).toContainText('Cualquier horario')
+    await entrar(buscador, ROLES.bus)
+    await expect(buscador.getByRole('heading', { level: 1, name: 'Mi día' })).toBeVisible()
+    await otro.close()
+  },
+)
 
 test('si ningún administrador general quedara libre de horario, pregunta antes y se puede no seguir', async ({
   page,
@@ -85,7 +87,7 @@ test('si ningún administrador general quedara libre de horario, pregunta antes 
   )
 })
 
-test('elige a quién se le avisa el intento, y queda', async ({ page }) => {
+test('elige a quién se le avisa el intento, y queda', { tag: '@H-SIS-06' }, async ({ page }) => {
   await entrar(page, ROLES.sis)
   await enElMenu(page, 'Horarios').click()
   await expect(page.getByText('Los administradores generales')).toBeVisible()

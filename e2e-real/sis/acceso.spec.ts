@@ -3,6 +3,7 @@ import { ROLES } from '../support/roles'
 import { cerrarSesion, enElMenu, entrar, expect, test } from '../support/test'
 
 probarAccesoDelRol(ROLES.sis, {
+  historias: { entra: 'H-SIS-01' },
   abre: 'Usuarios',
   accesos: ['Usuarios', 'Permisos', 'Registro de actividad'],
   menu: ['Inicio', 'Usuarios', 'Permisos', 'Horarios', 'Actividad', 'Textos de avisos'],
