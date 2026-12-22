@@ -3,21 +3,16 @@
 El circuito completo del Formulario 08: comprar, tener y revender el vehículo entero.
 
 - **Documento del sistema:** §6.11 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C.
-- **Permisos:** strings `casos08.<accion>` que define el backend (ej. `casos08.ver`). Nunca nombres de rol.
-- **Estado:** vacío (Sprint 0).
+- **Permisos:** `casos08.gestionar` carga; `casos08.decidir_desarme` decide si vuelve a la baja; `casos.ver_costos` solo mira.
 
-## Estructura (crear al necesitarla)
+## Pantallas
 
-```
-casos08/
-  pages/       una pantalla por tarea, cada una con carga / vacío / error / sin permiso
-  components/  piezas visuales del módulo
-  hooks/       use* con TanStack Query (queries y mutations)
-  api/         llamadas con apiRequest + esquemas zod de la respuesta
-  schemas/     esquemas zod de formularios (forma, no reglas de negocio)
-  routes.tsx   rutas lazy del módulo, cada una envuelta en <RequirePermission>
-```
+- `/circuito-del-08` (`Casos08Page`): los 08 abiertos, con filtro por lo que falta hacer. El orden lo da el servidor: primero los que hay que transferir a nombre de Aval.
+- `/circuito-del-08/:uuid` (`ExpedientePage`): el expediente por partes. Se llega también desde la ficha del caso.
 
 ## Reglas del módulo
 
-_Se completan con la primera pantalla: qué decide el backend, qué carga es larga (borrador automático), qué se usa en el celular._
+- **Toda fecha lleva su comprobante:** las cargas no se guardan sin el archivo.
+- Las cargas simples son datos (`componentes/cargas.ts`) y las dibuja `RegistrarDialog`; una nueva se suma ahí, sin otro formulario. Solo tienen componente propio los datos de entrada y el control de cuotas de la exención.
+- Qué camino toma el vehículo, qué trámite impositivo corresponde, quién paga cada cuota y si la exención cierra lo decide el servidor.
+- El plazo de la espera y desde cuánto avisa la exención son parámetros: sin cargar se ven «Sin definir», nunca con un número supuesto.
