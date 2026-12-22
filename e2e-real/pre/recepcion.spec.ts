@@ -84,9 +84,16 @@ test(
   'confirma en una tanda las piezas del vehículo que recibió',
   { tag: '@H-PRE-19' },
   async ({ page }) => {
-    await entrar(page, ROLES.pre)
+    // Lo recibe él, sin marcar piezas: todas quedan sugeridas para confirmar después.
+    await abrirRecepcion(page)
+    await buscar(page, 'ZZ904ZZ')
+    await page.getByRole('button', { name: /^Descarga/ }).click()
+    await page.getByRole('button', { name: /^Seguir/ }).click()
+    await page.getByRole('button', { name: 'Dar por recibido' }).click()
+    await expect(page.getByText(/^Recibido\./)).toBeVisible()
+
     await enElMenu(page, 'Piezas sugeridas').click()
-    await page.getByRole('link', { name: /RP 900001/ }).click()
+    await page.getByRole('link', { name: /RP 900004/ }).click()
     const piezas = page.getByRole('list', { name: 'Piezas a confirmar' }).locator('> li')
     await expect(piezas).not.toHaveCount(0)
     const cuantas = await piezas.count()
