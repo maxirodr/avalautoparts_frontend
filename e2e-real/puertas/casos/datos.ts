@@ -131,7 +131,15 @@ async function sectorProvisorio(mundo: Mundo, unico: string) {
   for (const { uuid } of lugares) {
     zona ??= datos(await supervision.get(`/predio/ubicaciones/${uuid}/zonas`), zonas)[0]
   }
-  if (zona === undefined) throw new Error('Ningún predio tiene zonas.')
+  // La base de la puerta trae ubicaciones sin zonas: la primera vez se arma una, como lo haría Supervisión.
+  const [predio] = lugares
+  if (zona === undefined && predio !== undefined) {
+    const nueva = { letra: 'PU', nombre: 'Puerta', tope: null }
+    const creada = await supervision.post(`/predio/ubicaciones/${predio.uuid}/zonas`, nueva)
+    zona = creada.codigo === 201 ? datos(creada, z.object({ uuid: z.string() })) : undefined
+    zona ??= datos(await supervision.get(`/predio/ubicaciones/${predio.uuid}/zonas`), zonas)[0]
+  }
+  if (zona === undefined) throw new Error('No hay dónde armar un lugar provisorio.')
   const provisorio = { es_provisorio: true, nombre: `Puerta ${unico}`.slice(0, 40) }
   const creado = await supervision.post(`/predio/zonas/${zona.uuid}/sectores`, provisorio)
   return datos(creado, z.object({ uuid: z.string() })).uuid
