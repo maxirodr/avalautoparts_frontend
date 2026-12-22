@@ -25,7 +25,7 @@ casos/
 ## Reglas del módulo
 
 - **El RP lo pone el servidor.** El que se ve en el alta es el que tocaría ahora; el que vale es el de la respuesta.
-- **El alta se guarda sola** (en la computadora y en el servidor, `borradores/caso_alta/{clave}`). Las fotos no entran en el borrador: se suben al dar de alta, de a una; si alguna falla el caso ya quedó y se dice cuál.
+- **El alta se guarda sola** (en la computadora y en el servidor, `borradores/alta_caso/{clave}`). Las fotos no entran en el borrador: se suben al dar de alta, de a una; si alguna falla el caso ya quedó y se dice cuál.
 - **Completar y corregir** mandan el mismo formulario; el servidor decide qué se puede cambiar en cada estado.
 - **La posición del vehículo no se carga en el alta**: sale de los traslados y de la recepción.
 - **Piezas esperadas**: solo se ofrecen las que administración activó en el catálogo para ese tipo de vehículo.

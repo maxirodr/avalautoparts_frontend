@@ -5,7 +5,7 @@ import { syncDraftToServer, uploadUserDrafts } from './draftServer'
 import { clearDraft, hasDraft, readStoredDraft, saveDraft } from './draftStorage'
 import { DRAFT_CONFLICT_MESSAGE, useDraftAutosave } from './useDraftAutosave'
 
-const REF: DraftRef = { userId: 'usuario-a', tipo: 'caso_alta', clave: 'nuevo' }
+const REF: DraftRef = { userId: 'usuario-a', tipo: 'alta_caso', clave: 'nuevo' }
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -65,7 +65,7 @@ describe('syncDraftToServer', () => {
     })
 
     await expect(syncDraftToServer(REF)).resolves.toBe('al_dia')
-    expect(requests()).toEqual(['GET /api/v1/borradores/caso_alta/nuevo'])
+    expect(requests()).toEqual(['GET /api/v1/borradores/alta_caso/nuevo'])
   })
 
   it('la primera subida averigua la versión del servidor (0 si no existe) y manda el payload', async () => {
@@ -78,9 +78,9 @@ describe('syncDraftToServer', () => {
     await expect(syncDraftToServer(REF)).resolves.toBe('subido')
 
     expect(requests()).toEqual([
-      'GET /api/v1/borradores/caso_alta/nuevo',
+      'GET /api/v1/borradores/alta_caso/nuevo',
       'GET /sanctum/csrf-cookie',
-      'PUT /api/v1/borradores/caso_alta/nuevo',
+      'PUT /api/v1/borradores/alta_caso/nuevo',
     ])
     expect(bodyOf(2)).toMatchObject({
       version: 0,

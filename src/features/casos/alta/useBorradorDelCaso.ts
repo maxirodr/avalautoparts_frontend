@@ -3,7 +3,7 @@ import type { DraftRef } from '@/shared/forms/draftRef'
 import { hasDraft, loadDraft } from '@/shared/forms/draftStorage'
 import { casoBorradorSchema, type CasoDelAlta } from './casoFormSchema'
 
-export const TIPO_DE_BORRADOR = 'caso_alta'
+export const TIPO_DE_BORRADOR = 'alta_caso'
 export const VERSION_DEL_BORRADOR = 1
 
 /** Los valores con los que abre el formulario: los del borrador, si hay uno sin terminar. */

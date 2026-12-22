@@ -6,7 +6,7 @@ import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/render
 import { useLogout } from './useLogout'
 
 const fetchMock = vi.fn<typeof fetch>()
-const borrador = { userId: perfilDePrueba.uuid, tipo: 'caso_alta', clave: 'nuevo' }
+const borrador = { userId: perfilDePrueba.uuid, tipo: 'alta_caso', clave: 'nuevo' }
 
 function BotonSalir() {
   const salir = useLogout()
@@ -45,7 +45,7 @@ describe('useLogout', () => {
       .mockResolvedValueOnce(jsonResponse(200, { data: null }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(
-        jsonResponse(200, { data: { tipo: 'caso_alta', clave: 'nuevo', payload: {}, version: 1 } }),
+        jsonResponse(200, { data: { tipo: 'alta_caso', clave: 'nuevo', payload: {}, version: 1 } }),
       )
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
     renderWithProviders(<BotonSalir />, {
@@ -58,9 +58,9 @@ describe('useLogout', () => {
 
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument()
     expect(llamadas()).toEqual([
-      'GET /api/v1/borradores/caso_alta/nuevo',
+      'GET /api/v1/borradores/alta_caso/nuevo',
       'GET /sanctum/csrf-cookie',
-      'PUT /api/v1/borradores/caso_alta/nuevo',
+      'PUT /api/v1/borradores/alta_caso/nuevo',
       'POST /api/v1/identidad/logout',
     ])
     expect(hasDraft(borrador)).toBe(false)

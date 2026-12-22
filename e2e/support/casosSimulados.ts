@@ -74,14 +74,14 @@ export function manejadoresDeCasos(
     'GET /casos/marcas/1/modelos': dato([{ id: 10, nombre: 'Modelo Uno' }]),
     'GET /casos/companias': lista([companiaEntera]),
     'GET /casos/companias/com-1': dato(companiaEntera),
-    'GET /borradores/caso_alta/nuevo': dato(null),
-    'PUT /borradores/caso_alta/nuevo': dato({
-      tipo: 'caso_alta',
+    'GET /borradores/alta_caso/nuevo': dato(null),
+    'PUT /borradores/alta_caso/nuevo': dato({
+      tipo: 'alta_caso',
       clave: 'nuevo',
       payload: {},
       version: 1,
     }),
-    'DELETE /borradores/caso_alta/nuevo': dato(null),
+    'DELETE /borradores/alta_caso/nuevo': dato(null),
     'GET /casos/caso-1': (route: Route) => responder(route, 200, { data: ficha }),
     'POST /casos': (route: Route, body: unknown) => {
       mandados.push({ clave: 'POST /casos', body })

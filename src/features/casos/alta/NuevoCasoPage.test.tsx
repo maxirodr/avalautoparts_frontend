@@ -6,15 +6,15 @@ import { companiaDePrueba, fichaDelCaso, opcionesDeCasos } from '../casosDePrueb
 import { useAvisoDePantalla } from '../componentes/avisoDePantalla'
 import { NuevoCasoPage } from './NuevoCasoPage'
 
-const CLAVE_LOCAL = 'aval:borrador:usuario-prueba-1:caso_alta:nuevo'
+const CLAVE_LOCAL = 'aval:borrador:usuario-prueba-1:alta_caso:nuevo'
 const lecturas = {
   'GET /casos/opciones': ok(opcionesDeCasos),
   'GET /casos/rp-propuesto': ok({ rp: 4012 }),
   'GET /casos/marcas/1/modelos': ok([{ id: 10, nombre: 'Modelo Uno' }]),
   'GET /casos/companias': pagina([companiaDePrueba]),
   'GET /casos/companias/com-1': ok(companiaDePrueba),
-  'GET /borradores/caso_alta/nuevo': ok(null),
-  'DELETE /borradores/caso_alta/nuevo': ok(null),
+  'GET /borradores/alta_caso/nuevo': ok(null),
+  'DELETE /borradores/alta_caso/nuevo': ok(null),
 }
 
 afterEach(() => {
@@ -123,8 +123,8 @@ describe('NuevoCasoPage', () => {
   it('si el borrador quedó en el servidor, desde otra computadora se retoma igual', async () => {
     stubApi({
       ...lecturas,
-      'GET /borradores/caso_alta/nuevo': ok({
-        tipo: 'caso_alta',
+      'GET /borradores/alta_caso/nuevo': ok({
+        tipo: 'alta_caso',
         clave: 'nuevo',
         version: 3,
         payload: {
