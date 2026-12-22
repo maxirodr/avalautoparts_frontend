@@ -10,7 +10,7 @@ const RAIZ = '/identidad/autorizaciones'
 const PERMISO_PARA_PEDIR = 'casos.anular'
 const MOTIVO = 'Prueba de la puerta'
 /** Otra persona de Administración: así el pedido nunca es del usuario en prueba. */
-const PEDIDOR = 'pedidor'
+export const PEDIDOR = 'pedidor'
 
 const creado = z.object({ uuid: z.string() })
 const anulacion = z.object({ anulacion: z.object({ pedido: z.string() }) })
@@ -114,23 +114,33 @@ export const autorizaciones: Escenarios = {
       hacer: async () => [await yo.get(`${RAIZ}/tipos`)],
       trajo: ([respuesta]) => respuesta !== undefined && datos(respuesta, tipos).length > 0,
     }),
-  'autorizaciones-tipos-cambiar': async ({ yo, mundo }) => {
+  'autorizaciones-tipos-cambiar': cambiarTipo((uno) => !uno.se_puede_desactivar),
+  'autorizaciones-tipos-cambiar-opcional': cambiarTipo((uno) => uno.se_puede_desactivar),
+}
+
+/** Prender o apagar que una acción pida autorización: la que se elige, o la que haya. */
+function cambiarTipo(elegir: (tipo: z.infer<typeof tipos>[number]) => boolean): Escenario {
+  return async ({ yo, mundo }) => {
     const lista = await tiposDe(mundo)
-    const elegido = lista.find((uno) => uno.se_puede_desactivar) ?? lista[0]
+    const buscado = lista.find(elegir)
+    const elegido = buscado ?? lista[0]
     if (elegido === undefined) throw new Error('No hay ninguna acción que pida autorización.')
     const { tipo, requiere } = elegido
     const poner = (cliente: Cliente, valor: boolean) =>
       cliente.put(`${RAIZ}/tipos/${tipo}`, { requiere: valor })
+    const cambio = async () =>
+      (await tiposDe(mundo)).some((uno) => uno.tipo === tipo && uno.requiere !== requiere)
     return {
       hacer: async () => [await poner(yo, !requiere)],
-      quedoHecho: async () =>
-        (await tiposDe(mundo)).some((uno) => uno.tipo === tipo && uno.requiere !== requiere),
-      ...(elegido.se_puede_desactivar
-        ? { limpiar: async () => poner(await mundo.como('sistema'), requiere) }
-        : {
-            siNoSePuede:
-              'hoy la única acción que pide autorización es anular un caso, y a esa no se le puede sacar',
-          }),
+      quedoHecho: cambio,
+      limpiar: async () => {
+        if (await cambio()) await poner(await mundo.como('sistema'), requiere)
+      },
+      ...(buscado === undefined
+        ? {
+            siNoSePuede: 'todavía no hay ninguna acción a la que se le pueda sacar la autorización',
+          }
+        : {}),
     }
-  },
+  }
 }

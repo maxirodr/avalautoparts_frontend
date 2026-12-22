@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { datos } from '../../../scripts/puerta/cliente.ts'
 import type { Escenarios } from '../../../scripts/puerta/escenario.ts'
+import type { Mundo } from '../../../scripts/puerta/mundo.ts'
+import { ficha, uuidDe } from './datos.ts'
 
 const yoMismo = z.object({ usuario: z.string() })
 const acceso = z.object({ clave: z.string(), nombre: z.string() })
@@ -13,14 +15,32 @@ export const perfil: Escenarios = {
       trajo: ([respuesta]) =>
         respuesta !== undefined && datos(respuesta, yoMismo).usuario === usuario,
     }),
-  // Al menos una entrada (sin «abre», se queda en su día): un inicio vacío no es "lo que su rol hace".
-  inicio: ({ yo }) =>
-    Promise.resolve({
+  // Ni de más ni de menos: cada acceso que el catálogo le da por sus permisos, en orden y hasta 4.
+  inicio: async ({ yo, mundo, usuario, conSesion }) => {
+    const debidos = conSesion ? await accesosDebidos(mundo, usuario) : []
+    let trajo = 0
+    return {
       hacer: async () => [await yo.get('/identidad/inicio')],
       trajo: ([respuesta]) => {
         if (respuesta === undefined) return false
-        const { accesos } = datos(respuesta, inicio)
-        return accesos.length > 0
+        const claves = datos(respuesta, inicio).accesos.map(({ clave }) => clave)
+        trajo = claves.length
+        return claves.join() === debidos.join()
       },
-    }),
+      nota: () => `trajo ${trajo} accesos; le tocan ${debidos.length}`,
+    }
+  },
+}
+
+const ACCESOS_MAX = 4
+const catalogo = z.array(z.object({ clave: z.string(), permisos: z.array(z.string()) }))
+
+/** Lo que le corresponde según el catálogo y sus permisos, leídos en su ficha por otro lado. */
+async function accesosDebidos(mundo: Mundo, usuario: string): Promise<string[]> {
+  const { permisos } = await ficha(mundo, await uuidDe(mundo, usuario))
+  const accesos = catalogo.parse(JSON.parse(mundo.catalogoDeInicio()))
+  return accesos
+    .filter((acceso) => acceso.permisos.some((permiso) => permisos.includes(permiso)))
+    .map(({ clave }) => clave)
+    .slice(0, ACCESOS_MAX)
 }

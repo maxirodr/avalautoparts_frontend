@@ -21,6 +21,8 @@ interface Comun {
   cortaLaSesion?: boolean
   /** Por qué hoy no se puede comprobar un «si». Los rechazos se prueban igual. */
   siNoSePuede?: string
+  /** Un dato que se anota en la celda, salga como salga: no la cambia. */
+  nota?: () => string
   /** Deja todo como estaba, cuando la acción toca algo que otra celda usa. */
   limpiar?: () => Promise<unknown>
 }
@@ -35,7 +37,20 @@ export interface Lectura extends Comun {
   trajo: (respuestas: Respuesta[]) => boolean | Promise<boolean>
 }
 
-export type Prueba = Cambio | Lectura
+/**
+ * Lo de otra persona, con la misma clave: no se le tiene que mostrar ni cambiar. Antes de probar,
+ * `foto` tiene que mostrar el contenido: si no, lo ajeno no estaba y no se prueba nada.
+ */
+export interface Ajeno extends Comun {
+  ajeno: {
+    /** Un texto que está solo en lo ajeno. */
+    contenido: string
+    /** Las filas ajenas como están en la base. */
+    foto: () => string
+  }
+}
+
+export type Prueba = Cambio | Lectura | Ajeno
 
 /** Prepara datos propios y devuelve qué hacer y cómo comprobarlo. */
 export type Escenario = (contexto: Contexto) => Promise<Prueba>

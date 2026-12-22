@@ -137,6 +137,9 @@ describe('correr una celda', () => {
       backendPort: 1,
       frontOrigin: 'http://x',
       storageDir: '',
+      backendDir: '',
+      database: '',
+      db: { host: '', port: '', username: '', password: '' },
     }),
     unico: '1',
   }

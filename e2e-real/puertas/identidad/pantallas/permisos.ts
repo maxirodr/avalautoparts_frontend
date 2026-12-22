@@ -55,6 +55,12 @@ const estadoDelPedido = (page: Page) => page.locator('.pedido__datos')
 const bandeja = (nombre: string) => (page: Page) =>
   page.getByRole('group', { name: 'Pedidos' }).getByRole('button', { name: nombre })
 
+const tipos: EnPantalla = {
+  camino: 'autorizaciones',
+  antes: bandeja('Qué pide autorización'),
+  control: (page) => page.getByRole('table', { name: 'Qué pide autorización' }),
+}
+
 export const permisos: Pantallas = {
   'matriz-ver': verPanel,
   'matriz-cambiar': casillero(/— Vendedor$/),
@@ -106,12 +112,18 @@ export const permisos: Pantallas = {
   'autorizacion-ver-ajena': { camino: deOtro, pantallaEntera: true, control: estadoDelPedido },
   'autorizacion-aprobar': responder('Autorizar'),
   'autorizacion-rechazar': responder('Rechazar'),
-  'autorizaciones-tipos-ver': {
-    camino: 'autorizaciones',
-    antes: bandeja('Qué pide autorización'),
-    control: (page) => page.getByRole('table', { name: 'Qué pide autorización' }),
-  },
+  'autorizaciones-tipos-ver': tipos,
+  // La que hay no se puede apagar: a quien configura se le muestra, y dice que siempre pide.
   'autorizaciones-tipos-cambiar': {
-    sinProbar: 'la única acción que pide autorización es anular un caso, y esa no se puede apagar',
+    ...tipos,
+    control: (page) => page.getByText('Siempre pide autorización'),
+  },
+  'autorizaciones-tipos-cambiar-opcional': {
+    ...tipos,
+    control: (page) =>
+      page
+        .getByRole('checkbox', { name: /^Pedir autorización para/ })
+        .and(page.locator(':enabled')),
+    siNoSePuede: 'todavía no hay ninguna acción a la que se le pueda sacar la autorización',
   },
 }

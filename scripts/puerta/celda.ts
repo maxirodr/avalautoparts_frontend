@@ -27,6 +27,20 @@ function llamada({ codigo, tipo, texto }: Respuesta): Llamada {
   }
 }
 
+/** El cambio quedó hecho, la lectura trajo los datos o lo de otra persona se vio o se movió. */
+async function huboEfecto(
+  prueba: Prueba,
+  respuestas: Respuesta[],
+  fotoAntes: string | null,
+): Promise<boolean> {
+  if ('quedoHecho' in prueba) return prueba.quedoHecho()
+  if ('ajeno' in prueba) {
+    const { contenido, foto } = prueba.ajeno
+    return respuestas.some(({ texto }) => texto.includes(contenido)) || foto() !== fotoAntes
+  }
+  return respuestas.some(({ codigo }) => codigo < 300) && (await prueba.trajo(respuestas))
+}
+
 async function probar(
   prueba: Prueba,
   accion: AccionEsperada,
@@ -38,27 +52,33 @@ async function probar(
   if ('quedoHecho' in prueba && (await prueba.quedoHecho())) {
     return sinProbar('el escenario ya daba por hecho el cambio antes de hacerlo')
   }
+  const fotoAntes = 'ajeno' in prueba ? prueba.ajeno.foto() : null
+  if ('ajeno' in prueba && fotoAntes?.includes(prueba.ajeno.contenido) !== true) {
+    return { estado: 'falla', detalle: 'el escenario no dejó en la base lo de otra persona' }
+  }
   const respuestas = await prueba.hacer()
   const llamadas = respuestas.map((r) => rutaDelPedido(rutas, r.metodo, r.camino))
   const salteadas = accion.rutas.filter((ruta) => !llamadas.includes(ruta))
   if (salteadas.length > 0) return sinProbar(`el escenario no llamó a ${salteadas.join(', ')}`)
-  const tuvoEfecto =
-    'quedoHecho' in prueba
-      ? await prueba.quedoHecho()
-      : respuestas.some(({ codigo }) => codigo < 300) && (await prueba.trajo(respuestas))
+  const tuvoEfecto = await huboEfecto(prueba, respuestas, fotoAntes)
   const veredicto = juzgar({
     esperado,
     llamadas: respuestas.map(llamada),
     tuvoEfecto,
     conSesion: conSesion && prueba.cortaLaSesion !== true,
     regla: accion.regla,
+    respuestas: accion.respuestas,
+    conAjeno: fotoAntes !== null,
   })
   const problema = (await prueba.ademas?.(respuestas)) ?? null
   if (problema !== null) {
     return { estado: 'falla', detalle: `${problema}. ${resumen(respuestas)}` }
   }
-  if (veredicto.estado !== 'falla') return veredicto
-  return { ...veredicto, detalle: `${veredicto.detalle ?? ''}. ${resumen(respuestas)}` }
+  const nota = prueba.nota?.() ?? null
+  const detalle = [veredicto.detalle, nota].filter((parte) => parte !== null).join('. ')
+  if (veredicto.estado !== 'falla')
+    return { ...veredicto, detalle: detalle === '' ? null : detalle }
+  return { ...veredicto, detalle: `${detalle}. ${resumen(respuestas)}` }
 }
 
 /** Corre una celda. Nunca tira: lo que se rompe al preparar queda "sin probar" con su motivo. */

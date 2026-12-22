@@ -18,6 +18,9 @@ export interface Origen {
   front: string
 }
 
+/** Cuántas veces se le pidió algo al backend, para saber en qué se va el tiempo de cada celda. */
+export const medida = { llamadas: 0 }
+
 /** Un navegador sin pantalla: guarda sus cookies y manda el token contra CSRF. */
 export class Cliente {
   readonly #origen: Origen
@@ -63,6 +66,7 @@ export class Cliente {
       redirect: 'manual',
       signal: AbortSignal.timeout(LIMITE_MS),
     })
+    medida.llamadas += 1
     for (const cookie of respuesta.headers.getSetCookie()) {
       const [par = ''] = cookie.split(';')
       const corte = par.indexOf('=')

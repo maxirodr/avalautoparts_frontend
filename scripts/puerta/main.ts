@@ -3,16 +3,18 @@
  * cada acción de un módulo terminado, con los 12 usuarios, contra el backend real. Ver docs/puerta.md.
  */
 import { spawnSync, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { stopService } from '../e2e-real/processes.ts'
 import { huecosDeCobertura } from './cobertura.ts'
 import { cargarEscenarios } from './escenarios.ts'
 import { cargarEsperado, usuariosDe } from './esperado.ts'
+import { correrHijo } from './hijo.ts'
 import { correrHistorias, historiasDelModulo } from './historias.ts'
 import { armarInforme, completar, esVerde, totales, type DatosDelInforme } from './informe.ts'
-import { lanzarRunner, repartir } from './reparto.ts'
+import { lanzarRunner, repartir, SIN_LIMITES } from './reparto.ts'
 import { leerRutas } from './rutas.ts'
 
 const MAXIMO = 4
@@ -56,6 +58,17 @@ function elegir(pedido: string | undefined, todos: string[], que: string): strin
   return elegidos
 }
 
+/** Siempre la misma en esta máquina: con otra no se podría reusar la semilla. */
+function fijarContrasena(): void {
+  if ((process.env.E2E_PASSWORD ?? '') !== '') return
+  const archivo = resolve(frontendDir, '.e2e-real', 'clave')
+  if (!existsSync(archivo)) {
+    mkdirSync(dirname(archivo), { recursive: true })
+    writeFileSync(archivo, randomBytes(18).toString('base64url'))
+  }
+  process.env.E2E_PASSWORD = readFileSync(archivo, 'utf8').trim()
+}
+
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
@@ -93,6 +106,7 @@ async function main(): Promise<number> {
   })
   for (const hueco of huecos) decir(`Falta cubrir: ${hueco}`)
 
+  fijarContrasena()
   const trabajo = resolve(frontendDir, '.e2e-real', `puerta-${modulo}`)
   mkdirSync(trabajo, { recursive: true })
   const archivoRutas = resolve(trabajo, 'rutas.json')
@@ -105,6 +119,13 @@ async function main(): Promise<number> {
   const ids = esperado.acciones.map(({ id }) => id)
   const partesPedidas = elegir(values.partes, ['llamadas', 'pantallas', 'historias'], 'la parte')
   const acciones = elegir(values.acciones, ids, 'la acción')
+  if (process.env.PUERTA_REUSAR_BASE === undefined) {
+    const bitacora = resolve(trabajo, 'semilla.log')
+    decir(`Semilla de las bases (ver ${bitacora})`)
+    const env = { ...SIN_LIMITES, E2E_SUFFIX: 'psemilla' }
+    const codigo = await correrHijo({ script: 'e2e-real/preparar.ts', env, bitacora, enMarcha })
+    if (codigo !== 0) throw new Error(`No se pudo sembrar: ver ${bitacora}`)
+  }
   const partes = await Promise.all(
     repartir(elegidos, cantidad).map((suyos, i) =>
       lanzarRunner(
@@ -159,7 +180,7 @@ async function main(): Promise<number> {
     historias,
   }
   const informe = resolve(
-    desdeElFront(process.env.PUERTA_INFORME_DIR, '../avalautoparts_backend/docs/qa/puertas'),
+    desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
     `${modulo}.md`,
   )
   mkdirSync(dirname(informe), { recursive: true })
