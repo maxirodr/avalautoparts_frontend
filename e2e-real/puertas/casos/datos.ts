@@ -48,6 +48,8 @@ export async function fichaNueva(mundo: Mundo, unico: string, tipo = 'baja_04d')
   const [modelo] = datos(await yo.get(`/casos/marcas/${marca.id}/modelos`), modelos)
   return {
     tipo_caso: tipo,
+    // El 08 pide su variante (recupero de robo o pago por diferencia).
+    ...(tipo === 'formulario_08' ? { variante_08: 'recupero_robo' } : {}),
     compania: compania.uuid,
     numero_siniestro: `SIN-${unico}`.slice(0, 40),
     vehiculo: { dominio: dominioDe(unico), marca_id: marca.id, modelo_id: modelo?.id ?? null },
@@ -69,11 +71,22 @@ export async function dosLugares(mundo: Mundo): Promise<[string, string]> {
   return [uno.uuid, otro.uuid]
 }
 
-/** Un traslado pedido para el caso, con su primer tramo sin salir. */
-export async function trasladoPedido(mundo: Mundo, caso: string) {
-  const [origen, destino] = await dosLugares(mundo)
+/**
+ * Un traslado pedido para el caso, con su primer tramo sin salir. Con parada, el primer tramo
+ * termina en un lugar intermedio: al llegar, el traslado sigue en curso y espera el siguiente.
+ */
+export async function trasladoPedido(mundo: Mundo, caso: string, conParada = false) {
+  const lista = datos(await (await administracion(mundo)).get('/predio/ubicaciones'), ubicaciones)
+  const [origen, destino, parada] = lista.map(({ uuid }) => uuid)
+  if (origen === undefined || destino === undefined) throw new Error('Hacen falta dos ubicaciones.')
+  if (conParada && parada === undefined) throw new Error('Hacen falta tres ubicaciones.')
   const yo = await administracion(mundo)
-  const viaje = { origen, destino, grua_propia: true }
+  const viaje = {
+    origen,
+    destino,
+    grua_propia: true,
+    ...(conParada ? { primera_parada: parada } : {}),
+  }
   datos(await yo.post(`/casos/${caso}/traslados`, viaje), z.unknown())
   const [traslado] = (await leerCaso(mundo, caso)).traslados
   const tramo = traslado?.tramos[0]
@@ -99,17 +112,35 @@ export const trae = (texto: string) => (respuestas: { texto: string }[]) =>
 export type { Cliente }
 
 const lugaresLibres = z.array(
-  z.object({ sectores: z.array(z.object({ uuid: z.string(), lleno: z.boolean() })) }),
+  z.object({
+    uuid: z.string(),
+    sectores: z.array(z.object({ uuid: z.string(), lleno: z.boolean() })),
+  }),
 )
 
 /** Un vehículo que el predio recibió sin caso: queda «por identificar» hasta que se complete. */
+/**
+ * Con el predio lleno por las celdas anteriores, Supervisión (que configura el predio) suma un
+ * sector provisorio: no tiene tope y no se llena con la zona. Solo en la base de este runner.
+ */
+async function sectorProvisorio(mundo: Mundo, unico: string, predio: string | undefined) {
+  if (predio === undefined) throw new Error('No hay ningún predio para recibir.')
+  const supervision = await mundo.como('supervision')
+  const zonas = z.array(z.object({ uuid: z.string() }))
+  const [zona] = datos(await supervision.get(`/predio/ubicaciones/${predio}/zonas`), zonas)
+  if (zona === undefined) throw new Error('El predio no tiene zonas.')
+  const provisorio = { es_provisorio: true, nombre: `Puerta ${unico}`.slice(0, 40) }
+  const creado = await supervision.post(`/predio/zonas/${zona.uuid}/sectores`, provisorio)
+  return datos(creado, z.object({ uuid: z.string() })).uuid
+}
+
 export async function porIdentificar(mundo: Mundo, unico: string): Promise<string> {
   const predio = await mundo.como('predio')
   const predios = datos(await predio.get('/predio/lugares-libres'), lugaresLibres)
-  const sector = predios.flatMap(({ sectores }) => sectores).find(({ lleno }) => !lleno)
-  if (sector === undefined) throw new Error('No hay ningún sector libre para recibir.')
+  const libre = predios.flatMap(({ sectores }) => sectores).find(({ lleno }) => !lleno)
+  const sector = libre?.uuid ?? (await sectorProvisorio(mundo, unico, predios[0]?.uuid))
   const uuid = crypto.randomUUID()
-  const recibido = { uuid, sector_uuid: sector.uuid, dominio: dominioDe(unico) }
+  const recibido = { uuid, sector_uuid: sector, dominio: dominioDe(unico) }
   datos(await predio.post('/predio/vehiculos-por-identificar', recibido), z.unknown())
   const bandeja = z.array(z.object({ uuid: z.string(), dominio: z.string().nullable() }))
   const camino = `/casos?buscar=${dominioDe(unico)}&estado[]=por_identificar`
@@ -117,4 +148,14 @@ export async function porIdentificar(mundo: Mundo, unico: string): Promise<strin
   if (caso === undefined)
     throw new Error('El vehículo recibido no apareció como caso por identificar.')
   return caso.uuid
+}
+
+/** Un transporte en uso para las bateas, que lo exigen: el primero, o uno nuevo. */
+export async function unTransporte(mundo: Mundo): Promise<string> {
+  const admin = await administracion(mundo)
+  const lista = z.array(z.object({ uuid: z.string() }))
+  const [hay] = datos(await admin.get('/casos/transportes?per_page=1'), lista)
+  if (hay !== undefined) return hay.uuid
+  const nuevo = { razon_social: 'Transporte de la puerta', propio: false }
+  return datos(await admin.post('/casos/transportes', nuevo), z.object({ uuid: z.string() })).uuid
 }

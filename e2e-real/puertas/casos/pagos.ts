@@ -29,7 +29,8 @@ const buscarFactura = async (mundo: Mundo, unico: string) =>
 
 async function facturaCargada(mundo: Mundo, unico: string) {
   const admin = await administracion(mundo)
-  return datos(await admin.post('/casos/facturas', facturaDe(unico)), factura)
+  const varios = { ...facturaDe(unico), sin_detalle: true }
+  return datos(await admin.post('/casos/facturas', varios), factura)
 }
 const plataDe = async (mundo: Mundo, caso: string) =>
   datos(await (await administracion(mundo)).get(`/casos/${caso}`), plata)

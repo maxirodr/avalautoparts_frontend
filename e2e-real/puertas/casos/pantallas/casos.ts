@@ -1,5 +1,6 @@
 import type { Pantallas } from '../../../../scripts/puerta/pantalla.ts'
-import { conPapel, porIdentificar } from '../datos.ts'
+import { porIdentificar, trasladoPedido } from '../datos.ts'
+import { conFoto } from '../foto.ts'
 import {
   boton,
   comoAdministracion,
@@ -61,7 +62,7 @@ export const casos: Pantallas = {
     ventana('Encuadrar la foto'),
     'documentos',
     (contexto, caso) =>
-      comoAdministracion(contexto, (a) => a.subir(`/casos/${caso}/fotos`, foto())),
+      comoAdministracion(contexto, (a) => a.subir(`/casos/${caso}/fotos`, conFoto())),
   ),
   'traslados-store': enLaFicha(
     boton('Emitir una orden de traslado'),
@@ -75,20 +76,25 @@ export const casos: Pantallas = {
   },
   'tramos-salida': enLaFicha(
     boton('Registrar la salida'),
-    ventana(/salida/),
+    ventana(/^Salió /),
     'traslados',
     conTraslado,
   ),
   'tramos-cancelar': enLaFicha(
     boton('Cancelar el tramo'),
-    ventana(/[Cc]ancelar/),
+    ventana(/^Cancelar /),
     'traslados',
     conTraslado,
   ),
-  'tramos-update': enLaFicha(boton('Corregir'), ventana(/./), 'traslados', conTraslado),
+  'tramos-update': enLaFicha(
+    boton('Corregir'),
+    ventana('Corregir el tramo'),
+    'traslados',
+    conTraslado,
+  ),
   'tramos-llegada': enLaFicha(
     boton('Registrar la llegada'),
-    ventana(/llegada/),
+    ventana(/^Llegó /),
     'traslados',
     (c, caso) =>
       conTraslado(c, caso).then(({ tramo }) =>
@@ -97,24 +103,12 @@ export const casos: Pantallas = {
   ),
   'traslados-tramos-store': enLaFicha(
     boton('Sumar un tramo'),
-    ventana(/./),
+    ventana('Sumar un tramo'),
     'traslados',
     (c, caso) =>
-      conTraslado(c, caso).then(async ({ tramo }) => {
+      trasladoPedido(c.mundo, caso, true).then(async ({ tramo }) => {
         await comoAdministracion(c, (a) => a.post(`/casos/tramos/${tramo}/salida`))
         await comoAdministracion(c, (a) => a.post(`/casos/tramos/${tramo}/llegada`))
       }),
   ),
-}
-
-/** El mismo PNG chico de los escenarios. */
-function foto(): FormData {
-  const formulario = conPapel({}, 'nada')
-  formulario.delete('nada')
-  const png = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAAASFvFNAAAAEklEQVR4nGP4z8DAwMDAxAAAHAQDAQhMXXEAAAAASUVORK5CYII=',
-    'base64',
-  )
-  formulario.append('foto', new Blob([png], { type: 'image/png' }), 'foto.png')
-  return formulario
 }

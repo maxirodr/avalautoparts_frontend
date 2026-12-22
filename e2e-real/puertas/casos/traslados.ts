@@ -10,6 +10,7 @@ import {
   leerCaso,
   trae,
   trasladoPedido,
+  unTransporte,
 } from './datos.ts'
 
 const batea = z.object({
@@ -45,7 +46,13 @@ const leerTraslado = async (mundo: Mundo, uuid: string) =>
 async function bateaArmada(mundo: Mundo, unico: string) {
   const casos = [await casoNuevo(mundo, `${unico}a`), await casoNuevo(mundo, `${unico}b`)]
   const [origen, destino] = await dosLugares(mundo)
-  const armada = { casos, origen, destino, grua_propia: true }
+  const armada = {
+    casos,
+    origen,
+    destino,
+    grua_propia: false,
+    transporte: await unTransporte(mundo),
+  }
   const admin = await administracion(mundo)
   return { ...datos(await admin.post('/casos/bateas', armada), batea), casos, origen, destino }
 }
@@ -101,12 +108,12 @@ export const traslados: Escenarios = {
   },
   'traslados-tramos-store': async ({ yo, mundo, unico }) => {
     const caso = await casoNuevo(mundo, unico)
-    const { traslado: uuid, tramo, origen } = await trasladoPedido(mundo, caso)
+    const { traslado: uuid, tramo, destino } = await trasladoPedido(mundo, caso, true)
     const admin = await administracion(mundo)
     for (const paso of ['salida', 'llegada']) {
       datos(await admin.post(`/casos/tramos/${tramo}/${paso}`), z.unknown())
     }
-    const otro = { destino: origen, grua_propia: true }
+    const otro = { destino, grua_propia: true }
     return {
       hacer: async () => [await yo.post(`/casos/traslados/${uuid}/tramos`, otro)],
       quedoHecho: async () => (await leerTraslado(mundo, uuid)).tramos.length === 2,
@@ -138,10 +145,15 @@ export const traslados: Escenarios = {
   'bateas-store': async ({ yo, mundo, unico }) => {
     const casos = [await casoNuevo(mundo, unico)]
     const [origen, destino] = await dosLugares(mundo)
+    const armada = {
+      casos,
+      origen,
+      destino,
+      grua_propia: false,
+      transporte: await unTransporte(mundo),
+    }
     return {
-      hacer: async () => [
-        await yo.post('/casos/bateas', { casos, origen, destino, grua_propia: true }),
-      ],
+      hacer: async () => [await yo.post('/casos/bateas', armada)],
       quedoHecho: async () => (await leerCaso(mundo, casos[0] ?? '')).traslados.length === 1,
     }
   },

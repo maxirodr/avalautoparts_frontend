@@ -34,6 +34,7 @@ async function facturaNueva({ mundo, unico }: Contexto): Promise<string> {
     numero,
     fecha: hoy(),
     importe_total: 100000,
+    sin_detalle: true,
   }
   datos(await (await administracion(mundo)).post('/casos/facturas', factura), z.unknown())
   return `pagos?buscar=${numero}`

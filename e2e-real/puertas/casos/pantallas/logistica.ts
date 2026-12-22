@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { datos } from '../../../../scripts/puerta/cliente.ts'
 import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.ts'
-import { administracion, casoNuevo, dosLugares } from '../datos.ts'
+import { administracion, casoNuevo, dosLugares, unTransporte } from '../datos.ts'
 import { boton, comoAdministracion, conTraslado, titulo, ventana } from './comunes.ts'
 
 const LOGISTICA = { entrada: 'Logística', pantallaEntera: true }
@@ -15,7 +15,13 @@ const bateaEn =
     const casos = [await casoNuevo(mundo, `${unico}a`)]
     const [origen, destino] = await dosLugares(mundo)
     const admin = await administracion(mundo)
-    const armada = { casos, origen, destino, grua_propia: true }
+    const armada = {
+      casos,
+      origen,
+      destino,
+      grua_propia: false,
+      transporte: await unTransporte(mundo),
+    }
     const { uuid } = datos(
       await admin.post('/casos/bateas', armada),
       z.object({ uuid: z.string() }),

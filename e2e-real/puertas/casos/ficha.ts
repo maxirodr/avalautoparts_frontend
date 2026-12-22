@@ -11,6 +11,7 @@ import {
   porIdentificar,
   trae,
 } from './datos.ts'
+import { conFoto } from './foto.ts'
 
 const bandeja = z.array(z.object({ uuid: z.string() }))
 const fotos = z.object({
@@ -29,9 +30,6 @@ const enLaBandeja = async (mundo: Parameters<Escenario>[0]['mundo'], dominio: st
   datos(await (await administracion(mundo)).get(`/casos?buscar=${dominio}`), bandeja)
 
 /** Un PNG de 4×2: alcanza para que el servidor lo tome como foto. */
-const FOTO =
-  'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAAASFvFNAAAAEklEQVR4nGP4z8DAwMDAxAAAHAQDAQhMXXEAAAAASUVORK5CYII='
-
 const alta =
   (tipo: string): Escenario =>
   async ({ yo, mundo, unico }) => {
@@ -108,13 +106,6 @@ export const ficha: Escenarios = {
       quedoHecho: async () => (await fotosDe(mundo, uuid))[0]?.url !== foto.url,
     }
   },
-}
-
-function conFoto(): FormData {
-  const formulario = new FormData()
-  const png = Buffer.from(FOTO, 'base64')
-  formulario.append('foto', new Blob([png], { type: 'image/png' }), 'foto.png')
-  return formulario
 }
 
 async function fotosDe(mundo: Parameters<Escenario>[0]['mundo'], uuid: string) {
