@@ -6,4 +6,5 @@ probarAccesoDelRol(ROLES.adm, {
   accesos: ['Casos'],
   menu: ['Inicio', 'Casos', 'Circuito del 08', 'Logística', 'Pagos', 'Compañías'],
   sinPermiso: SIN_PERMISO,
+  historias: { noLlega: 'H-ADM-37' },
 })

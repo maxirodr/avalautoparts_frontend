@@ -22,14 +22,19 @@ const alguienSinRol = ({ mundo, unico }: Contexto, area?: string) =>
     ...(area === undefined ? {} : { area }),
   })
 
+const AJUSTES = `select a.* from user_permiso_ajuste a join users u on u.id = a.user_id
+  where u.uuid = ? order by a.permiso_id`
+
 export const ajustar =
   (claves: string[], area?: string): Escenario =>
   async (contexto) => {
     const { yo, mundo } = contexto
     const { uuid } = await alguienSinRol(contexto, area)
+    const fotoDeAjustes = () => mundo.enLaBase(AJUSTES, [uuid])
     return {
       hacer: () => ajustarTodas(yo, uuid, claves),
       quedoHecho: () => tieneAlguno(mundo, uuid, claves),
+      oculto: { id: uuid, con: (id) => ajustarTodas(yo, id, claves), foto: fotoDeAjustes },
     }
   }
 

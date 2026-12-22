@@ -1,7 +1,7 @@
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
-test('activa los avisos por correo de otra persona', async ({ page }) => {
+test('activa los avisos por correo de otra persona', { tag: '@H-SIS-09' }, async ({ page }) => {
   await entrar(page, ROLES.sis)
   await enElMenu(page, 'Usuarios').click()
   await page.getByRole('link', { name: 'Avisos por correo' }).click()

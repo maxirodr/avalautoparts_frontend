@@ -1,15 +1,17 @@
 import type { Permiso } from './esperado.ts'
 
-export type Estado =
-  | 'hizo'
-  | 'rechazado'
-  | 'frenado por regla'
-  | 'vacio'
-  | 'solo lo propio'
-  | 'falla'
-  | 'contradicción 404'
-  | 'sin probar'
-  | 'sin definir'
+export const ESTADOS = [
+  'hizo',
+  'rechazado',
+  'frenado por regla',
+  'vacio',
+  'solo lo propio',
+  'oculto',
+  'falla',
+  'sin probar',
+  'sin definir',
+] as const
+export type Estado = (typeof ESTADOS)[number]
 
 export interface Celda {
   accion: string
@@ -41,6 +43,15 @@ export interface Intento {
   respuestas: number[] | undefined
   /** El escenario puso antes algo de otra persona y miró que siguiera igual. */
   conAjeno: boolean
+  /** Para «oculto»: cómo le fue al lado de un id que no existe, pedido en la misma celda. */
+  oculto: Comparacion | undefined
+}
+
+export interface Comparacion {
+  /** null si el código y el cuerpo son idénticos a los del id que no existe; si no, en qué difieren. */
+  diferencia: string | null
+  /** El recurso ajeno quedó igual en la base. */
+  quedoIgual: boolean
 }
 
 export type Veredicto = Pick<Celda, 'estado' | 'detalle'>
@@ -57,12 +68,6 @@ function juzgarRechazo({ llamadas, conSesion }: Intento, vistos: string): Veredi
   }
   if (llamadas.every(({ codigo }) => codigo === 403 || codigo === 401)) {
     return falla('respondió 401 con la sesión abierta: la sesión se cayó, no es un rechazo')
-  }
-  if (llamadas.every(({ codigo }) => codigo === 404)) {
-    return {
-      estado: 'contradicción 404',
-      detalle: 'respondió 404: seguridad.md §3 lo pide para lo ajeno y lo esperado pide 401 o 403',
-    }
   }
   return falla(`no tenía que poder: ${vistos}, que no es un rechazo por permiso`)
 }
@@ -87,6 +92,21 @@ function juzgarPropio({ llamadas, respuestas, conAjeno, tuvoEfecto }: Intento, v
     : falla(`${vistos} y se aceptaba ${respuestas.join(' o ')}`)
 }
 
+function juzgarOculto({ llamadas, oculto, tuvoEfecto }: Intento, vistos: string) {
+  if (oculto === undefined) {
+    return falla(
+      'lo esperado dice «oculto» y el escenario no pidió un id que no existe para comparar',
+    )
+  }
+  if (tuvoEfecto || !oculto.quedoIgual) return falla(`${vistos} y mostró o cambió lo ajeno`)
+  if (oculto.diferencia !== null) {
+    return falla(`no responde igual que a un id que no existe: ${oculto.diferencia}`)
+  }
+  return llamadas.every(({ codigo }) => codigo === 404)
+    ? bien('oculto')
+    : falla(`${vistos}, igual que a un id que no existe, y lo esperado pide 404`)
+}
+
 export function juzgar(intento: Intento): Veredicto {
   const { esperado, llamadas, tuvoEfecto } = intento
   const vistos = `respondió ${llamadas.map(describir).join(', ')}`
@@ -100,6 +120,7 @@ export function juzgar(intento: Intento): Veredicto {
     return tuvoEfecto ? bien('hizo') : falla(`${vistos}, pero el efecto no se comprobó`)
   }
   if (esperado === 'propio') return juzgarPropio(intento, vistos)
+  if (esperado === 'oculto') return juzgarOculto(intento, vistos)
   if (tuvoEfecto) return falla(`no tenía que poder: ${vistos} y tuvo efecto`)
   if (esperado === 'regla') return juzgarRegla(intento, vistos)
   if (esperado === 'vacio') {

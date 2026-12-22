@@ -15,6 +15,7 @@ const intento = (mas: Partial<Intento>): Intento => ({
   regla: undefined,
   respuestas: undefined,
   conAjeno: false,
+  oculto: undefined,
   ...mas,
 })
 const estado = (mas: Partial<Intento>) => juzgar(intento(mas)).estado
@@ -43,8 +44,8 @@ describe('lo que no tiene que poder', () => {
   it.each([200, 302, 419, 422, 429, 500])('un %i no es un rechazo', (codigo) => {
     expect(estado({ ...no, llamadas: [llamada(codigo)] })).toBe('falla')
   })
-  it('un 404 se informa aparte y no es verde', () => {
-    expect(estado({ ...no, llamadas: [llamada(404)] })).toBe('contradicción 404')
+  it('un 404 donde se espera 401 o 403 es falla', () => {
+    expect(estado({ ...no, llamadas: [llamada(404)] })).toBe('falla')
   })
   it('un 401 vale para quien no tiene sesión, no para quien la tiene', () => {
     expect(estado({ ...no, conSesion: false, llamadas: [llamada(401)] })).toBe('rechazado')
@@ -104,5 +105,31 @@ describe('lo que actúa solo sobre lo propio', () => {
     expect(conRespuestas({ llamadas: [llamada(409)] })).toBe('falla')
     expect(conRespuestas({ respuestas: undefined })).toBe('falla')
     expect(conRespuestas({ conAjeno: false })).toBe('falla')
+  })
+})
+
+describe('lo ajeno que tiene que verse como inexistente', () => {
+  const igual = { diferencia: null, quedoIgual: true }
+  const oculto: Partial<Intento> = {
+    esperado: 'oculto',
+    llamadas: [llamada(404)],
+    tuvoEfecto: false,
+    oculto: igual,
+  }
+  it('pasa con 404, igual al id que no existe y sin tocar lo ajeno', () => {
+    expect(estado(oculto)).toBe('oculto')
+  })
+  it('sin el id que no existe para comparar es falla', () => {
+    expect(estado({ ...oculto, oculto: undefined })).toBe('falla')
+  })
+  it('si responde distinto que al id que no existe es falla', () => {
+    expect(estado({ ...oculto, oculto: { ...igual, diferencia: '403 contra 404' } })).toBe('falla')
+  })
+  it('si lo ajeno cambió o se mostró es falla', () => {
+    expect(estado({ ...oculto, oculto: { ...igual, quedoIgual: false } })).toBe('falla')
+    expect(estado({ ...oculto, tuvoEfecto: true })).toBe('falla')
+  })
+  it('un 403 igual al del id que no existe no alcanza: tiene que ser 404', () => {
+    expect(estado({ ...oculto, llamadas: [llamada(403)] })).toBe('falla')
   })
 })
