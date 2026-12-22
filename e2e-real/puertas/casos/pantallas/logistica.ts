@@ -1,0 +1,75 @@
+import { z } from 'zod'
+import { datos } from '../../../../scripts/puerta/cliente.ts'
+import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
+import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.ts'
+import { administracion, casoNuevo, dosLugares } from '../datos.ts'
+import { boton, comoAdministracion, conTraslado, titulo, ventana } from './comunes.ts'
+
+const LOGISTICA = { entrada: 'Logística', pantallaEntera: true }
+
+/** Una batea armada por Administración, en el estado que la acción necesita. */
+const bateaEn =
+  (pasos: string[] = []) =>
+  async (contexto: Contexto): Promise<string> => {
+    const { mundo, unico } = contexto
+    const casos = [await casoNuevo(mundo, `${unico}a`)]
+    const [origen, destino] = await dosLugares(mundo)
+    const admin = await administracion(mundo)
+    const armada = { casos, origen, destino, grua_propia: true }
+    const { uuid } = datos(
+      await admin.post('/casos/bateas', armada),
+      z.object({ uuid: z.string() }),
+    )
+    for (const paso of pasos)
+      await comoAdministracion(contexto, (a) => a.post(`/casos/bateas/${uuid}/${paso}`))
+    return `logistica/bateas/${uuid}`
+  }
+const enLaBatea = (control: EnPantalla['control'], pasos: string[] = []): EnPantalla => ({
+  camino: bateaEn(pasos),
+  control,
+  abre: ventana(/./),
+})
+
+export const logistica: Pantallas = {
+  'logistica-vehiculos': {
+    ...LOGISTICA,
+    camino: 'logistica',
+    control: (page) => page.getByRole('table', { name: 'Dónde está cada vehículo' }),
+  },
+  'traslados-index': {
+    ...LOGISTICA,
+    camino: async (contexto) => {
+      await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
+      return 'logistica/traslados'
+    },
+    control: boton('Registrar la salida'),
+  },
+  'bateas-index': {
+    ...LOGISTICA,
+    camino: async (contexto) => {
+      await bateaEn()(contexto)
+      return 'logistica/bateas'
+    },
+    control: (page) => page.getByRole('table', { name: 'Bateas' }),
+  },
+  'bateas-show': { camino: bateaEn(), pantallaEntera: true, control: titulo(/^Batea \d+$/) },
+  'bateas-store': {
+    ...LOGISTICA,
+    camino: async (contexto) => {
+      await casoNuevo(contexto.mundo, contexto.unico)
+      return 'logistica'
+    },
+    antes: (page) => page.getByRole('checkbox', { name: /^Elegir/ }),
+    control: boton(/^Armar una batea con/),
+    abre: ventana('Armar una batea'),
+  },
+  'bateas-update': enLaBatea(boton('Corregir')),
+  'bateas-cancelar': enLaBatea(boton('Cancelar la batea')),
+  'bateas-salida': enLaBatea(boton('Registrar la salida')),
+  'bateas-llegada': enLaBatea(boton('Registrar la llegada'), ['salida']),
+  'transportes-index': {
+    ...LOGISTICA,
+    camino: 'logistica/transportes',
+    control: boton('Sumar un transporte'),
+  },
+}
