@@ -12,15 +12,28 @@ async function llamar<T>(
   esquema: z.ZodType<T>,
   cuerpo?: unknown,
 ): Promise<T> {
+  if (page.url() === 'about:blank') await page.goto('./')
+  // Desde la página: el navegador resuelve el host *.e2e.localhost y manda la cookie de la sesión.
   const cookies = await page.context().cookies()
   const xsrf = decodeURIComponent(cookies.find(({ name }) => name === 'XSRF-TOKEN')?.value ?? '')
-  const respuesta = await page.request.fetch(`./api/v1${camino}`, {
-    method: metodo,
-    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf },
-    ...(cuerpo === undefined ? {} : { data: cuerpo }),
-  })
-  expect(respuesta.ok(), `${metodo} ${camino}: ${await respuesta.text()}`).toBe(true)
-  return z.object({ data: esquema }).parse(await respuesta.json()).data
+  const { ok, texto } = await page.evaluate(
+    async ({ metodo, url, cuerpo, xsrf }) => {
+      const respuesta = await fetch(url, {
+        method: metodo,
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': xsrf,
+        },
+        ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+      })
+      return { ok: respuesta.ok, texto: await respuesta.text() }
+    },
+    { metodo, url: `/api/v1${camino}`, cuerpo, xsrf },
+  )
+  expect(ok, `${metodo} ${camino}: ${texto}`).toBe(true)
+  return z.object({ data: esquema }).parse(JSON.parse(texto)).data
 }
 
 let vuelta = Math.floor(Math.random() * 600)
