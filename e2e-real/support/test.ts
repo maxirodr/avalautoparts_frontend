@@ -31,6 +31,9 @@ export const test = base.extend<{ guardia: undefined }>({
 
 export { expect }
 
+/** Marca la historia de docs/historias que recorre el test: así la cuenta la puerta. */
+export const conHistoria = (id?: string) => (id === undefined ? {} : { tag: `@${id}` })
+
 export function contrasenaE2e(): string {
   const contrasena = process.env.E2E_PASSWORD
   if (contrasena === undefined || contrasena === '') {

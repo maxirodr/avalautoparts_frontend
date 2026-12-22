@@ -4,9 +4,10 @@ import { ADMINISTRADOR_DE_AREA, USUARIOS } from './usuarios.ts'
 
 /**
  * si: lo hace. no: 401 o 403. regla: tiene el permiso y la frena una regla del negocio (422).
- * vacio: puede mirar y no le aparece nada. propio: actúa solo sobre lo suyo y no toca lo de otro. Cualquier otra palabra corta la puerta.
+ * vacio: puede mirar y no le aparece nada. propio: actúa solo sobre lo suyo y no toca lo de otro.
+ * oculto: lo de otro, pedido por su id, responde igual que un id que no existe. Cualquier otra palabra corta la puerta.
  */
-const permiso = z.enum(['si', 'no', 'regla', 'vacio', 'propio', 'sin definir'])
+export const permiso = z.enum(['si', 'no', 'regla', 'vacio', 'propio', 'oculto', 'sin definir'])
 export type Permiso = z.infer<typeof permiso>
 
 const accionSchema = z.object({

@@ -57,6 +57,8 @@ async function avisoSobre(cliente: Cliente, quien: string) {
 }
 
 const DUENO = 'pedidor'
+const DESTINATARIOS = `select d.* from avisos_destinatarios d join avisos a on a.id = d.aviso_id
+  where a.uuid = ? order by d.id`
 
 /** Un aviso propio; quien no puede entrar prueba sobre el de otro, que tiene que seguir igual. */
 async function propio({ yo, mundo, usuario, conSesion, unico }: Contexto) {
@@ -96,9 +98,15 @@ export const propios: Escenarios = {
   },
   'aviso-leer-ajeno': async (contexto) => {
     const { cliente, quien, aviso } = await avisarleAOtro(contexto)
+    const leer = async (uuid: string) => [await contexto.yo.post(`/avisos/${uuid}/leido`)]
     return {
-      hacer: async () => [await contexto.yo.post(`/avisos/${aviso.uuid}/leido`)],
+      hacer: () => leer(aviso.uuid),
       quedoHecho: () => estaLeido(cliente, quien),
+      oculto: {
+        id: aviso.uuid,
+        con: leer,
+        foto: () => contexto.mundo.enLaBase(DESTINATARIOS, [aviso.uuid]),
+      },
     }
   },
   'avisos-leer-todos': async (contexto) => {

@@ -109,6 +109,13 @@ export async function correrPantalla(
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'
     return celda({ estado: 'sin probar', detalle })
   }
+  if (esperado === 'oculto') {
+    // Que no la vea no alcanza: tiene que verse igual que la de un id que no existe.
+    return celda({
+      estado: 'sin probar',
+      detalle: 'falta compararla con la pantalla de un id que no existe',
+    })
+  }
   if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
     return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })
   }

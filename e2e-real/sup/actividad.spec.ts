@@ -2,7 +2,7 @@ import { probarActividad } from '../support/actividad'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
-probarActividad(ROLES.sup)
+probarActividad(ROLES.sup, 'H-SUP-24')
 
 test('supervision filtra por cualquier persona, aunque no aparezca en lo que está viendo', async ({
   page,

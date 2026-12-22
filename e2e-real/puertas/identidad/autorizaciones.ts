@@ -69,9 +69,15 @@ const ver =
   (elegir: (contexto: Contexto) => Promise<string>): Escenario =>
   async (contexto) => {
     const uuid = await elegir(contexto)
+    const pedir = async (id: string) => [await contexto.yo.get(`${RAIZ}/${id}`)]
     return {
-      hacer: async () => [await contexto.yo.get(`${RAIZ}/${uuid}`)],
+      hacer: () => pedir(uuid),
       trajo: ([respuesta]) => respuesta !== undefined && datos(respuesta, pedido).uuid === uuid,
+      oculto: {
+        id: uuid,
+        con: pedir,
+        foto: () => contexto.mundo.enLaBase('select * from autorizaciones where uuid = ?', [uuid]),
+      },
     }
   }
 

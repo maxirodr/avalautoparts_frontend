@@ -13,22 +13,26 @@ Una sola puerta a la vez: la máquina es compartida. Lo que se deja afuera con `
 
 ## Qué hace
 
+Una sola puerta a la vez en toda la máquina: al arrancar toma el candado `GET_LOCK('puerta-e2e')` de MySQL (no usa ninguna base) y lo tiene mientras corre. Si otra puerta lo tiene, espera avisando quién (módulo, carpeta, pid y hora). Si la corrida termina o se cae, la conexión se cierra y el candado se suelta solo.
+
 1. Lee lo esperado del backend: `docs/qa/puertas/esperado/<modulo>.json`.
 2. Le pide a Laravel sus rutas y corta el verde si una ruta del módulo no tiene fila, si una fila nombra una ruta que no existe, si no tiene escenario o si no nombra a los 12.
 3. Reparte los usuarios entre los runners. Cada uno tiene su base (`avalautoparts_e2e_p<modulo><n>`) y su backend.
 4. Por cada celda prepara datos propios, hace la acción con la sesión de ese usuario y comprueba el efecto por otro lado.
 5. Con el mismo usuario entra en un navegador de verdad y mira cada acción con `pantalla: true`: a quien puede se le muestra y abre; a quien no, no le aparece, ni yendo por la dirección.
 6. Al final corre las pruebas de `e2e-real/` marcadas con las historias del módulo, sobre otra base.
-7. Escribe el informe en `.e2e-real/informes/<modulo>.md` (fuera de los repos). Va a `docs/qa/puertas/` del backend solo cuando corre contra un backend sin las fallas conocidas. Termina en error si algo no está en verde.
+7. Guarda la grilla en `.e2e-real/informes/<modulo>_<fecha>_front-<commit>_backend-<commit>.md` (fuera de los repos), sin pisar nunca una anterior; una corrida recortada con `--usuarios`, `--acciones`, `--partes`, `PUERTA_REUSAR_BASE` o `PUERTA_ESPERADO_DIR` termina en `.parcial.md`. Solo una corrida completa escribe además el resumen en `docs/qa/puertas/<modulo>.md` del backend con que corrió (`E2E_BACKEND_DIR`): lo commitea quien coordina. Termina en error si algo no está en verde.
 
-| Celda   | Verde solo si                                                                                |
-| ------- | -------------------------------------------------------------------------------------------- |
-| `si`    | respondió 2xx y el cambio se vio leyendo por otro lado (o la lectura trajo el dato esperado) |
-| `no`    | respondió 401 o 403 y nada cambió. Un 401 con la sesión abierta es una sesión caída: falla   |
-| `regla` | respondió 422 con el `errors.regla` que nombra la fila y nada cambió                         |
-| `vacio` | respondió 200 y no trajo nada                                                                |
+| Celda    | Verde solo si                                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `si`     | respondió 2xx y el cambio se vio leyendo por otro lado (o la lectura trajo el dato esperado)                                                                                                 |
+| `no`     | respondió 401 o 403 y nada cambió. Un 401 con la sesión abierta es una sesión caída: falla                                                                                                   |
+| `regla`  | respondió 422 con el `errors.regla` que nombra la fila y nada cambió                                                                                                                         |
+| `vacio`  | respondió 200 y no trajo nada                                                                                                                                                                |
+| `propio` | con lo de otra persona sembrado antes: no lo devolvió, quedó igual en la base y el código está en `respuestas`                                                                               |
+| `oculto` | respondió 404, con el mismo código y el mismo cuerpo que a un id que no existe (pedido en la misma celda; el id de cada lado se iguala antes de comparar), y lo ajeno quedó igual en la base |
 
-Un 404 donde se espera `no` se muestra aparte, como contradicción, y no es verde. Tampoco lo son "sin probar" y "sin definir".
+Un 404 donde se espera `no` es falla. Tampoco son verdes "sin probar" ni "sin definir".
 
 ## Sumar un módulo
 
