@@ -93,7 +93,8 @@ async function correr(): Promise<void> {
       yo: conSesion ? await mundo.como(usuario) : mundo.anonimo(),
       conSesion,
       mundo,
-      unico: `${usuario.replaceAll('-', '').slice(0, 10)}${parte}${i}${corrida}`,
+      // Entero: «administracion» y «administrador-de-area» empiezan igual y van en el mismo runner.
+      unico: `${usuario.replaceAll('-', '')}${parte}${i}${corrida}`,
     })
     const anotar = (lista: Celda[], donde: string) => (celda: Celda) => {
       lista.push(celda)

@@ -21,6 +21,8 @@ interface Comun {
   cortaLaSesion?: boolean
   /** Por qué hoy no se puede comprobar un «si». Los rechazos se prueban igual. */
   siNoSePuede?: string
+  /** Un dato que se anota en la celda, salga como salga: no la cambia. */
+  nota?: () => string
   /** Deja todo como estaba, cuando la acción toca algo que otra celda usa. */
   limpiar?: () => Promise<unknown>
 }
