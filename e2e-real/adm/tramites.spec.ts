@@ -128,8 +128,9 @@ test('importa la planilla del ente y asigna las obleas', { tag: '@H-ADM-14' }, a
   })
   await boton(page, 'Subir').click()
   await page.getByRole('button', { name: /^Confirmar y asignar \d+ obleas$/ }).click()
+  // La planilla de prueba trae renglones sin resolver: pregunta antes de cargar el resto.
   const pregunta = page.getByRole('dialog', { name: 'Antes de seguir' })
-  if (await pregunta.isVisible()) await pregunta.getByRole('button', { name: 'Sí, seguir' }).click()
+  await pregunta.getByRole('button', { name: 'Sí, seguir' }).click()
   await expect(page.getByText('Cargado').first()).toBeVisible()
 })
 
@@ -156,6 +157,7 @@ test(
     const otra = await browser.newContext({ baseURL: test.info().project.use.baseURL ?? '' })
     const vendedor = await otra.newPage()
     await entrar(vendedor, ROLES.ven)
+    await expect(vendedor.getByRole('navigation', { name: 'Principal' })).toBeVisible()
     await vendedor.goto('./tramites/pedir-urgente')
     await vendedor.getByLabel('RP del vehículo').fill(String(caso.rp))
     await vendedor.getByRole('button', { name: 'Pedir urgente', exact: true }).click()

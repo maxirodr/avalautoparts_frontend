@@ -11,6 +11,8 @@ const grupo = (name: string) => (page: Page) => page.getByRole('group', { name }
 
 const BANDEJA = { camino: 'tramites', entrada: 'Trámites', pantallaEntera: true }
 const OBLEAS = { camino: 'obleas', entrada: 'Obleas', pantallaEntera: true }
+/** Lo que se hace en una pantalla que también mira quien solo lee: a quien no puede le falta el control. */
+const EN_OBLEAS = { camino: 'obleas' }
 
 /** Arma lo que la pantalla tiene que mostrar y devuelve dónde mirarlo. */
 const conDatos =
@@ -28,7 +30,7 @@ export const pantallasDeListados: Pantallas = {
   },
   'bandeja-totales': { ...BANDEJA, control: grupo('La planilla') },
   'fechas-fin-listado': {
-    ...BANDEJA,
+    camino: 'tramites',
     control: boton('Subir el listado del día'),
     abre: ventana('Subir el listado del día'),
   },
@@ -44,7 +46,6 @@ export const pantallasDeListados: Pantallas = {
   },
   'por-definir-elegir': {
     camino: conDatos(({ mundo }) => bajaPorDefinir(mundo), 'tramites/por-definir'),
-    pantallaEntera: true,
     control: boton(/^Elegir el tipo de baja de /),
     abre: ventana(/^Tipo de baja de /),
   },
@@ -62,8 +63,6 @@ export const pantallasDeListados: Pantallas = {
   },
   'catalogo-marcar-pedidas': {
     camino: 'catalogo-de-piezas',
-    entrada: 'Catálogo',
-    pantallaEntera: true,
     control: boton('Empezar a pedirlas'),
   },
   'obleas-ver': {
@@ -76,24 +75,24 @@ export const pantallasDeListados: Pantallas = {
     control: (page) => page.getByRole('region', { name: 'Compras al ente' }),
   },
   'obleas-compra-registrar': {
-    ...OBLEAS,
+    ...EN_OBLEAS,
     control: boton('Registrar una compra al ente'),
     abre: ventana('Registrar una compra al ente'),
   },
   'obleas-llegada-registrar': {
-    ...OBLEAS,
+    ...EN_OBLEAS,
     camino: conDatos(({ mundo }) => compra(mundo), 'obleas'),
     control: boton(/^Llegaron obleas de la compra/),
     abre: ventana('Llegaron obleas'),
   },
   'oblea-perdida': {
-    ...OBLEAS,
+    ...EN_OBLEAS,
     camino: conDatos(({ mundo }) => enStock(mundo), 'obleas'),
     control: boton(/^Perdida o dañada: /),
     abre: ventana(/perdida o dañada$/),
   },
   'oblea-denuncia': {
-    ...OBLEAS,
+    ...EN_OBLEAS,
     camino: conDatos(async ({ mundo }) => perdida(mundo), 'obleas?estado=dada_de_baja'),
     control: boton(/^Adjuntar la denuncia: /),
     abre: ventana(/^Denuncia de la oblea /),

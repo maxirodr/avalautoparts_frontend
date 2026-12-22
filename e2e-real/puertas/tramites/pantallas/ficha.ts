@@ -14,7 +14,7 @@ export const titulo = (name: string | RegExp) => (page: Page) =>
 
 type Preparado = (mundo: Mundo) => Promise<string>
 
-/** La ficha de un trámite armado para la celda: a quien no puede le dice que no tiene permiso. */
+/** La ficha de un trámite armado para la celda. */
 const enLaFicha =
   (armar: Preparado, resto = '') =>
   async ({ mundo }: Contexto) =>
@@ -29,9 +29,12 @@ const rechazado: Preparado = async (mundo) => {
 }
 const conLaPlanilla: Preparado = async (mundo) => (await conPlanilla(mundo)).tramite
 
+/**
+ * Lo que se hace desde la ficha: quien no puede no ve el control. La ficha entera la puede mirar
+ * quien solo lee, así que la dirección solo dice que no tiene permiso en lo que es leer.
+ */
 const ficha = (armar: Preparado, control: EnPantalla['control'], abre?: EnPantalla['abre']) => ({
   camino: enLaFicha(armar),
-  pantallaEntera: true,
   control,
   ...(abre === undefined ? {} : { abre }),
 })
@@ -39,7 +42,7 @@ const ficha = (armar: Preparado, control: EnPantalla['control'], abre?: EnPantal
 const FICHA = /^Baja · /
 
 export const pantallasDeLaFicha: Pantallas = {
-  'tramite-ver': ficha(armado, titulo(FICHA)),
+  'tramite-ver': { ...ficha(armado, titulo(FICHA)), pantallaEntera: true },
   'piezas-posibles-ver': {
     camino: enLaFicha(armado, '/piezas'),
     pantallaEntera: true,
@@ -78,9 +81,10 @@ export const pantallasDeLaFicha: Pantallas = {
     boton('Cargar la fecha de fin'),
     ventana('Fecha de fin de trámite'),
   ),
-  'planillas-ver': ficha(conLaPlanilla, (page) =>
-    page.getByRole('region', { name: 'Planilla del ente' }),
-  ),
+  'planillas-ver': {
+    ...ficha(conLaPlanilla, (page) => page.getByRole('region', { name: 'Planilla del ente' })),
+    pantallaEntera: true,
+  },
   'planilla-subir': ficha(
     enviado,
     (page) => page.getByRole('link', { name: 'Importar la planilla del ente' }),
@@ -93,13 +97,11 @@ export const pantallasDeLaFicha: Pantallas = {
   },
   'planilla-corregir-renglones': {
     camino: enLaFicha(conLaPlanilla, '/planilla'),
-    pantallaEntera: true,
     control: boton(/^Elegir la pieza del renglón /),
     abre: ventana('Qué pieza es'),
   },
   'planilla-cargar': {
     camino: enLaFicha(conLaPlanilla, '/planilla'),
-    pantallaEntera: true,
     control: boton(/^Confirmar y asignar /),
   },
 }
