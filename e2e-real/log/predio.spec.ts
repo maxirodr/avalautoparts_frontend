@@ -39,3 +39,15 @@ test('ve los depósitos, sin poder cambiarlos', async ({ page }) => {
   await expect(page.getByText('Ninguna ubicación guarda autopartes')).toBeVisible()
   await expect(page.getByRole('button', { name: /estantería/ })).toHaveCount(0)
 })
+
+test('no ve precios en ninguna pantalla', { tag: '@H-LOG-18' }, async ({ page }) => {
+  await entrar(page, ROLES.log)
+  for (const lugar of ['Cambiar de lugar', 'Depósitos']) {
+    await enElMenu(page, lugar).click()
+    await expect(page.getByRole('heading', { level: 1, name: lugar })).toBeVisible()
+    await expect(page.getByRole('main').getByText(/precio|\$/i)).toHaveCount(0)
+  }
+  // La consulta del mostrador no le abre.
+  await page.goto('./stock')
+  await expect(page.getByRole('heading', { name: 'No tenés permiso para ver esto' })).toBeVisible()
+})
