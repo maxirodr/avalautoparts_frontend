@@ -1,10 +1,16 @@
 import type { Permission } from '@/app/permissions/permission'
 import { visibleNavEntries } from './navigation'
 
-function etiquetas(permisos: Permission[], administraPersonas = false): string[] {
-  return visibleNavEntries({ permissions: new Set(permisos), administraPersonas }).map(
-    (entry) => entry.label,
-  )
+function etiquetas(
+  permisos: Permission[],
+  administraPersonas = false,
+  accesos: string[] = [],
+): string[] {
+  return visibleNavEntries({
+    permissions: new Set(permisos),
+    administraPersonas,
+    accesosDeInicio: new Set(accesos),
+  }).map((entry) => entry.label)
 }
 
 describe('visibleNavEntries', () => {
@@ -30,6 +36,11 @@ describe('visibleNavEntries', () => {
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {
     expect(etiquetas([], true)).toContain('Usuarios')
     expect(etiquetas(['identidad.roles'], false)).not.toContain('Usuarios')
+  })
+
+  it('Permisos la ve quien administra un área, porque su inicio la trae', () => {
+    expect(etiquetas([], true, ['usuarios', 'permisos'])).toContain('Permisos')
+    expect(etiquetas([], true, ['usuarios'])).not.toContain('Permisos')
   })
 
   it('sin sesión no muestra ningún acceso', () => {

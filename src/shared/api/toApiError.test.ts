@@ -1,9 +1,20 @@
-import { ConflictError, ThrottledError, ValidationError } from './apiErrors'
+import { ConflictError, NotFoundError, ThrottledError, ValidationError } from './apiErrors'
 import { toApiError } from './toApiError'
 
 const noHeaders = new Headers()
 
 describe('toApiError', () => {
+  it('conserva el mensaje del backend aunque mande errors en null, y un 404 es «no lo encontramos»', () => {
+    const error = toApiError(
+      404,
+      { data: null, message: 'Recurso no encontrado.', errors: null },
+      noHeaders,
+    )
+
+    expect(error).toBeInstanceOf(NotFoundError)
+    expect(error.message).toBe('Recurso no encontrado.')
+  })
+
   it('un 422 de regla de negocio conserva la regla y el mensaje para la persona', () => {
     const error = toApiError(
       422,

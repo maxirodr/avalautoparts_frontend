@@ -27,6 +27,23 @@ function Candado() {
   )
 }
 
+/** El nombre del rol y lo que lo distingue. A quien administra áreas, por qué no lo puede cambiar. */
+function MarcasDelRol({ rol, porArea }: { rol: RolDeMatriz; porArea: boolean }) {
+  return (
+    <>
+      <span>{rol.nombre}</span>
+      {rol.activo ? null : <span className="matriz__marca">inactivo</span>}
+      {rol.solo_lectura ? <span className="matriz__marca">solo lectura</span> : null}
+      {rol.externo ? <span className="matriz__marca">externo</span> : null}
+      {porArea ? (
+        <span className="matriz__marca">
+          {rol.fijo ? 'fijo: no lo podés cambiar' : 'lo tenés vos: no lo podés cambiar'}
+        </span>
+      ) : null}
+    </>
+  )
+}
+
 /** La grilla roles × permisos (C.11). Encabezado y primera columna quedan fijos al desplazarse. */
 export function MatrizGrid({ matriz, edicion, onToggle, onEditarRol }: MatrizGridProps) {
   const grupos = agruparPorArea(matriz.permisos)
@@ -41,19 +58,22 @@ export function MatrizGrid({ matriz, edicion, onToggle, onEditarRol }: MatrizGri
             </th>
             {matriz.roles.map((rol) => (
               <th key={rol.uuid} scope="col" className="matriz__rol">
-                <button
-                  type="button"
-                  className="matriz__rol-boton"
-                  aria-label={`Opciones del rol ${rol.nombre}`}
-                  onClick={() => {
-                    onEditarRol(rol)
-                  }}
-                >
-                  <span>{rol.nombre}</span>
-                  {rol.activo ? null : <span className="matriz__marca">inactivo</span>}
-                  {rol.solo_lectura ? <span className="matriz__marca">solo lectura</span> : null}
-                  {rol.externo ? <span className="matriz__marca">externo</span> : null}
-                </button>
+                {rol.editable ? (
+                  <button
+                    type="button"
+                    className="matriz__rol-boton"
+                    aria-label={`Opciones del rol ${rol.nombre}`}
+                    onClick={() => {
+                      onEditarRol(rol)
+                    }}
+                  >
+                    <MarcasDelRol rol={rol} porArea={false} />
+                  </button>
+                ) : (
+                  <span className="matriz__rol-boton">
+                    <MarcasDelRol rol={rol} porArea={matriz.por_area} />
+                  </span>
+                )}
               </th>
             ))}
           </tr>

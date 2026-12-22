@@ -62,6 +62,9 @@ export async function pedidoPropio({ yo, mundo, usuario, conSesion }: Contexto):
   }
 }
 
+const filaDelPedido = (mundo: Mundo, uuid: string) =>
+  mundo.enLaBase('select * from autorizaciones where uuid = ?', [uuid])
+
 const estadoDe = async (mundo: Mundo, uuid: string) =>
   datos(await (await mundo.como('supervision')).get(`${RAIZ}/${uuid}`), pedido).estado
 
@@ -76,7 +79,7 @@ const ver =
       oculto: {
         id: uuid,
         con: pedir,
-        foto: () => contexto.mundo.enLaBase('select * from autorizaciones where uuid = ?', [uuid]),
+        foto: () => filaDelPedido(contexto.mundo, uuid),
       },
     }
   }
@@ -96,9 +99,13 @@ const resolver =
   (como: 'aprobar' | 'rechazar', elegir: (contexto: Contexto) => Promise<string>): Escenario =>
   async (contexto) => {
     const uuid = await elegir(contexto)
+    const pedir = async (id: string) => [
+      await contexto.yo.post(`${RAIZ}/${id}/${como}`, { motivo: MOTIVO }),
+    ]
     return {
-      hacer: async () => [await contexto.yo.post(`${RAIZ}/${uuid}/${como}`, { motivo: MOTIVO })],
+      hacer: () => pedir(uuid),
       quedoHecho: async () => (await estadoDe(contexto.mundo, uuid)) !== 'pendiente',
+      oculto: { id: uuid, con: pedir, foto: () => filaDelPedido(contexto.mundo, uuid) },
     }
   }
 

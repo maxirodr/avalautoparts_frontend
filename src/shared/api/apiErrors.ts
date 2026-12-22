@@ -72,6 +72,11 @@ export class ForbiddenError extends ApiError {
   override readonly name = 'ForbiddenError'
 }
 
+/** 404: no existe, o no le toca verlo (lo ajeno responde igual que lo que no existe). */
+export class NotFoundError extends ApiError {
+  override readonly name = 'NotFoundError'
+}
+
 /** La respuesta llegó pero no tiene la forma esperada: es un bug de contrato, no del usuario. */
 export class ResponseShapeError extends ApiError {
   override readonly name = 'ResponseShapeError'
