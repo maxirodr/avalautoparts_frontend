@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import type { RunnerConfig } from '../e2e-real/config.ts'
@@ -81,7 +81,9 @@ export class Mundo {
   }
 
   /** Todo lo que salió por correo en esta corrida (el runner lo escribe en su log). */
+  /** Sin log todavía no salió ningún correo: la base viene de la semilla, no de sembrar acá. */
   correo(): string {
-    return readFileSync(resolve(this.#config.storageDir, 'logs', 'laravel.log'), 'utf8')
+    const log = resolve(this.#config.storageDir, 'logs', 'laravel.log')
+    return existsSync(log) ? readFileSync(log, 'utf8') : ''
   }
 }
