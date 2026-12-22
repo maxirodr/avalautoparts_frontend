@@ -15,6 +15,8 @@ test(
     await adm.close()
 
     await entrar(page, ROLES.sup)
+    // Entrar no espera a que termine: sin esto, ir a la dirección corta el ingreso.
+    await expect(page.getByRole('button', { name: /^Supervisión de Prueba/ })).toBeVisible()
     await page.goto(expediente)
     await page.getByRole('button', { name: 'Vuelve a la baja' }).click()
     const ventana = page.getByRole('dialog')

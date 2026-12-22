@@ -130,11 +130,13 @@ describe('NuevoCasoPage', () => {
         payload: {
           version: 1,
           savedAt: '2026-12-20T12:00:00Z',
-          value: { numero_siniestro: 'SIN-7' },
+          // Así lo devuelve el servidor: los formularios vacíos, como arreglo.
+          value: { numero_siniestro: 'SIN-7', formularios: [] },
         },
       }),
     })
     abrir()
     expect(await screen.findByLabelText('Número de siniestro')).toHaveValue('SIN-7')
+    expect(screen.getByText('Seguís desde lo último que se guardó.')).toBeVisible()
   })
 })

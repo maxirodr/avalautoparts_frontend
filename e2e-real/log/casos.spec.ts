@@ -15,6 +15,8 @@ test(
     await adm.close()
 
     await entrar(page, ROLES.log)
+    // Entrar no espera a que termine: sin esto, ir a la dirección corta el ingreso.
+    await expect(page.getByRole('button', { name: /^Depósito de Prueba/ })).toBeVisible()
     await page.goto(pagos)
     await expect(page.getByText('No tenés permiso para ver esto')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Cargar el costo' })).toHaveCount(0)

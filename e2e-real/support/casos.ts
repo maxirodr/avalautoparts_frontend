@@ -20,6 +20,8 @@ export async function darDeAltaCaso(page: Page, dominio: string, tipo = '04D'): 
   await page.getByLabel('Modelo', { exact: true }).selectOption('Modelo Uno')
   await page.getByLabel('Año').fill('2019')
   await page.getByLabel('Tipo de caso').selectOption(tipo)
+  // El 08 pide su variante: recupero de robo o pago por diferencia.
+  if (tipo === '08') await page.getByLabel('Variante').selectOption({ index: 1 })
   await page.getByLabel('Compañía').selectOption(COMPANIA)
   await page.getByLabel('Tramitador').selectOption(TRAMITADOR)
   await page.getByLabel('Número de siniestro').fill(`SIN-${dominio}`)
