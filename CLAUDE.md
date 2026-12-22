@@ -68,6 +68,7 @@ Nombres del dominio: `C:\NexoSmart\Projects\avalautoparts_backend\docs\adr\ADR-0
 11. **Nunca en texto visible para el cliente**: códigos internos (P-XX, D-XXX, RN-XX, ADR-XXX), "en negro" (se dice _con / sin documentación_ o _comprobante interno de respaldo_) ni "Ruta 3" (se dice _Ruta_).
 12. **Sin librerías de UI pesadas** para un solo componente: se escribe el componente. Estilos con CSS + tokens, nunca valores sueltos.
 13. Tests con nombres que digan la regla. Cada feature: al menos un test funcional y un E2E del camino feliz.
+14. 🔴 **Módulo terminado = probado con los 12 usuarios** `@e2e.test`, uno por uno, en cada pantalla, botón y endpoint: lo permitido se hace de verdad y se verifica el resultado; lo prohibido no se ve en pantalla **y** el backend lo rechaza aunque se lo llame directo. `npm run puerta -- --modulo=<modulo>` (máximo 4 runners, bases `avalautoparts_e2e_*`) → `docs/qa/puertas/<modulo>.md` del backend. Lo esperado está en `docs/qa/puertas/esperado/<modulo>.json` del backend, sale de los documentos y no se cambia para que pase; "sin probar" no es verde. Regla completa: `docs/qa/plan-de-pruebas.md` §4.11 del backend.
 
 ## Sesión
 
