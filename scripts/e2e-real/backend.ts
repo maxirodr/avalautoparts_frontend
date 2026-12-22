@@ -1,8 +1,9 @@
 import type { ChildProcess } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { backendEnv, E2E_DATABASE_PATTERN, type RunnerConfig } from './config.ts'
 import { log, runToEnd, startService, waitForUrl } from './processes.ts'
+import { dejarSembrada } from './semilla.ts'
 
 const STORAGE_DIRS = [
   'app/private',
@@ -77,17 +78,24 @@ export function prepareBackend(config: RunnerConfig): void {
   })
   assertPointsToE2eDatabase(config, env)
 
-  log(`Base ${config.database}: migrate:fresh + E2eBaseSeeder`)
-  runToEnd(
-    'php',
-    ['artisan', 'migrate:fresh', '--force', '--seed', '--seeder=Database\\Seeders\\E2eBaseSeeder'],
-    { cwd: config.backendDir, env },
-  )
-  runToEnd('php', [resolve(import.meta.dirname, 'datos.php')], { cwd: config.backendDir, env })
+  // Lo guardado por la base anterior no vale para esta.
+  rmSync(resolve(config.storageDir, 'framework/cache/data'), { recursive: true, force: true })
+  mkdirSync(resolve(config.storageDir, 'framework/cache/data'), { recursive: true })
+  dejarSembrada(config, resolve(import.meta.dirname, '..', '..'))
 }
 
 const imagickArgs = ({ imagickDir }: RunnerConfig): string[] =>
   imagickDir === null ? [] : ['-d', `extension=${resolve(imagickDir, 'php_imagick.dll')}`]
+
+/** Sin releer el código en cada request: con la máquina cargada, la mitad del tiempo de cada uno. */
+const SIN_RELEER = Object.entries({
+  variables_order: 'EGPCS',
+  'opcache.validate_timestamps': '0',
+  'opcache.memory_consumption': '256',
+  'opcache.max_accelerated_files': '20000',
+  realpath_cache_size: '16M',
+  realpath_cache_ttl: '3600',
+}).flatMap(([clave, valor]) => ['-d', `${clave}=${valor}`])
 
 /**
  * `php -S` directo y no `artisan serve`: el servidor embebido no pone las variables del entorno
@@ -102,14 +110,7 @@ export async function startBackend(config: RunnerConfig): Promise<ChildProcess> 
   )
   const child = startService(
     'php',
-    [
-      '-d',
-      'variables_order=EGPCS',
-      ...imagickArgs(config),
-      '-S',
-      `127.0.0.1:${config.backendPort}`,
-      router,
-    ],
+    [...SIN_RELEER, ...imagickArgs(config), '-S', `127.0.0.1:${config.backendPort}`, router],
     { cwd: resolve(config.backendDir, 'public'), env: backendEnv(config), logFile },
   )
   log(`Backend en http://127.0.0.1:${config.backendPort} (log: ${logFile})`)

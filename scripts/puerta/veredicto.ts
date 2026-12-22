@@ -5,6 +5,7 @@ export type Estado =
   | 'rechazado'
   | 'frenado por regla'
   | 'vacio'
+  | 'solo lo propio'
   | 'falla'
   | 'contradicción 404'
   | 'sin probar'
@@ -36,6 +37,10 @@ export interface Intento {
   conSesion: boolean
   /** La regla que nombra la fila de lo esperado. */
   regla: string | undefined
+  /** Los códigos que la fila acepta para «propio». */
+  respuestas: number[] | undefined
+  /** El escenario puso antes algo de otra persona y miró que siguiera igual. */
+  conAjeno: boolean
 }
 
 export type Veredicto = Pick<Celda, 'estado' | 'detalle'>
@@ -71,6 +76,17 @@ function juzgarRegla({ llamadas, regla }: Intento, vistos: string): Veredicto {
     : falla(`la tenía que frenar la regla «${regla}» y ${vistos}`)
 }
 
+function juzgarPropio({ llamadas, respuestas, conAjeno, tuvoEfecto }: Intento, vistos: string) {
+  if (respuestas === undefined) {
+    return falla('lo esperado dice «propio» y la fila no trae «respuestas»: hay que corregirlo')
+  }
+  if (!conAjeno) return falla('el escenario no puso antes lo de otra persona: no prueba nada')
+  if (tuvoEfecto) return falla(`${vistos} y mostró o cambió lo de otra persona`)
+  return llamadas.every(({ codigo }) => respuestas.includes(codigo))
+    ? bien('solo lo propio')
+    : falla(`${vistos} y se aceptaba ${respuestas.join(' o ')}`)
+}
+
 export function juzgar(intento: Intento): Veredicto {
   const { esperado, llamadas, tuvoEfecto } = intento
   const vistos = `respondió ${llamadas.map(describir).join(', ')}`
@@ -83,6 +99,7 @@ export function juzgar(intento: Intento): Veredicto {
     }
     return tuvoEfecto ? bien('hizo') : falla(`${vistos}, pero el efecto no se comprobó`)
   }
+  if (esperado === 'propio') return juzgarPropio(intento, vistos)
   if (tuvoEfecto) return falla(`no tenía que poder: ${vistos} y tuvo efecto`)
   if (esperado === 'regla') return juzgarRegla(intento, vistos)
   if (esperado === 'vacio') {
