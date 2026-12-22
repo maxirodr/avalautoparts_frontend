@@ -1,0 +1,126 @@
+/**
+ * Un runner de la puerta: su base, su backend y una parte de los usuarios. Lo lanza main.ts con
+ * --modulo, --esperado, --rutas, --usuarios, --acciones y --salida; no se corre suelto.
+ */
+import type { ChildProcess } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { prepareBackend, startBackend } from '../e2e-real/backend.ts'
+import { readConfig } from '../e2e-real/config.ts'
+import { startFrontend } from '../e2e-real/frontend.ts'
+import { stopService } from '../e2e-real/processes.ts'
+import { correrCelda } from './celda.ts'
+import { cargarEscenarios, cargarPantallas } from './escenarios.ts'
+import { cargarEsperado, leToca, type AccionEsperada } from './esperado.ts'
+import type { Contexto } from './escenario.ts'
+import { comprobarFueraDeHorario } from './fueraDeHorario.ts'
+import type { Comprobacion } from './informe.ts'
+import { Mundo } from './mundo.ts'
+import { Navegador } from './navegador.ts'
+import { crearAdministradorDeArea } from './personas.ts'
+import { leerRutas } from './rutas.ts'
+import { ADMINISTRADOR_DE_AREA, FUERA_DE_HORARIO } from './usuarios.ts'
+import type { Celda } from './veredicto.ts'
+
+const frontendDir = resolve(import.meta.dirname, '..', '..')
+const servicios: ChildProcess[] = []
+let navegador: Navegador | null = null
+
+async function bajarTodo(): Promise<void> {
+  await navegador?.cerrar().catch(() => null)
+  for (const servicio of servicios.splice(0).reverse()) stopService(servicio)
+}
+
+for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+  process.on(senal, () => {
+    void bajarTodo().then(() => process.exit(130))
+  })
+}
+
+const { values } = parseArgs({
+  options: {
+    modulo: { type: 'string', default: '' },
+    esperado: { type: 'string', default: '' },
+    rutas: { type: 'string', default: '' },
+    usuarios: { type: 'string', default: '' },
+    acciones: { type: 'string', default: '' },
+    partes: { type: 'string', default: '' },
+    salida: { type: 'string', default: '' },
+  },
+})
+
+async function correr(): Promise<void> {
+  const esperado = cargarEsperado(values.esperado)
+  const rutas = leerRutas(readFileSync(values.rutas, 'utf8'))
+  const escenarios = await cargarEscenarios(values.modulo)
+  const definiciones = await cargarPantallas(values.modulo)
+  const ids = values.acciones.split(',')
+  const partes = values.partes.split(',')
+  const elegidas = esperado.acciones.filter(({ id }) => ids.includes(id))
+  const llamadas = partes.includes('llamadas')
+    ? elegidas.filter((accion) => accion.rutas.length > 0)
+    : []
+  const enPantalla = partes.includes('pantallas') ? elegidas.filter(({ pantalla }) => pantalla) : []
+
+  const config = await readConfig(frontendDir)
+  mkdirSync(config.logsDir, { recursive: true })
+  if (process.env.PUERTA_REUSAR_BASE === undefined) prepareBackend(config)
+  servicios.push(await startBackend(config))
+  if (enPantalla.length > 0) {
+    servicios.push(await startFrontend(config, frontendDir))
+    navegador = await Navegador.abrir(config)
+  }
+  const mundo = new Mundo(config)
+
+  // Con la base reusada, los datos de una corrida no se cruzan con los de la anterior.
+  const corrida = Date.now().toString(36).slice(-5)
+  const celdas: Celda[] = []
+  const pantallas: Celda[] = []
+  const comprobaciones: Comprobacion[] = []
+  // En cada celda y no al final: si el runner se corta, lo probado hasta ahí no se pierde.
+  const guardar = () => {
+    writeFileSync(values.salida, JSON.stringify({ celdas, pantallas, comprobaciones }))
+  }
+  for (const usuario of values.usuarios.split(',')) {
+    const conSesion = usuario !== FUERA_DE_HORARIO
+    if (!conSesion) comprobaciones.push(...(await comprobarFueraDeHorario(mundo, corrida)))
+    if (usuario === ADMINISTRADOR_DE_AREA) await crearAdministradorDeArea(mundo)
+    const contextoDe = async (parte: string, i: number): Promise<Contexto> => ({
+      usuario,
+      yo: conSesion ? await mundo.como(usuario) : mundo.anonimo(),
+      conSesion,
+      mundo,
+      unico: `${usuario.replaceAll('-', '').slice(0, 10)}${parte}${i}${corrida}`,
+    })
+    const anotar = (lista: Celda[], donde: string) => (celda: Celda) => {
+      lista.push(celda)
+      guardar()
+      const { accion, estado, detalle } = celda
+      process.stdout.write(`${usuario} · ${donde}${accion}: ${estado} ${detalle ?? ''}\n`)
+    }
+    const suyas = (acciones: AccionEsperada[]) => acciones.filter((una) => leToca(una, usuario))
+    for (const [i, accion] of suyas(llamadas).entries()) {
+      const contexto = await contextoDe('', i)
+      anotar(celdas, '')(await correrCelda(accion, contexto, escenarios[accion.id], rutas))
+    }
+    await navegador?.recorrer(
+      suyas(enPantalla),
+      definiciones,
+      (i) => contextoDe('p', i),
+      anotar(pantallas, 'pantalla '),
+    )
+  }
+  guardar()
+}
+
+try {
+  await correr()
+} catch (error) {
+  process.stderr.write(
+    `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+  )
+  process.exitCode = 1
+} finally {
+  await bajarTodo()
+}
