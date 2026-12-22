@@ -89,7 +89,7 @@ const hechas = (estado: Celda['estado'] = 'hizo'): Celda[] =>
 describe('informe', () => {
   it('es verde solo con todas las celdas bien', () => {
     expect(esVerde(datos(hechas()))).toBe(true)
-    for (const mal of ['falla', 'contradicción 404', 'sin probar', 'sin definir'] as const) {
+    for (const mal of ['falla', 'sin probar', 'sin definir'] as const) {
       expect(esVerde(datos([...hechas().slice(1), ...hechas(mal).slice(0, 1)]))).toBe(false)
     }
   })
@@ -137,6 +137,7 @@ describe('correr una celda', () => {
       backendPort: 1,
       frontOrigin: 'http://x',
       storageDir: '',
+      backendDir: '',
       database: '',
       db: { host: '', port: '', username: '', password: '' },
     }),

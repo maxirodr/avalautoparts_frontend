@@ -15,6 +15,7 @@ export const fichaSchema = z.object({
   roles: z.array(referencia),
   sucursales: z.array(referencia),
   ajustes: z.array(z.object({ clave: z.string(), efecto: z.string() })),
+  permisos: z.array(z.string()),
 })
 export const matrizSchema = z.object({
   roles: z.array(

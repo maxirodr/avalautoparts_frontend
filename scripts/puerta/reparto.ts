@@ -4,24 +4,15 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { correrHijo } from './hijo.ts'
 import type { Comprobacion } from './informe.ts'
-import type { Celda } from './veredicto.ts'
+import { permiso } from './esperado.ts'
+import { ESTADOS, type Celda } from './veredicto.ts'
 
 const celdas = z.array(
   z.object({
     accion: z.string(),
     usuario: z.string(),
-    esperado: z.enum(['si', 'no', 'regla', 'vacio', 'propio', 'sin definir']),
-    estado: z.enum([
-      'hizo',
-      'rechazado',
-      'frenado por regla',
-      'vacio',
-      'solo lo propio',
-      'falla',
-      'contradicción 404',
-      'sin probar',
-      'sin definir',
-    ]),
+    esperado: permiso,
+    estado: z.enum(ESTADOS),
     detalle: z.string().nullable(),
   }),
 )

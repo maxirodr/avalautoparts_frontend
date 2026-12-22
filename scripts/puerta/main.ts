@@ -2,15 +2,18 @@
  * `npm run puerta -- --modulo=<modulo> [--runners=N] [--usuarios=a,b] [--acciones=x,y]`:
  * cada acción de un módulo terminado, con los 12 usuarios, contra el backend real. Ver docs/puerta.md.
  */
-import { spawnSync, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { stopService } from '../e2e-real/processes.ts'
+import { soltarCandado, tomarCandado } from './candado.ts'
+import { commit, elegir, salidaDe } from './comandos.ts'
 import { huecosDeCobertura } from './cobertura.ts'
 import { cargarEscenarios } from './escenarios.ts'
 import { cargarEsperado, usuariosDe } from './esperado.ts'
+import { guardarInforme } from './guardar.ts'
 import { correrHijo } from './hijo.ts'
 import { correrHistorias, historiasDelModulo } from './historias.ts'
 import { armarInforme, completar, esVerde, totales, type DatosDelInforme } from './informe.ts'
@@ -30,32 +33,6 @@ for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     for (const hijo of enMarcha) stopService(hijo)
     process.exit(130)
   })
-}
-
-function salidaDe(comando: string, args: string[], cwd: string): string {
-  const { status, stdout, stderr } = spawnSync(comando, args, {
-    cwd,
-    encoding: 'utf8',
-    windowsHide: true,
-    maxBuffer: 64 * 1024 * 1024,
-  })
-  if (status !== 0) throw new Error(`Falló ${comando} ${args.join(' ')}: ${stdout}${stderr}`)
-  return stdout.trim()
-}
-
-function commit(carpeta: string): string {
-  const corto = salidaDe('git', ['rev-parse', '--short', 'HEAD'], carpeta)
-  const sucio = salidaDe('git', ['status', '--porcelain'], carpeta) !== ''
-  return sucio ? `${corto} con cambios sin commitear` : corto
-}
-
-/** Lo pedido por parámetro, o todo. Lo que se deja afuera sale "sin probar": nunca en verde. */
-function elegir(pedido: string | undefined, todos: string[], que: string): string[] {
-  if (pedido === undefined) return todos
-  const elegidos = pedido.split(',')
-  const desconocidos = elegidos.filter((uno) => !todos.includes(uno))
-  if (desconocidos.length > 0) throw new Error(`No existe ${que}: ${desconocidos.join(', ')}.`)
-  return elegidos
 }
 
 /** Siempre la misma en esta máquina: con otra no se podría reusar la semilla. */
@@ -87,6 +64,10 @@ async function main(): Promise<number> {
   if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > MAXIMO) {
     throw new Error(`--runners va de 1 a ${MAXIMO}: la máquina es compartida.`)
   }
+  await tomarCandado(
+    `${modulo} desde ${frontendDir} (pid ${process.pid}, ${new Date().toISOString()})`,
+    decir,
+  )
 
   const backendDir = desdeElFront(process.env.E2E_BACKEND_DIR, '../avalautoparts_backend')
   const carpetaEsperado = process.env.PUERTA_ESPERADO_DIR
@@ -179,18 +160,28 @@ async function main(): Promise<number> {
     comprobaciones: partes.flatMap(({ comprobaciones }) => comprobaciones),
     historias,
   }
-  const informe = resolve(
-    desdeElFront(process.env.PUERTA_INFORME_DIR, '../avalautoparts_backend/docs/qa/puertas'),
-    `${modulo}.md`,
-  )
-  mkdirSync(dirname(informe), { recursive: true })
-  writeFileSync(informe, `${armarInforme(datos).trimEnd()}\n`)
+  // Recortada, sobre una base usada o contra otro esperado: no es la corrida que cierra el módulo.
+  const parcial = [
+    values.usuarios,
+    values.acciones,
+    values.partes,
+    process.env.PUERTA_REUSAR_BASE,
+    carpetaEsperado,
+  ].some((filtro) => filtro !== undefined)
+  const informes = guardarInforme({
+    modulo,
+    texto: `${armarInforme(datos).trimEnd()}\n`,
+    parcial,
+    informesDir: desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
+    frontendDir,
+    backendDir,
+  })
 
   decir(`Llamadas directas — ${totales(datos.acciones)}`)
   decir(`Pantallas — ${totales(datos.pantallas)}`)
   const bien = historias.filter(({ estado }) => estado === 'bien').length
   decir(`Historias — ${bien} de ${historias.length} bien`)
-  decir(`Informe: ${informe}`)
+  for (const informe of informes) decir(`Informe: ${informe}`)
   decir(esVerde(datos) ? 'La puerta PASÓ.' : 'La puerta NO PASÓ.')
   return esVerde(datos) ? 0 : 1
 }
@@ -200,4 +191,6 @@ try {
 } catch (error) {
   process.stderr.write(`[puerta] ${error instanceof Error ? error.message : String(error)}\n`)
   process.exitCode = 1
+} finally {
+  soltarCandado()
 }

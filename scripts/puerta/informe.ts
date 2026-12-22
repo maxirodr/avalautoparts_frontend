@@ -1,5 +1,5 @@
 import { leToca, type AccionEsperada, type Esperado } from './esperado.ts'
-import type { Celda, Estado } from './veredicto.ts'
+import { ESTADOS, type Celda, type Estado } from './veredicto.ts'
 
 /** Algo más que la grilla: un hecho a favor o en contra (la sesión que se corta, una historia). */
 export interface Comprobacion {
@@ -26,13 +26,19 @@ const TEXTO: Record<Estado, string> = {
   'frenado por regla': 'frenado por regla',
   vacio: 'no ve nada',
   'solo lo propio': 'solo lo propio',
+  oculto: 'no lo ve: igual que inexistente',
   falla: '**FALLA**',
-  'contradicción 404': '**contradicción 404**',
   'sin probar': 'sin probar',
   'sin definir': 'sin definir',
 }
-const VERDES: Estado[] = ['hizo', 'rechazado', 'frenado por regla', 'vacio', 'solo lo propio']
-const ESTADOS: Estado[] = [...VERDES, 'falla', 'contradicción 404', 'sin probar', 'sin definir']
+const VERDES: Estado[] = [
+  'hizo',
+  'rechazado',
+  'frenado por regla',
+  'vacio',
+  'solo lo propio',
+  'oculto',
+]
 
 /** Todas las celdas que tiene que haber: la que nadie corrió queda "sin probar", nunca ausente. */
 export function completar(
@@ -148,7 +154,6 @@ export function armarInforme(datos: DatosDelInforme): string {
     ...grilla('Usuarios por acción: llamadas directas', datos.acciones, datos),
     ...grilla('Usuarios por acción: pantallas', datos.pantallas, datos),
     ...pendientes(datos, 'falla', 'Fallas'),
-    ...pendientes(datos, 'contradicción 404', 'Contradicciones: 404 donde se espera 401 o 403'),
     ...pendientes(datos, 'sin probar', 'Sin probar'),
     ...pendientes(datos, 'sin definir', 'Sin definir'),
     ...lista('Comprobaciones', datos.comprobaciones),

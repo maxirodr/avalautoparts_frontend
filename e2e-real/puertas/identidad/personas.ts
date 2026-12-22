@@ -20,6 +20,10 @@ const opciones = z.object({ roles: z.array(z.object({ nombre: z.string() })) })
 const uuidSolo = z.object({ uuid: z.string() })
 
 /** Alguien ajeno al usuario en prueba, para mirarlo o cambiarlo sin tocar a los 12. */
+/** La fila de la persona en la base, para ver que quedó igual. */
+export const filaDe = ({ mundo }: Contexto, uuid: string): string =>
+  mundo.enLaBase('select * from users where uuid = ?', [uuid])
+
 export const alguien = ({ mundo, unico }: Contexto, area?: string) =>
   crearPersona(mundo, {
     usuario: `p${unico}`,
@@ -51,9 +55,11 @@ export const verPersona =
   (area?: string): Escenario =>
   async (contexto) => {
     const { uuid } = await alguien(contexto, area)
+    const pedir = async (id: string) => [await contexto.yo.get(`${RAIZ}/${id}`)]
     return {
-      hacer: async () => [await contexto.yo.get(`${RAIZ}/${uuid}`)],
+      hacer: () => pedir(uuid),
       trajo: ([respuesta]) => respuesta !== undefined && datos(respuesta, uuidSolo).uuid === uuid,
+      oculto: { id: uuid, con: pedir, foto: () => filaDe(contexto, uuid) },
     }
   }
 
@@ -84,8 +90,12 @@ export const editarPersona =
     const { yo, mundo, unico } = contexto
     const { uuid } = await alguien(contexto, area)
     const nombre = `Editada ${unico}`
+    const editar = async (id: string) => [
+      await yo.patch(`${RAIZ}/${id}`, { nombre, activo: false }),
+    ]
     return {
-      hacer: async () => [await yo.patch(`${RAIZ}/${uuid}`, { nombre, activo: false })],
+      hacer: () => editar(uuid),
+      oculto: { id: uuid, con: editar, foto: () => filaDe(contexto, uuid) },
       quedoHecho: async () => {
         const quedo = await ficha(mundo, uuid)
         return quedo.nombre === nombre || !quedo.activo

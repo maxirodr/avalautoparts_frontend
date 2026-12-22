@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Respuesta } from './cliente.ts'
 import type { Contexto, Escenario, NoSePuede, Prueba } from './escenario.ts'
 import { permisoDe, type AccionEsperada, type Permiso } from './esperado.ts'
+import { compararConInexistente } from './oculto.ts'
 import { rutaDelPedido, type Ruta } from './rutas.ts'
 import { juzgar, type Celda, type Llamada, type Veredicto } from './veredicto.ts'
 
@@ -56,6 +57,8 @@ async function probar(
   if ('ajeno' in prueba && fotoAntes?.includes(prueba.ajeno.contenido) !== true) {
     return { estado: 'falla', detalle: 'el escenario no dejó en la base lo de otra persona' }
   }
+  const oculto = esperado === 'oculto' ? prueba.oculto : undefined
+  const fotoDelOculto = oculto === undefined ? null : oculto.foto()
   const respuestas = await prueba.hacer()
   const llamadas = respuestas.map((r) => rutaDelPedido(rutas, r.metodo, r.camino))
   const salteadas = accion.rutas.filter((ruta) => !llamadas.includes(ruta))
@@ -69,13 +72,20 @@ async function probar(
     regla: accion.regla,
     respuestas: accion.respuestas,
     conAjeno: fotoAntes !== null,
+    oculto:
+      oculto === undefined || fotoDelOculto === null
+        ? undefined
+        : await compararConInexistente(oculto, respuestas, fotoDelOculto),
   })
   const problema = (await prueba.ademas?.(respuestas)) ?? null
   if (problema !== null) {
     return { estado: 'falla', detalle: `${problema}. ${resumen(respuestas)}` }
   }
-  if (veredicto.estado !== 'falla') return veredicto
-  return { ...veredicto, detalle: `${veredicto.detalle ?? ''}. ${resumen(respuestas)}` }
+  const nota = prueba.nota?.() ?? null
+  const detalle = [veredicto.detalle, nota].filter((parte) => parte !== null).join('. ')
+  if (veredicto.estado !== 'falla')
+    return { ...veredicto, detalle: detalle === '' ? null : detalle }
+  return { ...veredicto, detalle: `${detalle}. ${resumen(respuestas)}` }
 }
 
 /** Corre una celda. Nunca tira: lo que se rompe al preparar queda "sin probar" con su motivo. */
