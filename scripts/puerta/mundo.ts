@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import type { RunnerConfig } from '../e2e-real/config.ts'
-import { filasDeLaBase, type ConfigDeBase } from './base.ts'
+import { catalogoDeInicio, filasDeLaBase, type ConfigDeBase } from './base.ts'
 import { Cliente, datos, salioBien, type Respuesta } from './cliente.ts'
 import { SUCURSAL } from './usuarios.ts'
 
@@ -10,7 +10,7 @@ const sucursales = z.array(z.object({ uuid: z.string(), nombre: z.string() }))
 
 type ConfigDelMundo = Pick<
   RunnerConfig,
-  'password' | 'backendPort' | 'frontOrigin' | 'storageDir'
+  'password' | 'backendPort' | 'frontOrigin' | 'storageDir' | 'backendDir'
 > &
   ConfigDeBase
 
@@ -31,6 +31,14 @@ export class Mundo {
 
   /** Lo que hay en la base, leído por afuera del sistema. */
   enLaBase = (sql: string, valores: string[]): string => filasDeLaBase(this.#config, sql, valores)
+
+  #catalogo: string | null = null
+
+  /** El catálogo del inicio que declara el backend, leído una vez. */
+  catalogoDeInicio(): string {
+    this.#catalogo ??= catalogoDeInicio(this.#config)
+    return this.#catalogo
+  }
 
   /** Alguien que todavía no entró. */
   anonimo(): Cliente {

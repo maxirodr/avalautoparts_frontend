@@ -74,8 +74,11 @@ async function probar(
   if (problema !== null) {
     return { estado: 'falla', detalle: `${problema}. ${resumen(respuestas)}` }
   }
-  if (veredicto.estado !== 'falla') return veredicto
-  return { ...veredicto, detalle: `${veredicto.detalle ?? ''}. ${resumen(respuestas)}` }
+  const nota = prueba.nota?.() ?? null
+  const detalle = [veredicto.detalle, nota].filter((parte) => parte !== null).join('. ')
+  if (veredicto.estado !== 'falla')
+    return { ...veredicto, detalle: detalle === '' ? null : detalle }
+  return { ...veredicto, detalle: `${detalle}. ${resumen(respuestas)}` }
 }
 
 /** Corre una celda. Nunca tira: lo que se rompe al preparar queda "sin probar" con su motivo. */

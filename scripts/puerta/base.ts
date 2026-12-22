@@ -32,3 +32,25 @@ export function filasDeLaBase(
     },
   })
 }
+
+/** Lo que el backend declara para el inicio: cada acceso con los permisos que lo abren. */
+const CATALOGO_PHP = [
+  "require 'vendor/autoload.php';",
+  "$app = require 'bootstrap/app.php';",
+  '$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();',
+  '$valor = fn ($p) => $p instanceof BackedEnum ? $p->value : $p;',
+  'echo json_encode(array_map(fn ($a) => [',
+  "'clave' => $a->clave, 'permisos' => array_values(array_map($valor, $a->permisos)),",
+  '], app(App\\Shared\\Inicio\\CatalogoDeInicio::class)->todos()));',
+].join(' ')
+
+export function catalogoDeInicio({
+  backendDir,
+  storageDir,
+}: Pick<RunnerConfig, 'backendDir' | 'storageDir'>): string {
+  const salida = runToEnd('php', ['-r', CATALOGO_PHP], {
+    cwd: backendDir,
+    env: { ...process.env, APP_ENV: 'e2e', LARAVEL_STORAGE_PATH: storageDir },
+  })
+  return salida.trim().split('\n').at(-1) ?? '[]'
+}

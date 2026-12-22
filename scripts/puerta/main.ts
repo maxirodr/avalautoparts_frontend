@@ -180,7 +180,7 @@ async function main(): Promise<number> {
     historias,
   }
   const informe = resolve(
-    desdeElFront(process.env.PUERTA_INFORME_DIR, '../avalautoparts_backend/docs/qa/puertas'),
+    desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
     `${modulo}.md`,
   )
   mkdirSync(dirname(informe), { recursive: true })

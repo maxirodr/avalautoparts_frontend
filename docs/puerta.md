@@ -19,7 +19,7 @@ Una sola puerta a la vez: la máquina es compartida. Lo que se deja afuera con `
 4. Por cada celda prepara datos propios, hace la acción con la sesión de ese usuario y comprueba el efecto por otro lado.
 5. Con el mismo usuario entra en un navegador de verdad y mira cada acción con `pantalla: true`: a quien puede se le muestra y abre; a quien no, no le aparece, ni yendo por la dirección.
 6. Al final corre las pruebas de `e2e-real/` marcadas con las historias del módulo, sobre otra base.
-7. Escribe `docs/qa/puertas/<modulo>.md` en el backend, sin commitearlo. Termina en error si algo no está en verde.
+7. Escribe el informe en `.e2e-real/informes/<modulo>.md` (fuera de los repos). Va a `docs/qa/puertas/` del backend solo cuando corre contra un backend sin las fallas conocidas. Termina en error si algo no está en verde.
 
 | Celda   | Verde solo si                                                                                |
 | ------- | -------------------------------------------------------------------------------------------- |
@@ -90,7 +90,7 @@ Además de las de [e2e-real.md](e2e-real.md):
 | Variable              | Para qué                                                                                                  |
 | --------------------- | --------------------------------------------------------------------------------------------------------- |
 | `PUERTA_ESPERADO_DIR` | Leer lo esperado de otra carpeta                                                                          |
-| `PUERTA_INFORME_DIR`  | Dónde escribir el informe (por defecto, `../avalautoparts_backend/docs/qa/puertas`)                       |
+| `PUERTA_INFORME_DIR`  | Dónde escribir el informe (por defecto, `.e2e-real/informes`)                                             |
 | `PUERTA_REUSAR_BASE`  | No volver a sembrar la base, mientras se escriben escenarios. Va con `E2E_PASSWORD` fija y nunca da verde |
 
 Los límites de intentos de entrada se levantan solo para los runners: frenarían a la puerta. Que funcionen lo prueban los tests del backend.
