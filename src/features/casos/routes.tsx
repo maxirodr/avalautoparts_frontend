@@ -77,6 +77,10 @@ export const casosAppRoutes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./traslados/TrasladosTab')).TrasladosTab }),
       },
       {
+        path: 'pagos',
+        lazy: async () => ({ Component: (await import('./pagos/PagosTab')).PagosTab }),
+      },
+      {
         path: 'avisos',
         lazy: async () => ({ Component: (await import('./ficha/AvisosTab')).AvisosTab }),
       },
@@ -134,6 +138,29 @@ export const casosAppRoutes: RouteObject[] = [
             ),
           }
         },
+      },
+    ],
+  },
+  {
+    path: 'pagos',
+    lazy: async () => {
+      const { PagosPage } = await import('./pagos/PagosPage')
+      return {
+        Component: () => (
+          <RequirePermission permission="casos.ver_costos">
+            <PagosPage />
+          </RequirePermission>
+        ),
+      }
+    },
+    children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import('./pagos/FacturasTab')).FacturasTab }),
+      },
+      {
+        path: 'ordenes',
+        lazy: async () => ({ Component: (await import('./pagos/OrdenesTab')).OrdenesTab }),
       },
     ],
   },

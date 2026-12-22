@@ -1,0 +1,83 @@
+/* La hoja existe solo para el papel: en la pantalla no se ve. */
+.hoja {
+  display: none;
+}
+
+@media print {
+  body:has(> .hoja) > :not(.hoja) {
+    display: none;
+  }
+
+  .hoja {
+    display: block;
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+@page {
+  margin: 15mm;
+}
+
+.hoja__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-text);
+}
+
+.hoja__cabecera h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.hoja__numero {
+  font-size: var(--font-size-display);
+  font-weight: 700;
+}
+
+.hoja table {
+  width: 100%;
+  margin: var(--space-5) 0;
+  border-collapse: collapse;
+}
+
+.hoja th,
+.hoja td {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  text-align: left;
+}
+
+.hoja tr,
+.hoja__firmas {
+  break-inside: avoid;
+}
+
+/* Se firma a mano: hace falta lugar sobre la línea. */
+.hoja__firmas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.hoja__firmas span {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-text);
+  margin-top: 20mm;
+}
+
+.hoja--grande {
+  font-size: 1.75rem;
+}
+
+.hoja__rp {
+  margin: 0 0 var(--space-5);
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+}

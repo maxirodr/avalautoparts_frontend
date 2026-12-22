@@ -20,6 +20,7 @@ export const SIN_PERMISO = [
   'horarios-de-acceso',
   'actividad',
   'textos-de-los-avisos',
+  'parametros',
 ]
 
 /** Lo que todo rol tiene que cumplir: entra, ve su menú y nada más, cuida su cuenta y sale. */

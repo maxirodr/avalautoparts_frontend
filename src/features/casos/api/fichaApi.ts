@@ -7,6 +7,7 @@ import {
   itemSchema,
   opcionSchema,
 } from './comunes'
+import { plataSchema } from './pagosApi'
 import { posicionSchema, trasladoSchema } from './trasladosApi'
 
 const texto = z.string().nullable()
@@ -95,6 +96,8 @@ export const fichaSchema = z.object({
   traslados: z.array(trasladoSchema),
   tramite: estadoSchema.nullable(),
   donde: texto,
+  // Solo llegan para quien puede ver el costo.
+  ...plataSchema.partial().shape,
 })
 export type FichaDelCaso = z.infer<typeof fichaSchema>
 

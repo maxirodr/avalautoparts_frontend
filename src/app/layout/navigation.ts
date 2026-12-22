@@ -1,5 +1,6 @@
 import type { Permission } from '@/app/permissions/permission'
 import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
+import { PERMISOS_QUE_ABREN_EL_08 } from '@/features/casos08/permisosDeCasos08'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -24,12 +25,19 @@ const con =
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
   { to: '/casos', label: 'Casos', isVisible: con(...PERMISOS_QUE_ABREN_CASOS) },
+  {
+    to: '/circuito-del-08',
+    label: 'Circuito del 08',
+    isVisible: con(...PERMISOS_QUE_ABREN_EL_08),
+  },
   { to: '/logistica', label: 'Logística', isVisible: con(...PERMISOS_DE_LOGISTICA) },
+  { to: '/pagos', label: 'Pagos', isVisible: con('casos.ver_costos') },
   { to: '/companias', label: 'Compañías', isVisible: con('casos.companias') },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
+  { to: '/parametros', label: 'Parámetros', isVisible: con('parametros.editar') },
   { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
 ]
 

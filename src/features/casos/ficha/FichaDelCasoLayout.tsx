@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useParams } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Chip } from '@/shared/ui/Chip'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
@@ -11,6 +12,7 @@ import {
   rutaDeAvisosDelCaso,
   rutaDelCaso,
   rutaDeDocumentos,
+  rutaDePagosDelCaso,
   rutaDeTrasladosDelCaso,
 } from '../rutasDeCasos'
 import { useFichaDelCaso } from '../useCasos'
@@ -22,6 +24,7 @@ export function FichaDelCasoLayout() {
   const { uuid = '' } = useParams()
   const ficha = useFichaDelCaso(uuid)
   const aviso = useAvisoDePantalla()
+  const veCostos = useCan('casos.ver_costos')
 
   if (ficha.isPending) return <LoadingState label="Cargando el caso…" />
   if (ficha.isError) {
@@ -37,6 +40,7 @@ export function FichaDelCasoLayout() {
         </NavLink>
         <NavLink to={rutaDeDocumentos(uuid)}>Documentos y fotos</NavLink>
         <NavLink to={rutaDeTrasladosDelCaso(uuid)}>Traslados</NavLink>
+        {veCostos ? <NavLink to={rutaDePagosDelCaso(uuid)}>Pagos y gastos</NavLink> : null}
         <NavLink to={rutaDeAvisosDelCaso(uuid)}>Avisos al tramitador</NavLink>
       </nav>
       <FormMessage tone="success" message={aviso?.aviso} />

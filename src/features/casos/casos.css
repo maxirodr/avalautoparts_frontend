@@ -405,3 +405,22 @@
 .casos-tramos__detalle {
   color: var(--color-text-muted);
 }
+
+.casos-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-vehiculos-factura {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  border: 1px solid var(--color-border);
+}
+
+.casos-vehiculos-factura__renglon {
+  display: flex;
+  align-items: end;
+  gap: var(--space-3);
+}

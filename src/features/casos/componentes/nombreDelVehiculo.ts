@@ -20,3 +20,22 @@ interface Vehiculo extends PartesDelVehiculo {
 /** «Marca Modelo 2019 · ZZ999ZZ», para reconocerlo en una lista. */
 export const vehiculoEnUnRenglon = ({ dominio, anio, ...partes }: Vehiculo): string =>
   [[nombreDelVehiculo(partes), anio].filter(Boolean).join(' '), dominio].filter(Boolean).join(' · ')
+
+interface VehiculoDeLaFicha {
+  marca: { nombre: string } | null
+  modelo: { nombre: string } | null
+  submodelo: string | null
+  anio: number | null
+}
+
+/** «Marca Modelo 2019», para los papeles del caso. */
+export function vehiculoConAnio(vehiculo: VehiculoDeLaFicha | null): string | null {
+  if (vehiculo === null) return null
+  const { marca, modelo, submodelo, anio } = vehiculo
+  const nombre = nombreDelVehiculo({
+    marca: marca?.nombre ?? null,
+    modelo: modelo?.nombre ?? null,
+    submodelo,
+  })
+  return anio === null ? nombre : `${nombre} ${anio}`
+}

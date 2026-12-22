@@ -16,3 +16,7 @@ export const RUTA_TRASLADOS = `${RUTA_LOGISTICA}/traslados`
 export const RUTA_BATEAS = `${RUTA_LOGISTICA}/bateas`
 export const RUTA_TRANSPORTES = `${RUTA_LOGISTICA}/transportes`
 export const rutaDeBatea = (uuid: string) => `${RUTA_BATEAS}/${encodeURIComponent(uuid)}`
+
+export const rutaDePagosDelCaso = (uuid: string) => `${rutaDelCaso(uuid)}/pagos`
+export const RUTA_PAGOS = '/pagos'
+export const RUTA_ORDENES_DE_PAGO = `${RUTA_PAGOS}/ordenes`

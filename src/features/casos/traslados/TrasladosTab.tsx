@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { cuando } from '@/shared/format/cuando'
 import { fecha } from '@/shared/format/fecha'
+import { ImprimirButton } from '@/shared/print/ImprimirButton'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import type { Posicion } from '../api/trasladosApi'
 import { ChipDeEstado } from '../componentes/ChipDeEstado'
 import { useCasoAbierto } from '../ficha/useCasoAbierto'
+import { OrdenDeTraslado } from '../impresiones/OrdenDeTraslado'
 import { EmitirTrasladoDialog } from './EmitirTrasladoDialog'
 import { useMueveVehiculos } from './permisosDeTraslados'
 import { TramosDelTraslado } from './TramosDelTraslado'
@@ -18,6 +20,7 @@ const ABIERTOS = ['pedido', 'en_curso']
 export function TrasladosTab() {
   const caso = useCasoAbierto()
   const mueve = useMueveVehiculos()
+  const nombre = useNombreDelLugar()
   const [emitiendo, setEmitiendo] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const sinOrdenAbierta = caso.traslados.every(({ estado }) => !ABIERTOS.includes(estado.valor))
@@ -54,6 +57,10 @@ export function TrasladosTab() {
               </h2>
               <ChipDeEstado estado={traslado.estado} />
               <span>{fecha(traslado.emitida_at)}</span>
+              <ImprimirButton
+                label="Imprimir la orden de traslado"
+                hoja={<OrdenDeTraslado caso={caso} traslado={traslado} nombreDelLugar={nombre} />}
+              />
             </header>
             <TramosDelTraslado traslado={traslado} mueve={mueve} onDone={setAviso} />
           </section>

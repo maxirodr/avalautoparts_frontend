@@ -7,6 +7,7 @@ import {
   fetchPiezasDelCatalogo,
   fetchResumenDeCasos,
   fetchRpPropuesto,
+  SIN_FILTROS,
   type FiltrosDeCasos,
 } from './api/casosApi'
 import { fetchCompania, fetchCompanias } from './api/companiasApi'
@@ -25,6 +26,15 @@ export function useCasos(filtros: FiltrosDeCasos) {
     queryKey: [...casosQueryKey, 'bandeja', filtros],
     queryFn: () => fetchCasos(filtros),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Unos pocos casos por RP, dominio o siniestro, para elegir uno. Sin texto no busca. */
+export function useBuscarCasos(buscar: string) {
+  return useQuery({
+    queryKey: [...casosQueryKey, 'bandeja', 'buscar', buscar],
+    queryFn: async () => (await fetchCasos({ ...SIN_FILTROS, buscar })).items,
+    enabled: buscar !== '',
   })
 }
 

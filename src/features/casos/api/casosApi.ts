@@ -74,7 +74,21 @@ export interface FiltrosDeCasos {
   page: number
 }
 
-export const fetchCasos = (filtros: FiltrosDeCasos) => {
+export const SIN_FILTROS: FiltrosDeCasos = {
+  estado: '',
+  movimiento: '',
+  tipo_caso: '',
+  estado_pago: '',
+  compania: '',
+  ubicacion: '',
+  complicado: '',
+  sin_factura: '',
+  buscar: '',
+  page: 1,
+}
+
+/** Los filtros como los lee el servidor: los que admiten varios valores van como lista. */
+export function consultaDeCasos(filtros: FiltrosDeCasos): string {
   const { estado, movimiento, tipo_caso, estado_pago, ...simples } = filtros
   const listas = {
     'estado[]': estado,
@@ -82,10 +96,11 @@ export const fetchCasos = (filtros: FiltrosDeCasos) => {
     'tipo_caso[]': tipo_caso,
     'estado_pago[]': estado_pago,
   }
-  return apiPage(`/casos${queryString({ ...listas, ...simples })}`, {
-    itemSchema: casoEnBandejaSchema,
-  })
+  return queryString({ ...listas, ...simples })
 }
+
+export const fetchCasos = (filtros: FiltrosDeCasos) =>
+  apiPage(`/casos${consultaDeCasos(filtros)}`, { itemSchema: casoEnBandejaSchema })
 
 export const fetchResumenDeCasos = () => apiRequest('/casos/resumen', { schema: resumenSchema })
 export const fetchOpcionesDeCasos = () => apiRequest('/casos/opciones', { schema: opcionesSchema })

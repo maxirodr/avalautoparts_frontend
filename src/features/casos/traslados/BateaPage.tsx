@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { cuando } from '@/shared/format/cuando'
 import { pesos } from '@/shared/format/dinero'
 import { DataTable, type Column } from '@/shared/table/DataTable'
+import { ImprimirButton } from '@/shared/print/ImprimirButton'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Screen } from '@/shared/ui/Screen'
@@ -11,6 +12,7 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { moverBatea, type Batea, type Paso } from '../api/trasladosApi'
 import { Datos } from '../componentes/Datos'
 import { vehiculoEnUnRenglon } from '../componentes/nombreDelVehiculo'
+import { ContenidoDelRemito } from '../impresiones/ContenidoDelRemito'
 import { CorregirBateaDialog } from './CorregirBateaDialog'
 import { EstadoDeLaBatea } from './EstadoDeLaBatea'
 import { PasoDialog } from './PasoDialog'
@@ -70,14 +72,18 @@ export function BateaPage() {
       title={`Batea ${data.numero}`}
       lead={`${nombre(data.origen)} → ${nombre(data.destino)}`}
       actions={
-        mueve && data.estado !== 'cancelada' ? (
+        data.estado === 'cancelada' ? null : (
           <>
-            {data.estado === 'armada' ? boton('Registrar la salida', 'salida') : null}
-            {data.estado === 'en_viaje' ? boton('Registrar la llegada', 'llegada') : null}
-            {boton('Corregir', 'corregir')}
-            {data.estado === 'armada' ? boton('Cancelar la batea', 'cancelar') : null}
+            <ImprimirButton
+              label="Imprimir el contenido del remito"
+              hoja={<ContenidoDelRemito batea={data} nombreDelLugar={nombre} />}
+            />
+            {mueve && data.estado === 'armada' ? boton('Registrar la salida', 'salida') : null}
+            {mueve && data.estado === 'en_viaje' ? boton('Registrar la llegada', 'llegada') : null}
+            {mueve ? boton('Corregir', 'corregir') : null}
+            {mueve && data.estado === 'armada' ? boton('Cancelar la batea', 'cancelar') : null}
           </>
-        ) : null
+        )
       }
     >
       <FormMessage tone="success" message={aviso} />

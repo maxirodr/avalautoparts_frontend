@@ -8,6 +8,7 @@ import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { TextField } from '@/shared/ui/TextField'
+import { ExportarCasos } from '../pagos/ExportarCasos'
 import { RUTA_CASO_NUEVO } from '../rutasDeCasos'
 import { useCasos, useResumenDeCasos } from '../useCasos'
 import { CasosTabla } from './CasosTabla'
@@ -37,11 +38,14 @@ export function BandejaDeCasosPage() {
       lead="Qué entró, en qué está cada trámite y cuál necesita algo"
       foot={`Se muestran ${items.length} de ${total} casos.`}
       actions={
-        daDeAlta ? (
-          <Link className="button-link button-link--primary" to={RUTA_CASO_NUEVO}>
-            Nuevo caso
-          </Link>
-        ) : null
+        <>
+          {veCostos ? <ExportarCasos filtros={filtros} /> : null}
+          {daDeAlta ? (
+            <Link className="button-link button-link--primary" to={RUTA_CASO_NUEVO}>
+              Nuevo caso
+            </Link>
+          ) : null}
+        </>
       }
       side={<FiltrosConOpciones filtros={filtros} resumen={resumen.data} onFiltrar={filtrar} />}
     >

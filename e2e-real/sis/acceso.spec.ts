@@ -5,7 +5,15 @@ import { cerrarSesion, enElMenu, entrar, expect, test } from '../support/test'
 probarAccesoDelRol(ROLES.sis, {
   abre: 'Usuarios',
   accesos: ['Usuarios', 'Permisos', 'Registro de actividad'],
-  menu: ['Inicio', 'Usuarios', 'Permisos', 'Horarios', 'Actividad', 'Textos de avisos'],
+  menu: [
+    'Inicio',
+    'Usuarios',
+    'Permisos',
+    'Horarios',
+    'Actividad',
+    'Parámetros',
+    'Textos de avisos',
+  ],
   sinPermiso: [],
 })
 
