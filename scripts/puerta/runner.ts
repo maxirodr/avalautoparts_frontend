@@ -11,6 +11,7 @@ import { readConfig } from '../e2e-real/config.ts'
 import { startFrontend } from '../e2e-real/frontend.ts'
 import { stopService } from '../e2e-real/processes.ts'
 import { correrCelda } from './celda.ts'
+import { medida } from './cliente.ts'
 import { cargarEscenarios, cargarPantallas } from './escenarios.ts'
 import { cargarEsperado, leToca, type AccionEsperada } from './esperado.ts'
 import type { Contexto } from './escenario.ts'
@@ -78,6 +79,7 @@ async function correr(): Promise<void> {
   const celdas: Celda[] = []
   const pantallas: Celda[] = []
   const comprobaciones: Comprobacion[] = []
+  let desde = performance.now()
   // En cada celda y no al final: si el runner se corta, lo probado hasta ahí no se pierde.
   const guardar = () => {
     writeFileSync(values.salida, JSON.stringify({ celdas, pantallas, comprobaciones }))
@@ -91,13 +93,19 @@ async function correr(): Promise<void> {
       yo: conSesion ? await mundo.como(usuario) : mundo.anonimo(),
       conSesion,
       mundo,
-      unico: `${usuario.replaceAll('-', '').slice(0, 10)}${parte}${i}${corrida}`,
+      // Entero: «administracion» y «administrador-de-area» empiezan igual y van en el mismo runner.
+      unico: `${usuario.replaceAll('-', '')}${parte}${i}${corrida}`,
     })
     const anotar = (lista: Celda[], donde: string) => (celda: Celda) => {
       lista.push(celda)
       guardar()
       const { accion, estado, detalle } = celda
-      process.stdout.write(`${usuario} · ${donde}${accion}: ${estado} ${detalle ?? ''}\n`)
+      const tardo = `${((performance.now() - desde) / 1000).toFixed(1)} s, ${medida.llamadas} llamadas`
+      desde = performance.now()
+      medida.llamadas = 0
+      process.stdout.write(
+        `${usuario} · ${donde}${accion}: ${estado} (${tardo}) ${detalle ?? ''}\n`,
+      )
     }
     const suyas = (acciones: AccionEsperada[]) => acciones.filter((una) => leToca(una, usuario))
     for (const [i, accion] of suyas(llamadas).entries()) {

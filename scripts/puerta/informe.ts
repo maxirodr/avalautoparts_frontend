@@ -25,12 +25,13 @@ const TEXTO: Record<Estado, string> = {
   rechazado: 'rechazado bien',
   'frenado por regla': 'frenado por regla',
   vacio: 'no ve nada',
+  'solo lo propio': 'solo lo propio',
   falla: '**FALLA**',
   'contradicción 404': '**contradicción 404**',
   'sin probar': 'sin probar',
   'sin definir': 'sin definir',
 }
-const VERDES: Estado[] = ['hizo', 'rechazado', 'frenado por regla', 'vacio']
+const VERDES: Estado[] = ['hizo', 'rechazado', 'frenado por regla', 'vacio', 'solo lo propio']
 const ESTADOS: Estado[] = [...VERDES, 'falla', 'contradicción 404', 'sin probar', 'sin definir']
 
 /** Todas las celdas que tiene que haber: la que nadie corrió queda "sin probar", nunca ausente. */

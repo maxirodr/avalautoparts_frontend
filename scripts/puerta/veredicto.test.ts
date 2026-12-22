@@ -13,6 +13,8 @@ const intento = (mas: Partial<Intento>): Intento => ({
   tuvoEfecto: true,
   conSesion: true,
   regla: undefined,
+  respuestas: undefined,
+  conAjeno: false,
   ...mas,
 })
 const estado = (mas: Partial<Intento>) => juzgar(intento(mas)).estado
@@ -79,5 +81,28 @@ describe('lo que tiene que venir vacío', () => {
   it('con datos o con otro código es falla', () => {
     expect(estado({ ...vacio, llamadas: [llamada(200)] })).toBe('falla')
     expect(estado({ ...vacio, llamadas: [llamada(403)] })).toBe('falla')
+  })
+})
+
+describe('lo que actúa solo sobre lo propio', () => {
+  const propio = {
+    esperado: 'propio',
+    respuestas: [200, 403],
+    conAjeno: true,
+    tuvoEfecto: false,
+  } as const
+  const conRespuestas = (mas: Partial<Intento>) =>
+    estado({ ...propio, respuestas: [...propio.respuestas], ...mas })
+  it('pasa si respondió lo aceptado y lo ajeno no se vio ni cambió', () => {
+    expect(conRespuestas({})).toBe('solo lo propio')
+    expect(conRespuestas({ llamadas: [llamada(403)] })).toBe('solo lo propio')
+  })
+  it('es falla si lo ajeno se vio o cambió', () => {
+    expect(conRespuestas({ tuvoEfecto: true })).toBe('falla')
+  })
+  it('es falla con otro código, sin la lista de respuestas o sin algo ajeno puesto antes', () => {
+    expect(conRespuestas({ llamadas: [llamada(409)] })).toBe('falla')
+    expect(conRespuestas({ respuestas: undefined })).toBe('falla')
+    expect(conRespuestas({ conAjeno: false })).toBe('falla')
   })
 })

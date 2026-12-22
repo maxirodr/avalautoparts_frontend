@@ -1,8 +1,10 @@
-import { spawn, type ChildProcess } from 'node:child_process'
-import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import type { ChildProcess } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
+import { correrHijo } from './hijo.ts'
 import type { Comprobacion } from './informe.ts'
+import { SIN_LIMITES } from './reparto.ts'
 
 /** Una historia de usuario de docs/historias del backend. */
 export interface Historia {
@@ -94,36 +96,17 @@ export async function correrHistorias(
   const bitacora = resolve(trabajo, 'historias.log')
   rmSync(reporte, { force: true })
   decir(`Historias: ${historias.length} (ver ${bitacora})`)
-  const log = openSync(bitacora, 'w')
-  const hijo = spawn(
-    process.execPath,
-    [
-      resolve(import.meta.dirname, '../e2e-real/main.ts'),
-      `--grep=@(${historias.map(({ id }) => id).join('|')})(?!\\d)`,
-      '--reporter=list,json',
-    ],
-    {
-      env: {
-        ...process.env,
-        E2E_SUFFIX: `p${modulo.slice(0, 14)}h`,
-        PLAYWRIGHT_JSON_OUTPUT_FILE: reporte,
-      },
-      stdio: ['ignore', log, log],
-      windowsHide: true,
-      detached: process.platform !== 'win32',
+  await correrHijo({
+    script: 'e2e-real/main.ts',
+    args: [`--grep=@(${historias.map(({ id }) => id).join('|')})(?!\\d)`, '--reporter=list,json'],
+    env: {
+      BCRYPT_ROUNDS: SIN_LIMITES.BCRYPT_ROUNDS,
+      E2E_SUFFIX: `p${modulo.slice(0, 14)}h`,
+      PLAYWRIGHT_JSON_OUTPUT_FILE: reporte,
     },
-  )
-  closeSync(log)
-  enMarcha.add(hijo)
-  await new Promise<void>((listo) => {
-    hijo.once('error', () => {
-      listo()
-    })
-    hijo.once('close', () => {
-      listo()
-    })
+    bitacora,
+    enMarcha,
   })
-  enMarcha.delete(hijo)
   if (!existsSync(reporte)) return sinCorrer(historias, `no se pudo correr: ver ${bitacora}`)
   return juzgarHistorias(historias, JSON.parse(readFileSync(reporte, 'utf8')))
 }

@@ -1,18 +1,25 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import type { RunnerConfig } from '../e2e-real/config.ts'
+import { filasDeLaBase, type ConfigDeBase } from './base.ts'
 import { Cliente, datos, salioBien, type Respuesta } from './cliente.ts'
 import { SUCURSAL } from './usuarios.ts'
 
 const sucursales = z.array(z.object({ uuid: z.string(), nombre: z.string() }))
 
-type ConfigDelMundo = Pick<RunnerConfig, 'password' | 'backendPort' | 'frontOrigin' | 'storageDir'>
+type ConfigDelMundo = Pick<
+  RunnerConfig,
+  'password' | 'backendPort' | 'frontOrigin' | 'storageDir'
+> &
+  ConfigDeBase
 
 /** Lo que los escenarios necesitan alrededor del usuario en prueba: otras sesiones, el correo. */
 export class Mundo {
   readonly #config: ConfigDelMundo
   readonly #sesiones = new Map<string, Cliente>()
+  /** Ninguna prueba las cambia: se piden una sola vez. */
+  #sucursales: z.infer<typeof sucursales> | null = null
 
   constructor(config: ConfigDelMundo) {
     this.#config = config
@@ -21,6 +28,9 @@ export class Mundo {
   get password(): string {
     return this.#config.password
   }
+
+  /** Lo que hay en la base, leído por afuera del sistema. */
+  enLaBase = (sql: string, valores: string[]): string => filasDeLaBase(this.#config, sql, valores)
 
   /** Alguien que todavía no entró. */
   anonimo(): Cliente {
@@ -31,8 +41,8 @@ export class Mundo {
   }
 
   async sucursal(nombre: string): Promise<string> {
-    const todas = datos(await this.anonimo().get('/identidad/sucursales'), sucursales)
-    const una = todas.find((sucursal) => sucursal.nombre === nombre)
+    this.#sucursales ??= datos(await this.anonimo().get('/identidad/sucursales'), sucursales)
+    const una = this.#sucursales.find((sucursal) => sucursal.nombre === nombre)
     if (una === undefined) throw new Error(`No existe la sucursal ${nombre}.`)
     return una.uuid
   }
@@ -71,7 +81,9 @@ export class Mundo {
   }
 
   /** Todo lo que salió por correo en esta corrida (el runner lo escribe en su log). */
+  /** Sin log todavía no salió ningún correo: la base viene de la semilla, no de sembrar acá. */
   correo(): string {
-    return readFileSync(resolve(this.#config.storageDir, 'logs', 'laravel.log'), 'utf8')
+    const log = resolve(this.#config.storageDir, 'logs', 'laravel.log')
+    return existsSync(log) ? readFileSync(log, 'utf8') : ''
   }
 }

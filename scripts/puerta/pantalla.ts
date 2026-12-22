@@ -20,6 +20,8 @@ export interface EnPantalla {
   control: (page: Page) => Locator
   /** Lo que tiene que aparecer al tocarlo. Sin esto, alcanza con que se vea. */
   abre?: (page: Page) => Locator
+  /** Por qué hoy no se puede ver un «si». Que no le aparezca a los demás se mira igual. */
+  siNoSePuede?: string
   /** Se ve sin haber entrado. */
   sinSesion?: boolean
 }
@@ -104,6 +106,9 @@ export async function correrPantalla(
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'
     return celda({ estado: 'sin probar', detalle })
   }
+  if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
+    return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })
+  }
   let camino: string
   try {
     camino =
@@ -115,7 +120,7 @@ export async function correrPantalla(
     await page.goto(`./${camino}`)
     await asentada(page)
     // «regla»: tiene el permiso, así que la pantalla se le ofrece; la regla la frena el sistema.
-    if (esperado === 'si' || esperado === 'regla') {
+    if (['si', 'regla', 'propio'].includes(esperado)) {
       return celda(await tieneQueVerla(page, definicion))
     }
     const veredicto = await noTieneQueVerla(page, definicion)
