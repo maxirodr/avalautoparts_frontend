@@ -9,12 +9,15 @@ test(
     await enElMenu(page, 'Predio').click()
     const parque = page.getByRole('region', { name: 'Parque Industrial' })
     await expect(parque.getByRole('button', { name: /^D-1/ })).toContainText('Completo')
-    await parque.getByRole('button', { name: /^D-2/ }).click()
-    await expect(page.getByRole('dialog').getByText('RP 900006')).toBeVisible()
-    await page.keyboard.press('Escape')
+    // Otro rol puede haberlo movido antes: se abre el sector donde dice que está.
     await page.getByLabel('¿Dónde está?').fill('900006')
     await page.keyboard.press('Enter')
-    await expect(page.getByText(/Parque Industrial · D-2/)).toBeVisible()
+    const donde = page.getByRole('list', { name: 'Resultado' }).getByText(/Parque Industrial · /)
+    await expect(donde).toBeVisible()
+    const sector = (await donde.innerText()).split('Parque Industrial · ')[1]?.trim() ?? ''
+    await parque.getByRole('button', { name: new RegExp(`^${sector}`) }).click()
+    await expect(page.getByRole('dialog').getByText('RP 900006')).toBeVisible()
+    await page.keyboard.press('Escape')
 
     await page.getByRole('link', { name: 'Recepciones del día' }).click()
     await expect(page.getByRole('row').filter({ hasText: '900006' })).toBeVisible()
@@ -34,6 +37,7 @@ test('arma una zona con su sector y le cambia el tope', { tag: '@H-SUP-05' }, as
 
   await zona.getByRole('button', { name: 'Agregar sector' }).click()
   await page.getByLabel('Número').fill('1')
+  await page.getByLabel('Tope de vehículos').fill('5')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await zona.getByRole('button', { name: /^A-1/ }).click()
   await page.getByLabel('Tope de vehículos').fill('7')
