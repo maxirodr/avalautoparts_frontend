@@ -12,6 +12,7 @@ import { commit, salidaDe } from './comandos.ts'
 import { huecosDeCobertura } from './cobertura.ts'
 import { cargarEscenarios } from './escenarios.ts'
 import { cargarEsperado, usuariosDe } from './esperado.ts'
+import { guardarInforme } from './guardar.ts'
 import { correrHijo } from './hijo.ts'
 import { correrHistorias, historiasDelModulo } from './historias.ts'
 import { armarInforme, completar, esVerde, totales, type DatosDelInforme } from './informe.ts'
@@ -163,22 +164,28 @@ async function main(): Promise<number> {
     comprobaciones: partes.flatMap(({ comprobaciones }) => comprobaciones),
     historias,
   }
-  const parcial =
-    [values.usuarios, values.acciones, values.partes].some((filtro) => filtro !== undefined) ||
-    process.env.PUERTA_REUSAR_BASE !== undefined
-  const informe = resolve(
-    desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
-    // Una corrida recortada nunca pisa el informe de la completa.
-    parcial ? `${modulo}.parcial.md` : `${modulo}.md`,
-  )
-  mkdirSync(dirname(informe), { recursive: true })
-  writeFileSync(informe, `${armarInforme(datos).trimEnd()}\n`)
+  // Recortada, sobre una base usada o contra otro esperado: no es la corrida que cierra el módulo.
+  const parcial = [
+    values.usuarios,
+    values.acciones,
+    values.partes,
+    process.env.PUERTA_REUSAR_BASE,
+    carpetaEsperado,
+  ].some((filtro) => filtro !== undefined)
+  const informes = guardarInforme({
+    modulo,
+    texto: `${armarInforme(datos).trimEnd()}\n`,
+    parcial,
+    informesDir: desdeElFront(process.env.PUERTA_INFORME_DIR, '.e2e-real/informes'),
+    frontendDir,
+    backendDir,
+  })
 
   decir(`Llamadas directas — ${totales(datos.acciones)}`)
   decir(`Pantallas — ${totales(datos.pantallas)}`)
   const bien = historias.filter(({ estado }) => estado === 'bien').length
   decir(`Historias — ${bien} de ${historias.length} bien`)
-  decir(`Informe: ${informe}`)
+  for (const informe of informes) decir(`Informe: ${informe}`)
   decir(esVerde(datos) ? 'La puerta PASÓ.' : 'La puerta NO PASÓ.')
   return esVerde(datos) ? 0 : 1
 }

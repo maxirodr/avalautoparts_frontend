@@ -25,6 +25,17 @@ interface Comun {
   nota?: () => string
   /** Deja todo como estaba, cuando la acción toca algo que otra celda usa. */
   limpiar?: () => Promise<unknown>
+  /** Para «oculto»: cómo pedir lo mismo con otro id, y el recurso ajeno como está en la base. */
+  oculto?: Oculto
+}
+
+export interface Oculto {
+  /** El id del recurso ajeno: el que usa `hacer`. */
+  id: string
+  /** Lo mismo que `hacer`, con el id que se le pase. */
+  con: (id: string) => Promise<Respuesta[]>
+  /** El recurso ajeno como está en la base. */
+  foto: () => string
 }
 
 /** Cambia algo: `quedoHecho` lo comprueba por otro lado, antes (tiene que dar no) y después. */
