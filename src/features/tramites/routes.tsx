@@ -3,6 +3,9 @@ import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
 import type { Permission } from '@/app/permissions/permission'
 import {
+  PERMISOS_QUE_VEN_EL_CATALOGO,
+  PERMISOS_QUE_VEN_LA_LISTA,
+  PERMISOS_QUE_VEN_LA_PLANILLA,
   PERMISOS_QUE_VEN_OBLEAS,
   PERMISOS_QUE_VEN_PARA_PEGAR,
   PERMISOS_QUE_VEN_TRAMITES,
@@ -55,12 +58,12 @@ export const tramitesAppRoutes: RouteObject[] = [
   ),
   pantalla(
     'tramites/:uuid/piezas',
-    'tramites.gestionar',
+    PERMISOS_QUE_VEN_LA_LISTA,
     async () => (await import('./lista/ArmarListaPage')).ArmarListaPage,
   ),
   pantalla(
     'tramites/:uuid/planilla',
-    'tramites.importar',
+    PERMISOS_QUE_VEN_LA_PLANILLA,
     async () => (await import('./planilla/PlanillaPage')).PlanillaPage,
   ),
   pantalla(
@@ -80,7 +83,7 @@ export const tramitesAppRoutes: RouteObject[] = [
   ),
   pantalla(
     'catalogo-de-piezas',
-    'tramites.catalogo',
+    PERMISOS_QUE_VEN_EL_CATALOGO,
     async () => (await import('./catalogo/CatalogoPage')).CatalogoPage,
   ),
 ]

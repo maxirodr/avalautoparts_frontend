@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { SideFilter } from '@/shared/ui/SideFilter'
@@ -20,6 +21,7 @@ const TODOS = 'todos'
 
 /** Antes de confirmar, así queda cargado: lo listo, lo que hay que revisar y lo que tiene un error. */
 export function RevisionDePlanilla({ planilla, onHecho }: RevisionDePlanillaProps) {
+  const importa = useCan('tramites.importar')
   const { totales, renglones } = planilla
   const [grupo, setGrupo] = useState(TODOS)
   const [eligiendo, setEligiendo] = useState<Renglon | null>(null)
@@ -43,7 +45,7 @@ export function RevisionDePlanilla({ planilla, onHecho }: RevisionDePlanillaProp
     <>
       <AvisosDeLaPlanilla planilla={planilla} />
       <div className="tramite-acciones">
-        {aplicada ? null : (
+        {aplicada || !importa ? null : (
           <Button
             className="button--primary"
             disabled={cargar.isPending || !planilla.se_puede_cargar}
@@ -89,7 +91,7 @@ export function RevisionDePlanilla({ planilla, onHecho }: RevisionDePlanillaProp
           { value: 'con_error', label: 'Con error', count: totales.con_error },
         ]}
       />
-      <RenglonesTabla renglones={visibles} onElegirPieza={setEligiendo} />
+      <RenglonesTabla renglones={visibles} onElegirPieza={importa ? setEligiendo : null} />
       {eligiendo === null ? null : (
         <ElegirPiezaDialog
           planilla={planilla}

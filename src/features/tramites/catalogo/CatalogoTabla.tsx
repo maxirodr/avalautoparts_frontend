@@ -6,7 +6,8 @@ import type { PiezaDelCatalogo } from '../api/catalogoApi'
 interface CatalogoTablaProps {
   piezas: readonly PiezaDelCatalogo[]
   marcadas: ReadonlySet<string>
-  onMarcar: (marcadas: ReadonlySet<string>) => void
+  /** Sin esto, la tabla solo se mira. */
+  onMarcar: ((marcadas: ReadonlySet<string>) => void) | null
 }
 
 function cambioProgramado({ cambio_programado: cambio }: PiezaDelCatalogo): string | null {
@@ -19,7 +20,7 @@ export function CatalogoTabla({ piezas, marcadas, onMarcar }: CatalogoTablaProps
     const nuevas = new Set(marcadas)
     if (marcada) nuevas.add(uuid)
     else nuevas.delete(uuid)
-    onMarcar(nuevas)
+    onMarcar?.(nuevas)
   }
   const columnas: readonly Column<PiezaDelCatalogo>[] = [
     {
@@ -29,6 +30,7 @@ export function CatalogoTabla({ piezas, marcadas, onMarcar }: CatalogoTablaProps
           <input
             type="checkbox"
             checked={marcadas.has(uuid)}
+            disabled={onMarcar === null}
             onChange={(event) => {
               marcar(uuid, event.target.checked)
             }}

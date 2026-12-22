@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { CheckboxGroup } from '@/shared/ui/CheckboxGroup'
 import { FormMessage } from '@/shared/ui/FormMessage'
@@ -21,6 +22,7 @@ const comoOpcion = ({ pieza_uuid, codigo, descripcion }: PiezaPosible) => ({
 /** Sin el número grabado la pieza se anula: el servidor lo toma de la ficha o no deja presentar. */
 export function ListaForm({ tramite, posibles }: ListaFormProps) {
   const navigate = useNavigate()
+  const gestiona = useCan('tramites.gestionar')
   const [elegidas, setElegidas] = useState<string[]>(
     tramite.lista.piezas.map(({ pieza_uuid }) => pieza_uuid),
   )
@@ -58,12 +60,14 @@ export function ListaForm({ tramite, posibles }: ListaFormProps) {
         options={conAsterisco.map(comoOpcion)}
         value={elegidas}
         onChange={cambiar}
+        disabled={!gestiona}
       />
       <CheckboxGroup
         legend="Las demás"
         options={lasDemas.map(comoOpcion)}
         value={elegidas}
         onChange={cambiar}
+        disabled={!gestiona}
       />
       {conNumero.map(({ pieza_uuid, descripcion }) => (
         <TextField
@@ -73,25 +77,28 @@ export function ListaForm({ tramite, posibles }: ListaFormProps) {
           autoComplete="off"
           maxLength={40}
           value={numeros[pieza_uuid] ?? ''}
+          readOnly={!gestiona}
           onChange={(event) => {
             setNumeros({ ...numeros, [pieza_uuid]: event.target.value })
           }}
         />
       ))}
       <FormMessage message={guardar.error?.message} />
-      <div className="tramite-acciones">
-        <Button
-          className="button--primary"
-          disabled={guardar.isPending}
-          onClick={() => {
-            guardar.mutate(undefined, {
-              onSuccess: () => void navigate(rutaDelTramite(tramite.uuid)),
-            })
-          }}
-        >
-          {guardar.isPending ? 'Guardando…' : `Guardar la lista (${elegidas.length})`}
-        </Button>
-      </div>
+      {gestiona ? (
+        <div className="tramite-acciones">
+          <Button
+            className="button--primary"
+            disabled={guardar.isPending}
+            onClick={() => {
+              guardar.mutate(undefined, {
+                onSuccess: () => void navigate(rutaDelTramite(tramite.uuid)),
+              })
+            }}
+          >
+            {guardar.isPending ? 'Guardando…' : `Guardar la lista (${elegidas.length})`}
+          </Button>
+        </div>
+      ) : null}
     </>
   )
 }

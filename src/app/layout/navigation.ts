@@ -1,5 +1,6 @@
 import type { Permission } from '@/app/permissions/permission'
 import {
+  PERMISOS_QUE_VEN_EL_CATALOGO,
   PERMISOS_QUE_VEN_OBLEAS,
   PERMISOS_QUE_VEN_TRAMITES,
 } from '@/features/tramites/permisosDeTramites'
@@ -34,7 +35,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   { to: '/obleas', label: 'Obleas', isVisible: con(...PERMISOS_QUE_VEN_OBLEAS) },
   { to: '/obleas/para-pegar', label: 'Obleas para pegar', isVisible: con('stock.pegar_oblea') },
-  { to: '/catalogo-de-piezas', label: 'Catálogo', isVisible: con('tramites.catalogo') },
+  {
+    to: '/catalogo-de-piezas',
+    label: 'Catálogo',
+    isVisible: con(...PERMISOS_QUE_VEN_EL_CATALOGO),
+  },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { ok, stubApi } from '@/test/stubApi'
 import type { PiezaDelCatalogo } from '../api/catalogoApi'
-import { administracion } from '../tramitesDePrueba'
+import { administracion, soloLectura } from '../tramitesDePrueba'
 import { CatalogoPage } from './CatalogoPage'
 import { filtrarPiezas } from './filtrarPiezas'
 
@@ -56,6 +56,14 @@ describe('CatalogoPage', () => {
       pedida: true,
       desde: '2027-01-01',
     })
+  })
+
+  it('al perfil de solo lectura le muestra el catálogo sin dejarle cambiarlo', async () => {
+    stubApi({ 'GET /tramites/catalogo': ok({ pedidas: 1, piezas: [puerta, optica] }) })
+    renderWithProviders(<CatalogoPage />, { perfil: soloLectura })
+    expect(await screen.findByText(/1 piezas se piden hoy, de las 2/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Empezar a pedirlas' })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Óptica inventada' })).toBeDisabled()
   })
 })
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Screen } from '@/shared/ui/Screen'
@@ -16,6 +17,7 @@ import '../components/tramites.css'
 /** Importar la planilla del ente (C.2): se sube el PDF, se revisa y recién ahí se carga. */
 export function PlanillaPage() {
   const { uuid = '' } = useParams()
+  const importa = useCan('tramites.importar')
   const [subiendo, setSubiendo] = useState(false)
   const [mensaje, setMensaje] = useState<string | null>(null)
   const planillas = usePlanillas(uuid)
@@ -39,15 +41,17 @@ export function PlanillaPage() {
       foot="Hasta que confirmes, las piezas siguen sin oblea: no se facturan ni se entregan."
       actions={
         <>
-          <Button
-            className={ultima === null ? 'button--primary' : undefined}
-            onClick={() => {
-              setMensaje(null)
-              setSubiendo(true)
-            }}
-          >
-            {ultima === null ? 'Subir la planilla' : 'Subir otra planilla'}
-          </Button>
+          {importa ? (
+            <Button
+              className={ultima === null ? 'button--primary' : undefined}
+              onClick={() => {
+                setMensaje(null)
+                setSubiendo(true)
+              }}
+            >
+              {ultima === null ? 'Subir la planilla' : 'Subir otra planilla'}
+            </Button>
+          ) : null}
           <Link className="button-link" to={rutaDelTramite(uuid)}>
             Volver al trámite
           </Link>

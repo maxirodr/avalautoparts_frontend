@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Screen } from '@/shared/ui/Screen'
 import { SelectField } from '@/shared/ui/SelectField'
@@ -18,6 +19,7 @@ const CATALOGO = [...TRAMITES_KEY, 'catalogo'] as const
 
 /** El catálogo oficial (§6.3): cuáles se piden y cuáles no, con la fecha desde la que rige. */
 export function CatalogoPage() {
+  const mantiene = useCan('tramites.catalogo')
   const queryClient = useQueryClient()
   const catalogo = useQuery({
     queryKey: CATALOGO,
@@ -66,19 +68,25 @@ export function CatalogoPage() {
           }}
         />
       </div>
-      <CambiarPedidas
-        cuantas={marcadas.size}
-        pending={cambiar.isPending}
-        onCambiar={(pedida, desde) => {
-          cambiar.mutate({ piezas: [...marcadas], pedida, desde })
-        }}
-      />
+      {mantiene ? (
+        <CambiarPedidas
+          cuantas={marcadas.size}
+          pending={cambiar.isPending}
+          onCambiar={(pedida, desde) => {
+            cambiar.mutate({ piezas: [...marcadas], pedida, desde })
+          }}
+        />
+      ) : null}
       <FormMessage message={cambiar.error?.message} />
       <FormMessage tone="success" message={cambiar.data?.message} />
       {visibles.length === 0 ? (
         <EmptyState title="Ninguna pieza con esos filtros" />
       ) : (
-        <CatalogoTabla piezas={visibles} marcadas={marcadas} onMarcar={setMarcadas} />
+        <CatalogoTabla
+          piezas={visibles}
+          marcadas={marcadas}
+          onMarcar={mantiene ? setMarcadas : null}
+        />
       )}
     </Screen>
   )

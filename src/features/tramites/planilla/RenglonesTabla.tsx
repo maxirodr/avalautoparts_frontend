@@ -12,7 +12,8 @@ const GRUPO = {
 
 interface RenglonesTablaProps {
   renglones: readonly Renglon[]
-  onElegirPieza: (renglon: Renglon) => void
+  /** Sin esto, la tabla solo se mira. */
+  onElegirPieza: ((renglon: Renglon) => void) | null
 }
 
 export function RenglonesTabla({ renglones, onElegirPieza }: RenglonesTablaProps) {
@@ -48,7 +49,7 @@ export function RenglonesTabla({ renglones, onElegirPieza }: RenglonesTablaProps
     {
       header: 'Corregir',
       cell: (renglon) =>
-        renglon.cargado || renglon.grupo !== 'a_revisar' ? (
+        onElegirPieza === null || renglon.cargado || renglon.grupo !== 'a_revisar' ? (
           '—'
         ) : (
           <Button
