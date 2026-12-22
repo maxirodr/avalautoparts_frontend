@@ -45,6 +45,17 @@ describe('StockDeObleasPage', () => {
     expect(await screen.findByText('AB00000001')).toBeVisible()
   })
 
+  it('arranca en el estado que dice la dirección', async () => {
+    const llamadas = stubApi(api)
+    renderWithProviders(<StockDeObleasPage />, {
+      perfil: administracion,
+      entry: '/?estado=dada_de_baja',
+    })
+    expect(await screen.findByLabelText('Estado')).toHaveValue('dada_de_baja')
+    const pedido = llamadas.find(({ clave }) => clave === 'GET /tramites/obleas')
+    expect(pedido?.query.get('estado')).toBe('dada_de_baja')
+  })
+
   it('registra una pérdida con su motivo', async () => {
     const llamadas = stubApi({
       ...api,

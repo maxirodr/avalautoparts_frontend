@@ -1,0 +1,105 @@
+import type { Page } from '@playwright/test'
+import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
+import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.ts'
+import type { Mundo } from '../../../../scripts/puerta/mundo.ts'
+import { preparar, tramiteArmado, tramiteEnviado } from '../datos.ts'
+import { conPiezaDelIngeniero } from '../ficha.ts'
+import { conPlanilla } from '../planillas.ts'
+
+export const boton = (name: string | RegExp) => (page: Page) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' })
+export const ventana = (name: string | RegExp) => (page: Page) => page.getByRole('dialog', { name })
+export const titulo = (name: string | RegExp) => (page: Page) =>
+  page.getByRole('heading', { name, level: 1 })
+
+type Preparado = (mundo: Mundo) => Promise<string>
+
+/** La ficha de un trámite armado para la celda: a quien no puede le dice que no tiene permiso. */
+const enLaFicha =
+  (armar: Preparado, resto = '') =>
+  async ({ mundo }: Contexto) =>
+    `tramites/${await armar(mundo)}${resto}`
+
+const armado: Preparado = async (mundo) => (await tramiteArmado(mundo)).tramite
+const enviado: Preparado = async (mundo) => (await tramiteEnviado(mundo)).tramite
+const rechazado: Preparado = async (mundo) => {
+  const tramite = await enviado(mundo)
+  await preparar(mundo, (a) => a.post(`/tramites/${tramite}/rechazar`, { motivo: 'Para rehacer' }))
+  return tramite
+}
+const conLaPlanilla: Preparado = async (mundo) => (await conPlanilla(mundo)).tramite
+
+const ficha = (armar: Preparado, control: EnPantalla['control'], abre?: EnPantalla['abre']) => ({
+  camino: enLaFicha(armar),
+  pantallaEntera: true,
+  control,
+  ...(abre === undefined ? {} : { abre }),
+})
+
+const FICHA = /^Baja · /
+
+export const pantallasDeLaFicha: Pantallas = {
+  'tramite-ver': ficha(armado, titulo(FICHA)),
+  'piezas-posibles-ver': {
+    camino: enLaFicha(armado, '/piezas'),
+    pantallaEntera: true,
+    control: titulo(/^Piezas recuperables · /),
+  },
+  'piezas-armar-lista': ficha(
+    armado,
+    (page) => page.getByRole('link', { name: 'Armar la lista' }),
+    titulo(/^Piezas recuperables · /),
+  ),
+  'anexo-ingeniero': ficha(conPiezaDelIngeniero, boton(/^Emitir el anexo/)),
+  'tramite-presentar': ficha(armado, boton('Presentar la lista de piezas')),
+  'documentacion-en-bahia': ficha(armado, boton('Ya está la documentación en Bahía Blanca')),
+  'tramite-enviar': ficha(armado, boton('Registrar el envío al ente')),
+  'circuito-cambiar': ficha(armado, boton('Cambiar el circuito'), ventana('Cambiar el circuito')),
+  'correo-registro': ficha(
+    enviado,
+    boton('Cargar el correo del registro'),
+    ventana('Correo del registro'),
+  ),
+  'reiterativo-reenviar': ficha(enviado, boton('Volver a mandar la planilla')),
+  'reiterativo-por-fuera': ficha(enviado, boton('Anotar que ya la mandé por fuera')),
+  'tramite-rechazar': ficha(
+    enviado,
+    boton('Registrar un rechazo'),
+    ventana('Registrar un rechazo del ente'),
+  ),
+  'tramite-rehacer': ficha(rechazado, boton('Volver a armar el trámite')),
+  'tramite-finalizar': ficha(
+    enviado,
+    boton('Registrar la aprobación'),
+    ventana('Registrar la aprobación'),
+  ),
+  'fecha-fin-un-caso': ficha(
+    enviado,
+    boton('Cargar la fecha de fin'),
+    ventana('Fecha de fin de trámite'),
+  ),
+  'planillas-ver': ficha(conLaPlanilla, (page) =>
+    page.getByRole('region', { name: 'Planilla del ente' }),
+  ),
+  'planilla-subir': ficha(
+    enviado,
+    (page) => page.getByRole('link', { name: 'Importar la planilla del ente' }),
+    titulo('Importar la planilla del ente'),
+  ),
+  'planilla-ver': {
+    camino: enLaFicha(conLaPlanilla, '/planilla'),
+    pantallaEntera: true,
+    control: (page) => page.getByRole('group', { name: 'Qué renglones mirar' }),
+  },
+  'planilla-corregir-renglones': {
+    camino: enLaFicha(conLaPlanilla, '/planilla'),
+    pantallaEntera: true,
+    control: boton(/^Elegir la pieza del renglón /),
+    abre: ventana('Qué pieza es'),
+  },
+  'planilla-cargar': {
+    camino: enLaFicha(conLaPlanilla, '/planilla'),
+    pantallaEntera: true,
+    control: boton(/^Confirmar y asignar /),
+  },
+}

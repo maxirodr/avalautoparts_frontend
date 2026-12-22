@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { SelectField } from '@/shared/ui/SelectField'
@@ -18,9 +19,10 @@ interface ObleasPorNumeroProps {
   onHecho: (mensaje: string | null) => void
 }
 
-/** El número de cada oblea, no solo el saldo (§6.3): arranca en las disponibles. */
+/** El número de cada oblea, no solo el saldo (§6.3): arranca en las disponibles, o en el estado que diga la dirección. */
 export function ObleasPorNumero({ lleva, onHecho }: ObleasPorNumeroProps) {
-  const [estado, setEstado] = useState('disponible')
+  const [direccion] = useSearchParams()
+  const [estado, setEstado] = useState(direccion.get('estado') ?? 'disponible')
   const [tipo, setTipo] = useState('')
   const [buscar, setBuscar] = useState('')
   const [pagina, setPagina] = useState(1)

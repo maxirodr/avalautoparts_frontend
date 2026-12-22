@@ -11,6 +11,12 @@ export interface Respuesta {
   tipo: string
 }
 
+export interface Archivo {
+  nombre: string
+  tipo: string
+  contenido: Buffer
+}
+
 export interface Origen {
   /** Donde escucha el backend. */
   backend: string
@@ -36,6 +42,15 @@ export class Cliente {
   patch = (camino: string, cuerpo: unknown = {}) => this.pedir('PATCH', camino, cuerpo)
   borrar = (camino: string, cuerpo: unknown = {}) => this.pedir('DELETE', camino, cuerpo)
 
+  /** Un formulario con un archivo, como lo manda la pantalla al subir un papel. */
+  subir = (camino: string, campos: Record<string, string>, archivo: Archivo) => {
+    const formulario = new FormData()
+    for (const [clave, valor] of Object.entries(campos)) formulario.append(clave, valor)
+    const contenido = new Blob([new Uint8Array(archivo.contenido)], { type: archivo.tipo })
+    formulario.append('archivo', contenido, archivo.nombre)
+    return this.pedir('POST', camino, formulario)
+  }
+
   async pedir(metodo: string, camino: string, cuerpo?: unknown): Promise<Respuesta> {
     // Sin el token, un 419 taparía la respuesta que se quiere ver.
     if (metodo !== 'GET' && !this.#cookies.has('XSRF-TOKEN')) {
@@ -60,9 +75,12 @@ export class Cliente {
         Referer: `${this.#origen.front}/`,
         Cookie: [...this.#cookies].map(([clave, valor]) => `${clave}=${valor}`).join('; '),
         'X-XSRF-TOKEN': decodeURIComponent(this.#cookies.get('XSRF-TOKEN') ?? ''),
-        ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(cuerpo === undefined || cuerpo instanceof FormData
+          ? {}
+          : { 'Content-Type': 'application/json' }),
       },
-      body: cuerpo === undefined ? null : JSON.stringify(cuerpo),
+      body:
+        cuerpo === undefined ? null : cuerpo instanceof FormData ? cuerpo : JSON.stringify(cuerpo),
       redirect: 'manual',
       signal: AbortSignal.timeout(LIMITE_MS),
     })
