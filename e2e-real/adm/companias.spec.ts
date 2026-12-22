@@ -6,31 +6,33 @@ test.beforeEach(async ({ page }) => {
   await entrar(page, ROLES.adm)
 })
 
-test('elige qué aviso recibe el tramitador, registra el retiro y queda qué se le avisó', async ({
-  page,
-}) => {
-  await enElMenu(page, 'Compañías').click()
-  await page.getByRole('link', { name: COMPANIA }).click()
-  const aviso = page
-    .getByRole('group', { name: 'Tramitador Ficticio' })
-    .getByRole('checkbox', { name: 'Vehículo retirado' })
-  await aviso.check()
-  await page.getByRole('button', { name: 'Guardar a quién le llega' }).click()
-  await expect(page.getByRole('button', { name: 'Guardar a quién le llega' })).toBeDisabled()
-  await page.reload()
-  await expect(aviso).toBeChecked()
+test(
+  'elige qué aviso recibe el tramitador, registra el retiro y queda qué se le avisó',
+  { tag: ['@H-ADM-10'] },
+  async ({ page }) => {
+    await enElMenu(page, 'Compañías').click()
+    await page.getByRole('link', { name: COMPANIA }).click()
+    const aviso = page
+      .getByRole('group', { name: 'Tramitador Ficticio' })
+      .getByRole('checkbox', { name: 'Vehículo retirado' })
+    await aviso.check()
+    await page.getByRole('button', { name: 'Guardar a quién le llega' }).click()
+    await expect(page.getByRole('button', { name: 'Guardar a quién le llega' })).toBeDisabled()
+    await page.reload()
+    await expect(aviso).toBeChecked()
 
-  await darDeAltaCaso(page, 'ZZ221ZZ')
-  await page.getByRole('button', { name: 'Registrar un movimiento' }).click()
-  const ventana = page.getByRole('dialog')
-  await ventana.getByLabel('Qué pasó').selectOption('Retirado')
-  await ventana.getByRole('button', { name: 'Registrar' }).click()
-  await expect(ventana).toHaveCount(0)
-  await page.getByRole('link', { name: 'Avisos al tramitador' }).click()
-  const avisos = page.getByRole('table', { name: 'Avisos al tramitador' })
-  await expect(avisos).toContainText('el ZZ221ZZ ya se retiró')
-  await expect(avisos).toContainText('tramitador@e2e.test')
-})
+    await darDeAltaCaso(page, 'ZZ221ZZ')
+    await page.getByRole('button', { name: 'Registrar un movimiento' }).click()
+    const ventana = page.getByRole('dialog')
+    await ventana.getByLabel('Qué pasó').selectOption('Retirado')
+    await ventana.getByRole('button', { name: 'Registrar' }).click()
+    await expect(ventana).toHaveCount(0)
+    await page.getByRole('link', { name: 'Avisos al tramitador' }).click()
+    const avisos = page.getByRole('table', { name: 'Avisos al tramitador' })
+    await expect(avisos).toContainText('el ZZ221ZZ ya se retiró')
+    await expect(avisos).toContainText('tramitador@e2e.test')
+  },
+)
 
 test('suma una compañía con su tramitador y ya se puede elegir en un caso', async ({ page }) => {
   await enElMenu(page, 'Compañías').click()

@@ -1,3 +1,4 @@
+import { FormProvider } from 'react-hook-form'
 import { z } from 'zod'
 import { useOpcionesDeCasos } from '@/features/casos/useCasos'
 import { centavosDe, importeEditable } from '@/shared/format/dinero'
@@ -85,66 +86,68 @@ export function DatosDeEntradaDialog(props: DatosDeEntradaDialogProps) {
 
   return (
     <Dialog title="Datos de entrada" onClose={onClose}>
-      <form className="dialog__form" noValidate onSubmit={(event) => void onSubmit(event)}>
-        <SelectField
-          label="¿Lleva factura?"
-          options={[
-            { value: 'no_se_sabe', label: 'Todavía no está determinado' },
-            { value: 'si', label: 'Sí, el que lo vende factura' },
-            { value: 'no', label: 'No, el que lo vende no puede facturar' },
-          ]}
-          {...form.register('factura')}
-        />
-        <TextField
-          label="Registro donde está radicado"
-          error={errors.registro?.message}
-          {...form.register('registro')}
-        />
-        <SelectField
-          label="Provincia"
-          placeholder="Elegí la provincia"
-          disabled={opciones.data === undefined}
-          options={(opciones.data?.provincias ?? []).map(({ id, nombre }) => ({
-            value: String(id),
-            label: nombre,
-          }))}
-          error={errors.provincia_id?.message ?? opciones.error?.message}
-          {...form.register('provincia_id')}
-        />
-        <SelectField
-          label="Quién cobra la patente"
-          placeholder="Elegí el ente"
-          options={[
-            { value: 'provincia', label: 'Provincia' },
-            { value: 'municipio', label: 'Municipalidad' },
-          ]}
-          error={errors.ente?.message}
-          {...form.register('ente')}
-        />
-        <TextField
-          label="Tipo de gestión"
-          error={errors.tipo_gestion?.message}
-          {...form.register('tipo_gestion')}
-        />
-        <TextField
-          label="Deuda de patentes con la que se toma"
-          inputMode="decimal"
-          error={errors.deuda_patentes?.message}
-          {...form.register('deuda_patentes')}
-        />
-        <TextField
-          label="Deuda de multas con la que se toma"
-          inputMode="decimal"
-          error={errors.deuda_multas?.message}
-          {...form.register('deuda_multas')}
-        />
-        <FormMessage message={errors.root?.server?.message} />
-        <div className="dialog__actions">
-          <Button type="submit" className="button--primary" disabled={guardar.isPending}>
-            {guardar.isPending ? 'Guardando…' : 'Guardar'}
-          </Button>
-        </div>
-      </form>
+      <FormProvider {...form}>
+        <form className="dialog__form" noValidate onSubmit={(event) => void onSubmit(event)}>
+          <SelectField
+            label="¿Lleva factura?"
+            options={[
+              { value: 'no_se_sabe', label: 'Todavía no está determinado' },
+              { value: 'si', label: 'Sí, el que lo vende factura' },
+              { value: 'no', label: 'No, el que lo vende no puede facturar' },
+            ]}
+            {...form.register('factura')}
+          />
+          <TextField
+            label="Registro donde está radicado"
+            error={errors.registro?.message}
+            {...form.register('registro')}
+          />
+          <SelectField
+            label="Provincia"
+            placeholder="Elegí la provincia"
+            disabled={opciones.data === undefined}
+            options={(opciones.data?.provincias ?? []).map(({ id, nombre }) => ({
+              value: String(id),
+              label: nombre,
+            }))}
+            error={errors.provincia_id?.message ?? opciones.error?.message}
+            {...form.register('provincia_id')}
+          />
+          <SelectField
+            label="Quién cobra la patente"
+            placeholder="Elegí el ente"
+            options={[
+              { value: 'provincia', label: 'Provincia' },
+              { value: 'municipio', label: 'Municipalidad' },
+            ]}
+            error={errors.ente?.message}
+            {...form.register('ente')}
+          />
+          <TextField
+            label="Tipo de gestión"
+            error={errors.tipo_gestion?.message}
+            {...form.register('tipo_gestion')}
+          />
+          <TextField
+            label="Deuda de patentes con la que se toma"
+            inputMode="decimal"
+            error={errors.deuda_patentes?.message}
+            {...form.register('deuda_patentes')}
+          />
+          <TextField
+            label="Deuda de multas con la que se toma"
+            inputMode="decimal"
+            error={errors.deuda_multas?.message}
+            {...form.register('deuda_multas')}
+          />
+          <FormMessage message={errors.root?.server?.message} />
+          <div className="dialog__actions">
+            <Button type="submit" className="button--primary" disabled={guardar.isPending}>
+              {guardar.isPending ? 'Guardando…' : 'Guardar'}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </Dialog>
   )
 }

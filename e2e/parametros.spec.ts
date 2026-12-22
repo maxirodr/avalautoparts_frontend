@@ -29,7 +29,7 @@ test('define un plazo que estaba sin cargar', async ({ page }) => {
   await page.goto('/parametros')
   await expect(page.getByText('El reclamo está apagado.')).toBeVisible()
   await page.getByRole('button', { name: /^Cambiar: Días sin factura/ }).click()
-  await page.getByLabel('Valor').fill('10')
+  await page.getByLabel('Valor', { exact: true }).fill('10')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Se guardó el valor.')).toBeVisible()
   await expect(page.getByText('10 días')).toBeVisible()

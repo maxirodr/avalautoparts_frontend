@@ -38,45 +38,49 @@ async function comoSupervision(browser: Browser, rp: string): Promise<Page> {
   return sup
 }
 
-test('pide la anulación, Supervisión la autoriza y el caso queda anulado con su RP', async ({
-  page,
-  browser,
-}) => {
-  const rp = await pedirLaAnulacion(page, 'ZZ211ZZ', 'Se cargó dos veces')
+test(
+  'pide la anulación, Supervisión la autoriza y el caso queda anulado con su RP',
+  { tag: ['@H-ADM-22', '@H-SUP-12'] },
+  async ({ page, browser }) => {
+    const rp = await pedirLaAnulacion(page, 'ZZ211ZZ', 'Se cargó dos veces')
 
-  const sup = await comoSupervision(browser, rp)
-  await sup.getByRole('button', { name: /^Autorizar/ }).click()
-  await sup.getByRole('dialog').getByRole('button', { name: 'Autorizar' }).click()
-  await expect(sup.getByRole('button', { name: /^Autorizar/ })).toHaveCount(0)
-  await sup.getByRole('link', { name: 'Ver el caso' }).click()
-  await expect(sup.getByRole('region', { name: 'Anulación' })).toContainText('Anulado el')
-  await sup.close()
+    const sup = await comoSupervision(browser, rp)
+    await sup.getByRole('button', { name: /^Autorizar/ }).click()
+    await sup.getByRole('dialog').getByRole('button', { name: 'Autorizar' }).click()
+    await expect(sup.getByRole('button', { name: /^Autorizar/ })).toHaveCount(0)
+    await sup.getByRole('link', { name: 'Ver el caso' }).click()
+    await expect(sup.getByRole('region', { name: 'Anulación' })).toContainText('Anulado el')
+    await sup.close()
 
-  await page.reload()
-  await expect(page.getByRole('region', { name: 'Anulación' })).toContainText('Se cargó dos veces')
-  await expect(page.getByRole('button', { name: 'Pedir la anulación' })).toHaveCount(0)
-  // El RP no se vuelve a usar aunque el caso esté anulado.
-  expect(Number(await darDeAltaCaso(page, 'ZZ212ZZ'))).toBeGreaterThan(Number(rp))
-})
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Anulación' })).toContainText(
+      'Se cargó dos veces',
+    )
+    await expect(page.getByRole('button', { name: 'Pedir la anulación' })).toHaveCount(0)
+    // El RP no se vuelve a usar aunque el caso esté anulado.
+    expect(Number(await darDeAltaCaso(page, 'ZZ212ZZ'))).toBeGreaterThan(Number(rp))
+  },
+)
 
-test('Supervisión rechaza la anulación: el caso sigue y se puede volver a pedir', async ({
-  page,
-  browser,
-}) => {
-  const rp = await pedirLaAnulacion(page, 'ZZ213ZZ', 'La compañía se arrepintió')
+test(
+  'Supervisión rechaza la anulación: el caso sigue y se puede volver a pedir',
+  { tag: ['@H-SUP-12'] },
+  async ({ page, browser }) => {
+    const rp = await pedirLaAnulacion(page, 'ZZ213ZZ', 'La compañía se arrepintió')
 
-  const sup = await comoSupervision(browser, rp)
-  await sup.getByRole('button', { name: /^Rechazar/ }).click()
-  const ventana = sup.getByRole('dialog')
-  await ventana.getByRole('button', { name: 'Rechazar' }).click()
-  await expect(ventana.getByText(/Contá por qué lo rechazás/)).toBeVisible()
-  await ventana.getByLabel('Motivo').fill('El vehículo ya está en camino')
-  await ventana.getByRole('button', { name: 'Rechazar' }).click()
-  await expect(sup.getByText('El vehículo ya está en camino')).toBeVisible()
-  await sup.close()
+    const sup = await comoSupervision(browser, rp)
+    await sup.getByRole('button', { name: /^Rechazar/ }).click()
+    const ventana = sup.getByRole('dialog')
+    await ventana.getByRole('button', { name: 'Rechazar' }).click()
+    await expect(ventana.getByText(/Contá por qué lo rechazás/)).toBeVisible()
+    await ventana.getByLabel('Motivo').fill('El vehículo ya está en camino')
+    await ventana.getByRole('button', { name: 'Rechazar' }).click()
+    await expect(sup.getByText('El vehículo ya está en camino')).toBeVisible()
+    await sup.close()
 
-  await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: `RP ${rp}` })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Anulación' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Pedir la anulación' })).toBeVisible()
-})
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: `RP ${rp}` })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Anulación' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Pedir la anulación' })).toBeVisible()
+  },
+)

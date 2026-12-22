@@ -1,4 +1,4 @@
-import { useWatch } from 'react-hook-form'
+import { FormProvider, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { centavosDe, importeEditable } from '@/shared/format/dinero'
 import { showServerError } from '@/shared/forms/showServerError'
@@ -98,67 +98,69 @@ export function CostoDialog({ caso, plata, onClose, onDone }: CostoDialogProps) 
 
   return (
     <Dialog title="Costo de la unidad" onClose={onClose}>
-      <form className="dialog__form" noValidate onSubmit={(event) => void onSubmit(event)}>
-        <SelectField
-          label="Se pagó en"
-          options={[
-            { value: 'pesos', label: 'Pesos' },
-            { value: 'dolares', label: 'Dólares' },
-          ]}
-          {...form.register('moneda')}
-        />
-        <TextField
-          label={enDolares ? 'Costo en dólares' : 'Costo en pesos'}
-          inputMode="decimal"
-          hint={
-            enDolares ? 'El costo en pesos lo calcula el sistema con la cotización.' : undefined
-          }
-          error={errors.importe?.message}
-          {...form.register('importe')}
-        />
-        <SelectField
-          label="Estado de pago"
-          placeholder="Elegí el estado"
-          options={deOpciones(opciones.data?.estados_pago)}
-          error={errors.estado_pago?.message ?? opciones.error?.message}
-          {...form.register('estado_pago')}
-        />
-        <TextField
-          label="Fecha del pago"
-          type="date"
-          error={errors.fecha_pago?.message}
-          {...form.register('fecha_pago')}
-        />
-        {enDolares ? (
-          <label className="checkbox-field">
-            <input type="checkbox" {...form.register('a_mano')} />
-            Cargar la cotización a mano
-          </label>
-        ) : null}
-        {enDolares && aMano ? (
-          <>
-            <TextField
-              label="Dólar, compra"
-              inputMode="decimal"
-              error={errors.compra?.message}
-              {...form.register('compra')}
-            />
-            <TextField
-              label="Dólar, venta"
-              inputMode="decimal"
-              hint="Vale para todos los vehículos pagados ese día."
-              error={errors.venta?.message}
-              {...form.register('venta')}
-            />
-          </>
-        ) : null}
-        <FormMessage message={errors.root?.server?.message} />
-        <div className="dialog__actions">
-          <Button type="submit" className="button--primary" disabled={guardar.isPending}>
-            {guardar.isPending ? 'Guardando…' : 'Guardar'}
-          </Button>
-        </div>
-      </form>
+      <FormProvider {...form}>
+        <form className="dialog__form" noValidate onSubmit={(event) => void onSubmit(event)}>
+          <SelectField
+            label="Se pagó en"
+            options={[
+              { value: 'pesos', label: 'Pesos' },
+              { value: 'dolares', label: 'Dólares' },
+            ]}
+            {...form.register('moneda')}
+          />
+          <TextField
+            label={enDolares ? 'Costo en dólares' : 'Costo en pesos'}
+            inputMode="decimal"
+            hint={
+              enDolares ? 'El costo en pesos lo calcula el sistema con la cotización.' : undefined
+            }
+            error={errors.importe?.message}
+            {...form.register('importe')}
+          />
+          <SelectField
+            label="Estado de pago"
+            placeholder="Elegí el estado"
+            options={deOpciones(opciones.data?.estados_pago)}
+            error={errors.estado_pago?.message ?? opciones.error?.message}
+            {...form.register('estado_pago')}
+          />
+          <TextField
+            label="Fecha del pago"
+            type="date"
+            error={errors.fecha_pago?.message}
+            {...form.register('fecha_pago')}
+          />
+          {enDolares ? (
+            <label className="checkbox-field">
+              <input type="checkbox" {...form.register('a_mano')} />
+              Cargar la cotización a mano
+            </label>
+          ) : null}
+          {enDolares && aMano ? (
+            <>
+              <TextField
+                label="Dólar, compra"
+                inputMode="decimal"
+                error={errors.compra?.message}
+                {...form.register('compra')}
+              />
+              <TextField
+                label="Dólar, venta"
+                inputMode="decimal"
+                hint="Vale para todos los vehículos pagados ese día."
+                error={errors.venta?.message}
+                {...form.register('venta')}
+              />
+            </>
+          ) : null}
+          <FormMessage message={errors.root?.server?.message} />
+          <div className="dialog__actions">
+            <Button type="submit" className="button--primary" disabled={guardar.isPending}>
+              {guardar.isPending ? 'Guardando…' : 'Guardar'}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </Dialog>
   )
 }
