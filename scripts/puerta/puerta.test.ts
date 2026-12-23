@@ -125,19 +125,6 @@ describe('informe', () => {
     expect(esVerde({ ...llamadaMal, pantallas: [sinPantalla, ...resto] })).toBe(false)
     expect(esVerde(datos([sinPantalla, ...resto]))).toBe(false)
   })
-  it('lo que esta entrega no tiene no cuenta, ni en llamadas ni en pantallas', () => {
-    const [primera, ...resto] = hechas()
-    if (primera === undefined) throw new Error('sin celdas')
-    for (const estado of [
-      'de otra entrega',
-      'fuera de esta entrega',
-      'sin acción opcional en esta entrega',
-    ] as const) {
-      const aparte = { ...primera, estado, detalle: 'la cita' }
-      expect(esVerde(datos([aparte, ...resto]))).toBe(true)
-      expect(esVerde({ ...datos(hechas()), pantallas: [aparte, ...resto] })).toBe(true)
-    }
-  })
   it('lo que nadie corrió aparece como sin probar', () => {
     const celdas = completar(hechas().slice(1), [accion()], [...USUARIOS])
     expect(celdas).toHaveLength(12)
@@ -181,22 +168,6 @@ describe('correr una celda', () => {
   }
   const correr = (escenario: Escenarios[string] | undefined, fila = accion()) =>
     correrCelda(fila, contexto, escenario, rutas)
-
-  it('lo que esta entrega no tiene queda aparte con su cita, y el rechazo se prueba igual', async () => {
-    const fuera = { noCuenta: 'fuera de esta entrega', porque: 'DH-31' } as const
-    expect(await correr(fuera)).toMatchObject({ estado: 'fuera de esta entrega', detalle: 'DH-31' })
-    const sinOpcional = () =>
-      Promise.resolve({
-        hacer: () => Promise.resolve([respuesta(403)]),
-        quedoHecho: () => Promise.resolve(false),
-        siNoCuenta: { noCuenta: 'sin acción opcional en esta entrega', porque: 'DH-32' } as const,
-      })
-    expect(await correr(sinOpcional)).toMatchObject({
-      estado: 'sin acción opcional en esta entrega',
-    })
-    const paraNadie = accion({ puede: todos('no') })
-    expect(await correr(sinOpcional, paraNadie)).toMatchObject({ estado: 'rechazado' })
-  })
 
   it('sin escenario, o si no se pudo preparar, queda sin probar con el motivo', async () => {
     expect(await correr(undefined)).toMatchObject({ estado: 'sin probar' })

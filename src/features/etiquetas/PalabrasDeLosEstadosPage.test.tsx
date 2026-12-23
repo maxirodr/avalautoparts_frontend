@@ -61,6 +61,15 @@ describe('PalabrasDeLosEstadosPage', () => {
     expect(llamadas.some(({ clave }) => clave.startsWith('PUT'))).toBe(false)
   })
 
+  it('un estado que ningún módulo nombra va aparte, sin mostrar su código', async () => {
+    const suelta = { ...enPredio, id: 8, circuito: null, estado: null, etiqueta: 'Pendiente' }
+    stubApi({ 'GET /etiquetas-estado': ok([enPredio, suelta]) })
+    abrir(['identidad.consultar'])
+
+    const otros = await screen.findByRole('table', { name: 'Palabras de Otros estados' })
+    expect(within(otros).getByRole('row', { name: /Pendiente/ })).toBeVisible()
+  })
+
   it('quien solo consulta ve cada estado con su palabra, sin poder cambiarla', async () => {
     stubApi(lecturas)
     abrir(['identidad.consultar'])

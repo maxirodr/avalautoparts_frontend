@@ -47,7 +47,7 @@ export function CambiarPalabraDialog({ palabra, onClose, onDone }: CambiarPalabr
   return (
     <Dialog
       title="Cambiar la palabra"
-      description={`${palabra.circuito} · ${palabra.estado}`}
+      description={`${palabra.circuito} · ${palabra.estado ?? palabra.etiqueta}`}
       onClose={onClose}
     >
       <form className="dialog__form" noValidate onSubmit={(event) => void onSubmit(event)}>

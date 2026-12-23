@@ -12,7 +12,7 @@ import { CambiarPalabraDialog } from './CambiarPalabraDialog'
 import { etiquetasKey, fetchEtiquetas, type EtiquetaDeEstado } from './etiquetasApi'
 
 const COLUMNAS: readonly Column<EtiquetaDeEstado>[] = [
-  { header: 'Estado', cell: ({ estado }) => estado },
+  { header: 'Estado', cell: ({ estado, etiqueta }) => estado ?? etiqueta },
   { header: 'Palabra que se ve', cell: ({ etiqueta }) => etiqueta },
 ]
 
@@ -40,7 +40,7 @@ export function PalabrasDeLosEstadosPage() {
           header: 'Cambios',
           cell: (palabra) => (
             <Button
-              aria-label={`Cambiar la palabra de ${palabra.estado}`}
+              aria-label={`Cambiar la palabra de ${palabra.estado ?? palabra.etiqueta}`}
               onClick={() => {
                 setAviso(null)
                 setCambiando(palabra)
