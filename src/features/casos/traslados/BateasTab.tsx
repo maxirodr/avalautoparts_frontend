@@ -39,6 +39,7 @@ export function BateasTab() {
     { header: 'Vehículos', cell: ({ unidades }) => unidades.length },
     { header: 'Se armó', cell: ({ armada_at }) => fecha(armada_at) },
     { header: 'Estado', cell: ({ estado }) => <EstadoDeLaBatea estado={estado} /> },
+    { header: 'Responsable', cell: ({ responsable }) => responsable ?? '—' },
   ]
 
   return (

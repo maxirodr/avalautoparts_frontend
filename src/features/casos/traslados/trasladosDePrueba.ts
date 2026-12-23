@@ -52,6 +52,7 @@ export const traslado: Traslado = {
   origen: 'ubi-1',
   destino: 'ubi-2',
   emitida_at: '2026-12-20T12:00:00Z',
+  responsable: 'Persona Prueba',
   comentario: null,
   vehiculo: null,
   tramos: [
@@ -85,6 +86,7 @@ export const batea: Batea = {
   remito_talonario: null,
   cot: null,
   armada_at: '2026-12-20T12:00:00Z',
+  responsable: 'Otra Persona Prueba',
   salida_at: null,
   llegada_at: null,
   unidades: [{ ...vehiculo, numero_orden: 7 }],

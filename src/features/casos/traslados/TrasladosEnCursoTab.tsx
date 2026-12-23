@@ -44,6 +44,7 @@ export function TrasladosEnCursoTab() {
             {traslado.vehiculo === null ? null : (
               <span>{vehiculoEnUnRenglon(traslado.vehiculo)}</span>
             )}
+            <span>Responsable: {traslado.responsable ?? '—'}</span>
           </header>
           <TramosDelTraslado traslado={traslado} mueve={mueve} onDone={setAviso} />
         </section>

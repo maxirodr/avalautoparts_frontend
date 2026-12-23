@@ -5,8 +5,10 @@ import type { Permission } from '@/app/permissions/permission'
 import { perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi } from '@/test/stubApi'
 import { BateaPage } from './BateaPage'
+import { BateasTab } from './BateasTab'
 import { LogisticaPage } from './LogisticaPage'
-import { batea, lugares, otroParado, parado, transporte } from './trasladosDePrueba'
+import { batea, lugares, otroParado, parado, transporte, traslado } from './trasladosDePrueba'
+import { TrasladosEnCursoTab } from './TrasladosEnCursoTab'
 import { TransportesTab } from './TransportesTab'
 import { VehiculosTab } from './VehiculosTab'
 
@@ -100,6 +102,23 @@ describe('Logística', () => {
     expect(await screen.findByRole('button', { name: 'Registrar la salida' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Corregir' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Cancelar la batea' })).toBeNull()
+  })
+
+  it('cada batea armada muestra su estado y su responsable', async () => {
+    stubApi({ ...maestros, 'GET /casos/bateas': pagina([batea]) })
+    abrir(['casos.ver'], <BateasTab />)
+    const fila = within(await screen.findByRole('row', { name: /Batea 3/ }))
+    expect(screen.getByRole('columnheader', { name: 'Responsable' })).toBeVisible()
+    expect(fila.getByText('Armada')).toBeVisible()
+    expect(fila.getByText('Otra Persona Prueba')).toBeVisible()
+  })
+
+  it('cada traslado en curso muestra su estado y su responsable', async () => {
+    stubApi({ ...maestros, 'GET /casos/traslados': pagina([traslado]) })
+    abrir(['casos.ver'], <TrasladosEnCursoTab />)
+    const orden = within(await screen.findByRole('region', { name: 'Orden 7' }))
+    expect(orden.getAllByText('Pedido')[0]).toBeVisible()
+    expect(orden.getByText('Responsable: Persona Prueba')).toBeVisible()
   })
 
   it('suma un transporte propio a la lista', async () => {
