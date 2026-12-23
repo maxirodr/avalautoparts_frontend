@@ -1,10 +1,11 @@
+import { useCallback } from 'react'
 import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
-import { areaElegida, areaFaltante, type AreaQueAdministra } from './areaDelRol'
+import { areaElegida, areaFaltante, useAreaUnica, type AreaQueAdministra } from './areaDelRol'
 import { AreaDelRolField } from './AreaDelRolField'
 import { rolNuevoSchema } from './rolSchemas'
 import { useCrearRol } from './useMatriz'
@@ -20,6 +21,14 @@ export function CrearRolDialog({ areas, onClose, onDone }: CrearRolDialogProps) 
   const form = useZodForm(rolNuevoSchema, {
     defaultValues: { nombre: '', area: areaElegida(areas), solo_lectura: false, externo: false },
   })
+  const { setValue } = form
+  const elegirArea = useCallback(
+    (uuid: string) => {
+      setValue('area', uuid)
+    },
+    [setValue],
+  )
+  useAreaUnica(areas, form.watch('area'), elegirArea)
   const crear = useCrearRol()
   const onSubmit = form.handleSubmit(({ area, ...values }) => {
     const falta = areaFaltante(areas, area)
