@@ -73,7 +73,7 @@ export const casos: Pantallas = {
     ventana('Encuadrar la foto'),
     'documentos',
     (contexto, caso) =>
-      comoAdministracion(contexto, (a) => a.subirFormulario(`/casos/${caso}/fotos`, conFoto())),
+      comoAdministracion(contexto, (a) => a.mandarFormulario(`/casos/${caso}/fotos`, conFoto())),
   ),
   'traslados-store': enLaFicha(
     boton('Emitir una orden de traslado'),

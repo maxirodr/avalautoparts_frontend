@@ -2,6 +2,11 @@ import type { Permission } from '@/app/permissions/permission'
 import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
 import { PERMISOS_QUE_ABREN_EL_08 } from '@/features/casos08/permisosDeCasos08'
 import {
+  PERMISOS_QUE_VEN_EL_CATALOGO,
+  PERMISOS_QUE_VEN_OBLEAS,
+  PERMISOS_QUE_VEN_TRAMITES,
+} from '@/features/tramites/permisosDeTramites'
+import {
   RUTA_CAMBIO_DE_LUGAR,
   RUTA_CONFIGURACION,
   RUTA_OCUPACION,
@@ -60,6 +65,19 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     label: 'Depósitos',
     isVisible: ({ permissions }) =>
       permissions.has('stock.configurar_deposito') || permissions.has('stock.deposito'),
+  },
+  { to: '/tramites', label: 'Trámites', isVisible: con(...PERMISOS_QUE_VEN_TRAMITES) },
+  {
+    to: '/tramites/pedir-urgente',
+    label: 'Pedir urgente',
+    isVisible: con('tramites.pedir_urgente'),
+  },
+  { to: '/obleas', label: 'Obleas', isVisible: con(...PERMISOS_QUE_VEN_OBLEAS) },
+  { to: '/obleas/para-pegar', label: 'Obleas para pegar', isVisible: con('stock.pegar_oblea') },
+  {
+    to: '/catalogo-de-piezas',
+    label: 'Catálogo',
+    isVisible: con(...PERMISOS_QUE_VEN_EL_CATALOGO),
   },
   {
     to: '/usuarios',

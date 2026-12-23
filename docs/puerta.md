@@ -101,4 +101,4 @@ Además de las de [e2e-real.md](e2e-real.md):
 | `PUERTA_INFORME_DIR`  | Dónde escribir el informe (por defecto, `.e2e-real/informes`)                                             |
 | `PUERTA_REUSAR_BASE`  | No volver a sembrar la base, mientras se escriben escenarios. Va con `E2E_PASSWORD` fija y nunca da verde |
 
-Los límites de intentos de entrada se levantan solo para los runners: frenarían a la puerta. Que funcionen lo prueban los tests del backend.
+Los límites de intentos de entrada se levantan solo para los runners: frenarían a la puerta. El de pedidos por minuto de la API se levanta también para las historias, que corren muchas seguidas con el mismo usuario. Todo eso pasa solo en los backends que levanta la puerta, nunca en el `.env` de staging ni de producción. Que los límites funcionen lo prueban los tests del backend.

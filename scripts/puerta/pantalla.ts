@@ -41,13 +41,15 @@ const mensaje = (error: unknown): string =>
     .slice(0, 300)
 const falla = (detalle: string): Veredicto => ({ estado: 'falla', detalle })
 
+/** Lo que se muestra mientras algo carga: «Cargando…», «Abriendo tu sesión…», «Leyendo la planilla…». */
+const CARGANDO = /^(Cargando|.*…$)/
+
 /** Espera a que la pantalla termine de cargar: antes de eso, "no se ve" no significa nada. */
 async function asentada(page: Page): Promise<void> {
   // Sin esto, la pantalla que todavía no pidió nada pasa por cargada.
   await page.waitForLoadState('networkidle', { timeout: ESPERA })
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: ESPERA })
-  // Toda espera dice qué está haciendo y termina en «…»: «Abriendo tu sesión…», «Preparando el alta…».
-  await expect(page.getByRole('status').filter({ hasText: /…$/ })).toHaveCount(0, {
+  await expect(page.getByRole('status').filter({ hasText: CARGANDO })).toHaveCount(0, {
     timeout: ESPERA,
   })
 }

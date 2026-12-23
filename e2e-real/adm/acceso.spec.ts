@@ -3,7 +3,7 @@ import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.adm, {
   abre: 'Casos',
-  accesos: ['Casos'],
+  accesos: ['Casos', 'Bajas en trámite', 'Stock de obleas', 'Catálogo de piezas'],
   menu: [
     'Inicio',
     'Casos',
@@ -12,7 +12,10 @@ probarAccesoDelRol(ROLES.adm, {
     'Pagos',
     'Compañías',
     'Recepciones del día',
+    'Trámites',
+    'Obleas',
+    'Catálogo',
   ],
-  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('recepciones')],
+  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('recepciones'), 'tramites/pedir-urgente'],
   historias: { noLlega: 'H-ADM-37' },
 })

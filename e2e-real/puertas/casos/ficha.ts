@@ -81,7 +81,7 @@ export const ficha: Escenarios = {
       datos(await (await administracion(mundo)).get(`/casos/${uuid}`), documentos).documentos
     return {
       hacer: async () => [
-        await yo.subirFormulario(
+        await yo.mandarFormulario(
           `/casos/${uuid}/documentos`,
           conPapel({ tipo: tipo.codigo }, 'archivo'),
         ),
@@ -92,14 +92,14 @@ export const ficha: Escenarios = {
   'fotos-store': async ({ yo, mundo, unico }) => {
     const uuid = await casoNuevo(mundo, unico)
     return {
-      hacer: async () => [await yo.subirFormulario(`/casos/${uuid}/fotos`, conFoto())],
+      hacer: async () => [await yo.mandarFormulario(`/casos/${uuid}/fotos`, conFoto())],
       quedoHecho: async () => (await fotosDe(mundo, uuid)).length > 0,
     }
   },
   'fotos-encuadre': async ({ yo, mundo, unico }) => {
     const uuid = await casoNuevo(mundo, unico)
     const admin = await administracion(mundo)
-    datos(await admin.subirFormulario(`/casos/${uuid}/fotos`, conFoto()), z.unknown())
+    datos(await admin.mandarFormulario(`/casos/${uuid}/fotos`, conFoto()), z.unknown())
     const [foto] = await fotosDe(mundo, uuid)
     if (foto === undefined) throw new Error('La foto no quedó.')
     const recorte = { recorte: { x: 0, y: 0, ancho: 3, alto: 2 } }

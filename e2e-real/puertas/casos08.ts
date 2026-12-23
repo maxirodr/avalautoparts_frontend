@@ -24,7 +24,7 @@ const registrar =
     const caso = await un08(mundo, unico, etapa)
     const formulario = conPapel(aTexto(await campos(unico)))
     return {
-      hacer: async () => [await yo.subirFormulario(`/casos08/${caso}/${parte}`, formulario)],
+      hacer: async () => [await yo.mandarFormulario(`/casos08/${caso}/${parte}`, formulario)],
       quedoHecho: async () => quedo(await leer08(mundo, caso)),
     }
   }
@@ -65,7 +65,7 @@ export const escenarios: Escenarios = {
     }
     return {
       hacer: async () => [
-        await yo.subirFormulario(`/casos08/${caso}/transferencias`, conPapel(aTexto(campos))),
+        await yo.mandarFormulario(`/casos08/${caso}/transferencias`, conPapel(aTexto(campos))),
       ],
       quedoHecho: async () => (await leer08(mundo, caso)).transferencias.length === 1,
     }
@@ -96,7 +96,7 @@ export const escenarios: Escenarios = {
     const campos = { tipo: 'cambio', ente: 'Ente Ficticio', fecha: hoy() }
     return {
       hacer: async () => [
-        await yo.subirFormulario(`/casos08/${caso}/tramites/${tramite.uuid}`, conPapel(campos)),
+        await yo.mandarFormulario(`/casos08/${caso}/tramites/${tramite.uuid}`, conPapel(campos)),
       ],
       quedoHecho: async () =>
         (await leer08(mundo, caso)).tramites.some((t) => t.uuid === tramite.uuid && !t.pendiente),

@@ -75,12 +75,12 @@ export async function un08(mundo: Mundo, unico: string, etapa: Etapa = 'nuevo') 
     const radicacion = { registro: 'Registro Ficticio 2', provincia_id: await provincia(mundo) }
     const transferencia = { tipo: 'a_aval', ente: 'provincia', fecha: hoy(), ...radicacion }
     await hacer(
-      admin.subirFormulario(`/casos08/${caso}/transferencias`, conPapel(aTexto(transferencia))),
+      admin.mandarFormulario(`/casos08/${caso}/transferencias`, conPapel(aTexto(transferencia))),
     )
   }
   if (hasta >= 3) {
     const venta = conPapel({ comprador: `Cliente ${unico}`, fecha: hoy() })
-    await hacer(admin.subirFormulario(`/casos08/${caso}/venta`, venta))
+    await hacer(admin.mandarFormulario(`/casos08/${caso}/venta`, venta))
   }
   return caso
 }

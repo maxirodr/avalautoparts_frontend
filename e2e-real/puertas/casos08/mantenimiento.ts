@@ -27,7 +27,7 @@ const cuota = (unico: string) => ({
 const conTenencia = (mundo: Mundo, tipo: string) => async (caso: string) => {
   const admin = await administracion(mundo)
   const formulario = conPapel({ tipo, fecha: hoy() })
-  await preparar(mundo, admin.subirFormulario(`/casos08/${caso}/tenencias`, formulario))
+  await preparar(mundo, admin.mandarFormulario(`/casos08/${caso}/tenencias`, formulario))
 }
 
 const sobreTenencia =
@@ -43,7 +43,7 @@ const sobreTenencia =
     if (abierta === undefined) throw new Error('La tenencia no quedó.')
     const camino = `/casos08/${caso}/tenencias/${abierta.uuid}/${parte}`
     return {
-      hacer: async () => [await yo.subirFormulario(camino, conPapel(aTexto(campos)))],
+      hacer: async () => [await yo.mandarFormulario(camino, conPapel(aTexto(campos)))],
       quedoHecho: async () => quedo(await leer08(mundo, caso)),
     }
   }
@@ -53,7 +53,7 @@ export const mantenimiento: Escenarios = {
     const caso = await deAval(mundo, unico)
     const formulario = conPapel({ tipo: 'estadia', fecha: hoy() })
     return {
-      hacer: async () => [await yo.subirFormulario(`/casos08/${caso}/tenencias`, formulario)],
+      hacer: async () => [await yo.mandarFormulario(`/casos08/${caso}/tenencias`, formulario)],
       quedoHecho: async () => (await leer08(mundo, caso)).tenencias.length === 1,
     }
   },
@@ -82,7 +82,7 @@ export const mantenimiento: Escenarios = {
     if (impaga === undefined) throw new Error('La cuota no quedó.')
     const camino = `/casos08/${caso}/cuotas/${impaga.uuid}/pago`
     return {
-      hacer: async () => [await yo.subirFormulario(camino, conPapel({ fecha: hoy() }))],
+      hacer: async () => [await yo.mandarFormulario(camino, conPapel({ fecha: hoy() }))],
       quedoHecho: async () => (await leer08(mundo, caso)).cuotas.every(({ pagada }) => pagada),
     }
   },
@@ -90,7 +90,7 @@ export const mantenimiento: Escenarios = {
     const caso = await deAval(mundo, unico)
     const formulario = conPapel({ importe: '30000', fecha: hoy() })
     return {
-      hacer: async () => [await yo.subirFormulario(`/casos08/${caso}/multas`, formulario)],
+      hacer: async () => [await yo.mandarFormulario(`/casos08/${caso}/multas`, formulario)],
       quedoHecho: async () => (await leer08(mundo, caso)).multas.length === 1,
     }
   },
@@ -98,7 +98,7 @@ export const mantenimiento: Escenarios = {
     const caso = await deAval(mundo, unico)
     const formulario = conPapel({ paso: 'presentada', numero_tramite: 'TR-E2E-1', fecha: hoy() })
     return {
-      hacer: async () => [await yo.subirFormulario(`/casos08/${caso}/exencion/pasos`, formulario)],
+      hacer: async () => [await yo.mandarFormulario(`/casos08/${caso}/exencion/pasos`, formulario)],
       quedoHecho: async () => (await leer08(mundo, caso)).exencion?.estado.valor === 'presentada',
     }
   },

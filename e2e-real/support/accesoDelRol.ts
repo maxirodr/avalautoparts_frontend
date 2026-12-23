@@ -40,6 +40,9 @@ const PREDIO_Y_STOCK = [
 export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
   PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
 
+/** Las bajas y las obleas: son de administración, y supervisión las mira. */
+export const SIN_TRAMITES = ['tramites', 'tramites/por-definir', 'obleas', 'catalogo-de-piezas']
+
 /** Lo que todo rol tiene que cumplir: entra, ve su menú y nada más, cuida su cuenta y sale. */
 const SOLO_ADENTRO = 'Tus avisos te llegan solo dentro del sistema.'
 
