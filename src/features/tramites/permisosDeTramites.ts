@@ -20,11 +20,7 @@ export const PERMISOS_QUE_VEN_PLANILLAS: readonly Permission[] = [
   SIGUE,
   SOLO_MIRA,
 ]
-export const PERMISOS_QUE_VEN_OBLEAS: readonly Permission[] = [
-  'tramites.obleas',
-  SIGUE,
-  SOLO_MIRA,
-]
+export const PERMISOS_QUE_VEN_OBLEAS: readonly Permission[] = ['tramites.obleas', SIGUE, SOLO_MIRA]
 /** Las compras son la parte económica: no las sigue Supervisión. */
 export const PERMISOS_QUE_VEN_LAS_COMPRAS: readonly Permission[] = ['tramites.obleas', SOLO_MIRA]
 export const PERMISOS_QUE_VEN_PARA_PEGAR: readonly Permission[] = [
