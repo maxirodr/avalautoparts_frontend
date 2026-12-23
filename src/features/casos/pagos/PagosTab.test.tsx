@@ -65,6 +65,27 @@ describe('La plata del vehículo', () => {
     })
   })
 
+  it.each([
+    ['dia_habil_anterior', '1425,25 del 17/12/2026 (del último día hábil anterior)'],
+    ['manual', '1425,25 del 17/12/2026 (cargada a mano)'],
+    ['automatica', '1425,25 del 17/12/2026'],
+  ])('marca de dónde salió la cotización (%s)', async (origen, texto) => {
+    stubApi(
+      conPlata({
+        costo_usd: 100000,
+        cotizacion: {
+          fecha: '2026-12-17',
+          compra: '1400.50',
+          venta: '1450',
+          promedio: '1425.25',
+          origen,
+        },
+      }),
+    )
+    abrir(['casos.ver', 'casos.ver_costos'])
+    expect((await screen.findByText('Cotización')).nextSibling?.textContent).toBe(texto)
+  })
+
   it('quita un gasto recién después de confirmarlo', async () => {
     const llamadas = stubApi({
       ...conPlata(),

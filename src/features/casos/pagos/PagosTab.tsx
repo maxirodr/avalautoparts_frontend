@@ -16,6 +16,12 @@ import { FacturasDelCaso } from './FacturasDelCaso'
 import { GastoDialog } from './GastoDialog'
 import { GastosDelCaso } from './GastosDelCaso'
 
+/** La cotización del día no se marca; la de otro día o la cargada a mano, sí. */
+const MARCA_DEL_ORIGEN: Partial<Record<string, string>> = {
+  dia_habil_anterior: ' (del último día hábil anterior)',
+  manual: ' (cargada a mano)',
+}
+
 /** La plata del vehículo: costo, estado de pago, facturas, gastos y lo invertido en total. */
 export function PagosTab() {
   const caso = useCasoAbierto()
@@ -67,7 +73,7 @@ export function PagosTab() {
                   'Cotización',
                   plata.cotizacion === null
                     ? 'Sin cotización: el costo en pesos queda pendiente'
-                    : `${plata.cotizacion.promedio.replace('.', ',')} del ${fecha(plata.cotizacion.fecha)}`,
+                    : `${plata.cotizacion.promedio.replace('.', ',')} del ${fecha(plata.cotizacion.fecha)}${MARCA_DEL_ORIGEN[plata.cotizacion.origen ?? ''] ?? ''}`,
                 ],
               ] as const)),
           ['Estado de pago', <ChipDeEstado key="estado" estado={plata.estado_pago} />],
