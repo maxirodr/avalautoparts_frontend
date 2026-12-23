@@ -24,6 +24,21 @@ export const SIN_PERMISO = [
   'textos-de-los-avisos',
 ]
 
+const PREDIO_Y_STOCK = [
+  'recepcion',
+  'cambiar-de-lugar',
+  'predio',
+  'predio/zonas',
+  'recepciones',
+  'stock',
+  'stock/piezas-sugeridas',
+  'stock/depositos',
+] as const
+
+/** Las pantallas de Predio y Stock, menos las que ese rol sí usa. */
+export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
+  PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
+
 /** Las bajas y las obleas: son de administración, y supervisión las mira. */
 export const SIN_TRAMITES = ['tramites', 'tramites/por-definir', 'obleas', 'catalogo-de-piezas']
 

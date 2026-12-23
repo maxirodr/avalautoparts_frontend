@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { RUTA_AVISOS } from '@/features/avisos/rutasDeAvisos'
+import { useSinEnviar } from '@/shared/offline/useEnvios'
 import { Button } from '@/shared/ui/Button'
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { usePerfil } from '../session/PerfilContext'
 import { RUTA_AUTORIZACIONES, RUTA_MI_CUENTA } from '../session/navegacionDeSesion'
 import { useLogout } from '../session/useLogout'
@@ -13,6 +15,8 @@ export function UserMenu() {
   const perfil = usePerfil()
   const [abierto, setAbierto] = useState(false)
   const [cambiandoSucursal, setCambiandoSucursal] = useState(false)
+  const [avisandoSinEnviar, setAvisandoSinEnviar] = useState(false)
+  const sinEnviar = useSinEnviar().length
   const salir = useLogout()
   const menuId = useId()
   const contenedor = useRef<HTMLDivElement>(null)
@@ -83,7 +87,8 @@ export function UserMenu() {
             className="user-menu__item user-menu__item--danger"
             disabled={salir.isPending}
             onClick={() => {
-              salir.mutate()
+              if (sinEnviar === 0) salir.mutate()
+              else setAvisandoSinEnviar(true)
             }}
           >
             {salir.isPending ? 'Cerrando sesión…' : 'Cerrar sesión'}
@@ -94,6 +99,21 @@ export function UserMenu() {
             </p>
           ) : null}
         </div>
+      ) : null}
+      {avisandoSinEnviar ? (
+        <ConfirmDialog
+          title="Hay cargas sin enviar"
+          description={`Te quedan ${sinEnviar} sin enviar. Si esperás a tener señal, salen solas. Si cerrás la sesión, quedan guardadas en este equipo y se envían cuando vuelvas a entrar acá con tu usuario.`}
+          confirmLabel="Cerrar sesión igual"
+          pending={salir.isPending}
+          error={salir.error?.message}
+          onConfirm={() => {
+            salir.mutate()
+          }}
+          onClose={() => {
+            setAvisandoSinEnviar(false)
+          }}
+        />
       ) : null}
       {cambiandoSucursal ? (
         <CambiarSucursalDialog

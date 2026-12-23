@@ -1,0 +1,5 @@
+export const RUTA_RECEPCION = '/recepcion'
+export const RUTA_CAMBIO_DE_LUGAR = '/cambiar-de-lugar'
+export const RUTA_OCUPACION = '/predio'
+export const RUTA_RECEPCIONES = '/recepciones'
+export const RUTA_CONFIGURACION = '/predio/zonas'

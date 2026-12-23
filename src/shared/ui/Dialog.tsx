@@ -7,7 +7,7 @@ interface DialogProps {
   onClose: () => void
   children: ReactNode
   description?: string
-  /** Lo que dice el botón de cerrar cuando ya no hay nada que cancelar. */
+  /** Cuando lo hecho ya quedó tomado, cerrar no cancela nada. */
   closeLabel?: string
 }
 

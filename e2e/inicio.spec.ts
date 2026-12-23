@@ -34,7 +34,7 @@ test('abre en la pantalla de su trabajo y el inicio no ofrece lo que no tiene pa
         responder(route, 200, {
           data: {
             abre: actividad,
-            accesos: [{ clave: 'recepcion', nombre: 'Recepción' }, actividad],
+            accesos: [{ clave: 'sin_pantalla', nombre: 'Lo que todavía no existe' }, actividad],
             numeros: [],
           },
         }),
@@ -49,5 +49,5 @@ test('abre en la pantalla de su trabajo y el inicio no ofrece lo que no tiene pa
 
   await page.getByRole('link', { name: 'Inicio' }).click()
   await expect(page.getByRole('link', { name: 'Registro de actividad' })).toBeVisible()
-  await expect(page.getByText('Recepción')).toHaveCount(0)
+  await expect(page.getByText('Lo que todavía no existe')).toHaveCount(0)
 })

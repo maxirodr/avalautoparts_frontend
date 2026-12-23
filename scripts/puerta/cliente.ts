@@ -41,9 +41,15 @@ export class Cliente {
   put = (camino: string, cuerpo: unknown = {}) => this.pedir('PUT', camino, cuerpo)
   patch = (camino: string, cuerpo: unknown = {}) => this.pedir('PATCH', camino, cuerpo)
   borrar = (camino: string, cuerpo: unknown = {}) => this.pedir('DELETE', camino, cuerpo)
+  /** Un archivo, como lo sube el formulario de la pantalla. */
+  subir = (camino: string, campo: string, archivo: Blob, nombre: string) => {
+    const formulario = new FormData()
+    formulario.append(campo, archivo, nombre)
+    return this.pedir('POST', camino, formulario)
+  }
 
   /** Un formulario con un archivo, como lo manda la pantalla al subir un papel. */
-  subir = (camino: string, campos: Record<string, string>, archivo: Archivo) => {
+  subirFormulario = (camino: string, campos: Record<string, string>, archivo: Archivo) => {
     const formulario = new FormData()
     for (const [clave, valor] of Object.entries(campos)) formulario.append(clave, valor)
     const contenido = new Blob([new Uint8Array(archivo.contenido)], { type: archivo.tipo })

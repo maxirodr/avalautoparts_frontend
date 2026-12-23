@@ -163,7 +163,7 @@ export async function tramiteEnviado(
 
 /** Un papel del caso, subido por Administración. */
 export const subirPapel = (mundo: Mundo, caso: string, tipo: string) =>
-  preparar(mundo, (a) => a.subir(`/casos/${caso}/documentos`, { tipo }, PDF))
+  preparar(mundo, (a) => a.subirFormulario(`/casos/${caso}/documentos`, { tipo }, PDF))
 
 export const estadoDe = async (mundo: Mundo, tramite: string) =>
   (await ficha(mundo, tramite)).estado

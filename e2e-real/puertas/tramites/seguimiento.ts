@@ -108,7 +108,9 @@ export const seguimiento: Escenarios = {
   'fechas-fin-listado': async ({ yo, mundo }) => {
     const { caso, tramite } = await tramiteEnviado(mundo)
     return {
-      hacer: async () => [await yo.subir('/tramites/fechas-fin', {}, LISTADO(caso.dominio))],
+      hacer: async () => [
+        await yo.subirFormulario('/tramites/fechas-fin', {}, LISTADO(caso.dominio)),
+      ],
       quedoHecho: async () => (await ficha(mundo, tramite)).fecha_fin_tramite === '2026-12-01',
     }
   },

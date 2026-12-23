@@ -12,6 +12,8 @@ import {
   RUTA_PERMISOS,
   RUTA_USUARIOS,
 } from '../session/navegacionDeSesion'
+import { RUTA_OCUPACION, RUTA_RECEPCION } from '@/features/predio/rutasDePredio'
+import { RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
 import type { Inicio } from './inicioApi'
 
 /**
@@ -19,6 +21,10 @@ import type { Inicio } from './inicioApi'
  * existe: lo que no está acá no se dibuja como acceso.
  */
 const DESTINOS: ReadonlyMap<string, string> = new Map([
+  ['recepcion', RUTA_RECEPCION],
+  ['ocupacion', RUTA_OCUPACION],
+  ['consulta_stock', RUTA_STOCK],
+  ['piezas_sugeridas', RUTA_SUGERIDAS],
   ['usuarios', RUTA_USUARIOS],
   ['permisos', RUTA_PERMISOS],
   ['actividad', RUTA_ACTIVIDAD],

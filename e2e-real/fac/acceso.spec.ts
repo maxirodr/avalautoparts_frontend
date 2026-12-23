@@ -1,4 +1,4 @@
-import { probarAccesoDelRol, SIN_PERMISO } from '../support/accesoDelRol'
+import { probarAccesoDelRol, SIN_PERMISO, predioYStockSalvo } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
@@ -6,7 +6,7 @@ probarAccesoDelRol(ROLES.fac, {
   abre: 'Mi día',
   accesos: [],
   menu: ['Inicio'],
-  sinPermiso: SIN_PERMISO,
+  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo()],
 })
 
 test('quien no tiene la sucursal no entra en ella y sí en la suya', async ({ page }) => {

@@ -1,12 +1,17 @@
-import { probarAccesoDelRol, SIN_PERMISO, SIN_TRAMITES } from '../support/accesoDelRol'
+import {
+  probarAccesoDelRol,
+  SIN_PERMISO,
+  SIN_TRAMITES,
+  predioYStockSalvo,
+} from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
 probarAccesoDelRol(ROLES.ven, {
-  abre: 'Mi día',
-  accesos: [],
-  menu: ['Inicio', 'Pedir urgente'],
-  sinPermiso: [...SIN_PERMISO, ...SIN_TRAMITES, 'obleas/para-pegar'],
+  abre: 'Consulta de stock',
+  accesos: ['Consulta de stock'],
+  menu: ['Inicio', 'Stock', 'Pedir urgente'],
+  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock'), ...SIN_TRAMITES, 'obleas/para-pegar'],
 })
 
 test('con la contraseña equivocada muestra el mensaje del servidor y no entra', async ({

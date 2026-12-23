@@ -151,7 +151,7 @@ export const escenariosDeObleas: Escenarios = {
   'oblea-denuncia': async ({ yo, mundo }) => {
     const { uuid, numero } = await perdida(mundo)
     return {
-      hacer: async () => [await yo.subir(`/tramites/obleas/${uuid}/denuncia`, {}, PDF)],
+      hacer: async () => [await yo.subirFormulario(`/tramites/obleas/${uuid}/denuncia`, {}, PDF)],
       quedoHecho: async () => (await estadoDe(mundo, numero)) === 'denunciada',
     }
   },

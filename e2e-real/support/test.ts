@@ -1,7 +1,11 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
-/** Las respuestas 4xx esperadas (401 sin sesión, 422 de la regla) Chromium las anota como error. */
-const RESPUESTA_4XX = /Failed to load resource: the server responded with a status of 4\d\d/
+/**
+ * Las respuestas 4xx esperadas (401 sin sesión, 422 de la regla) Chromium las anota como error, y
+ * también los pedidos que corta el test cuando deja al celular sin señal.
+ */
+const RESPUESTA_4XX =
+  /Failed to load resource: (the server responded with a status of 4\d\d|net::ERR_INTERNET_DISCONNECTED)/
 
 /**
  * Cada test falla ante un error de consola, un error de la página o una respuesta 5xx

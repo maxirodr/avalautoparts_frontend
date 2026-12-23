@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router'
 import { useSessionState } from '@/app/permissions/PermissionsContext'
 import { Campana } from '@/features/avisos/components/Campana'
+import { AvisoSinEnviar } from '@/features/envios/AvisoSinEnviar'
 import { UserMenu } from '@/features/identidad/components/UserMenu'
 import { usePerfil } from '@/features/identidad/session/PerfilContext'
 import { visibleNavEntries } from './navigation'
@@ -34,6 +35,7 @@ export function AppHeader() {
           ))}
         </ul>
       </nav>
+      <AvisoSinEnviar />
       <Campana />
       <UserMenu />
     </header>

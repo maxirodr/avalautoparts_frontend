@@ -1,15 +1,16 @@
-import { probarAccesoDelRol } from '../support/accesoDelRol'
+import { probarAccesoDelRol, predioYStockSalvo } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.sup, {
-  abre: 'Mi día',
-  accesos: ['Registro de actividad'],
-  menu: ['Inicio', 'Trámites', 'Obleas', 'Actividad'],
+  abre: 'El predio hoy',
+  accesos: ['Ocupación del predio', 'Registro de actividad'],
+  menu: ['Inicio', 'Predio', 'Zonas y sectores', 'Depósitos', 'Trámites', 'Obleas', 'Actividad'],
   sinPermiso: [
     'usuarios',
     'permisos',
     'horarios-de-acceso',
     'textos-de-los-avisos',
     'catalogo-de-piezas',
+    ...predioYStockSalvo('predio', 'predio/zonas', 'recepciones', 'stock/depositos'),
   ],
 })

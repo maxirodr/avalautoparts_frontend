@@ -23,6 +23,16 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['tramites.autorizar_excepcion'])).toEqual(['Inicio', 'Trámites', 'Obleas'])
   })
 
+  it('las recepciones del día las abre Administración; quien planifica entra por el predio', () => {
+    expect(etiquetas(['casos.crear'])).toEqual(['Inicio', 'Recepciones del día'])
+    expect(etiquetas(['predio.planificar'])).toEqual(['Inicio', 'Predio'])
+  })
+
+  it('los depósitos los ve quien arma las estanterías y quien trabaja ahí', () => {
+    expect(etiquetas(['stock.configurar_deposito'])).toEqual(['Inicio', 'Depósitos'])
+    expect(etiquetas(['stock.deposito'])).toEqual(['Inicio', 'Depósitos'])
+  })
+
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {
     expect(etiquetas([], true)).toContain('Usuarios')
     expect(etiquetas(['identidad.roles'], false)).not.toContain('Usuarios')

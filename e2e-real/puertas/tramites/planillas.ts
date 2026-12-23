@@ -42,7 +42,7 @@ export async function conPlanilla(mundo: Mundo, molde: Molde = 'baja04d') {
   const nuevo = await tramiteEnviado(mundo, molde === 'ipv' ? { tipo: 'ipv' } : {})
   const subida = await (
     await administracion(mundo)
-  ).subir(`/tramites/${nuevo.tramite}/planillas`, {}, archivoPara(nuevo, molde))
+  ).subirFormulario(`/tramites/${nuevo.tramite}/planillas`, {}, archivoPara(nuevo, molde))
   return { ...nuevo, planilla: datos(subida, z.object({ uuid: z.string() })).uuid }
 }
 
@@ -51,7 +51,11 @@ export const planillas: Escenarios = {
     const nuevo = await tramiteEnviado(mundo)
     return {
       hacer: async () => [
-        await yo.subir(`/tramites/${nuevo.tramite}/planillas`, {}, archivoPara(nuevo, 'baja04d')),
+        await yo.subirFormulario(
+          `/tramites/${nuevo.tramite}/planillas`,
+          {},
+          archivoPara(nuevo, 'baja04d'),
+        ),
       ],
       quedoHecho: async () => (await planillasDe(mundo, nuevo.tramite)).length > 0,
     }

@@ -51,5 +51,6 @@ DB::table('plantillas_aviso')->insert([
     'updated_at' => now(),
 ]);
 
+require __DIR__.'/datos-predio.php';
 // Un texto de los que trae la importación del sistema actual, por la misma puerta: sin él no sale nada a la compañía.
 app(RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Documentación recibida', 'Hola, recibimos la documentación del vehículo {dominio}.');

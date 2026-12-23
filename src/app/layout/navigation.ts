@@ -4,6 +4,14 @@ import {
   PERMISOS_QUE_VEN_OBLEAS,
   PERMISOS_QUE_VEN_TRAMITES,
 } from '@/features/tramites/permisosDeTramites'
+import {
+  RUTA_CAMBIO_DE_LUGAR,
+  RUTA_CONFIGURACION,
+  RUTA_OCUPACION,
+  RUTA_RECEPCION,
+  RUTA_RECEPCIONES,
+} from '@/features/predio/rutasDePredio'
+import { RUTA_DEPOSITOS, RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -27,6 +35,24 @@ const con =
 /** El menú principal. Cada módulo suma su entrada con el permiso que la habilita. */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
+  { to: RUTA_RECEPCION, label: 'Recepción', isVisible: con('predio.recibir') },
+  {
+    to: RUTA_CAMBIO_DE_LUGAR,
+    label: 'Cambiar de lugar',
+    isVisible: con('predio.cambiar_ubicacion'),
+  },
+  { to: RUTA_OCUPACION, label: 'Predio', isVisible: con('predio.planificar') },
+  { to: RUTA_CONFIGURACION, label: 'Zonas y sectores', isVisible: con('predio.configurar') },
+  // Quien planifica la abre desde el predio.
+  { to: RUTA_RECEPCIONES, label: 'Recepciones del día', isVisible: con('casos.crear') },
+  { to: RUTA_STOCK, label: 'Stock', isVisible: con('stock.consultar') },
+  { to: RUTA_SUGERIDAS, label: 'Piezas sugeridas', isVisible: con('stock.confirmar_pieza') },
+  {
+    to: RUTA_DEPOSITOS,
+    label: 'Depósitos',
+    isVisible: ({ permissions }) =>
+      permissions.has('stock.configurar_deposito') || permissions.has('stock.deposito'),
+  },
   { to: '/tramites', label: 'Trámites', isVisible: con(...PERMISOS_QUE_VEN_TRAMITES) },
   {
     to: '/tramites/pedir-urgente',
