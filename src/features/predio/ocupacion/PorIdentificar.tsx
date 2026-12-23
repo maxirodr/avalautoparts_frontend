@@ -13,6 +13,7 @@ export function PorIdentificar() {
     queryKey: ['predio', 'recepciones', 'sin-identificar', page],
     queryFn: () => fetchRecepciones({ sin_identificar: 1, page }),
   })
+  if (page === 1 && llegados.data?.items.length === 0) return null
   return (
     <section className="ocupacion__por-identificar" aria-label="Por identificar">
       <h2>Por identificar</h2>

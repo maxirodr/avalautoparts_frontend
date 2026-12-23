@@ -22,13 +22,16 @@ const sugeridas = {
   ],
 }
 
-function abrir(extra: Parameters<typeof stubApi>[0] = {}) {
+function abrir(
+  extra: Parameters<typeof stubApi>[0] = {},
+  permisos: `${string}.${string}`[] = ['stock.confirmar_pieza'],
+) {
   const llamadas = stubApi({
     'GET /stock/vehiculos/caso-1/piezas-sugeridas': ok(sugeridas),
     ...extra,
   })
   renderWithProviders(<SugeridasDelVehiculoPage />, {
-    perfil: perfilDePrueba,
+    perfil: { ...perfilDePrueba, permisos },
     path: '/stock/piezas-sugeridas/:caso',
     entry: '/stock/piezas-sugeridas/caso-1',
   })
@@ -77,4 +80,13 @@ it('si el servidor no la acepta, lo dice y no se pierde lo marcado', async () =>
     'aria-pressed',
     'true',
   )
+})
+
+it('quien solo mira ve qué falta confirmar, sin los botones que lo confirman', async () => {
+  abrir({}, ['stock.consultar_todo'])
+  const lista = within(await screen.findByRole('list', { name: 'Piezas a confirmar' }))
+  expect(lista.getByText('Capot')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Piezas sugeridas' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Está' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^(Guardar|Marcá)/ })).not.toBeInTheDocument()
 })

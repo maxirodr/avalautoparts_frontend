@@ -12,12 +12,14 @@ import './piezas.css'
 
 interface DiferenciasProps {
   vehiculo: Vehiculo
+  /** Quien solo mira el predio ve las piezas que trae, sin marcar nada. */
+  soloMirar?: boolean
   marcas: MarcasDePiezas
   onCambiar: (marcas: MarcasDePiezas) => void
 }
 
 /** Las piezas se dan por presentes; se marca solo lo que falta o está roto (§6.2). */
-export function Diferencias({ vehiculo, marcas, onCambiar }: DiferenciasProps) {
+export function Diferencias({ vehiculo, marcas, onCambiar, soloMirar = false }: DiferenciasProps) {
   const [marcando, setMarcando] = useState(false)
   const piezas = usePiezasEsperadas(vehiculo.uuid)
 
@@ -33,6 +35,20 @@ export function Diferencias({ vehiculo, marcas, onCambiar }: DiferenciasProps) {
           ? 'Se vende entero: se recibe sin cargar piezas.'
           : 'Este vehículo no tiene piezas para cargar.'}
       </p>
+    )
+  }
+
+  if (soloMirar) {
+    return (
+      <section className="recepcion__bloque" aria-label="Piezas del vehículo">
+        <p>{total === 1 ? 'El vehículo trae 1 pieza' : `El vehículo trae sus ${total} piezas`}</p>
+        <FotosDelCaso fotos={vehiculo.fotos} />
+        <ul className="marcadas">
+          {piezas.data.map(({ uuid, descripcion }) => (
+            <li key={uuid}>{descripcion}</li>
+          ))}
+        </ul>
+      </section>
     )
   }
 

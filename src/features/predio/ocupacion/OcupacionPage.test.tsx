@@ -69,7 +69,7 @@ it('la lista del día cuenta qué entró, y al cambiar de día vuelve a pedirla'
   const tabla = within(await screen.findByRole('table', { name: 'Recepciones' }))
   expect(tabla.getByText('Bajó de la batea')).toBeInTheDocument()
   expect(tabla.getByText('2 diferencias')).toBeInTheDocument()
-  expect(llamadas[0]?.query.get('dia')).toBe('2026-12-01')
+  expect(llamadas.find(({ query }) => query.has('dia'))?.query.get('dia')).toBe('2026-12-01')
 })
 
 it('sin permiso no muestra nada de la lista', async () => {

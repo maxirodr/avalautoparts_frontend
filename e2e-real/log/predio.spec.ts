@@ -47,7 +47,23 @@ test('no ve precios en ninguna pantalla', { tag: '@H-LOG-18' }, async ({ page })
     await expect(page.getByRole('heading', { level: 1, name: lugar })).toBeVisible()
     await expect(page.getByRole('main').getByText(/precio|\$/i)).toHaveCount(0)
   }
-  // La consulta del mostrador no le abre.
-  await page.goto('./stock')
-  await expect(page.getByRole('heading', { name: 'No tenés permiso para ver esto' })).toBeVisible()
+  // Consulta el mostrador y abre la ficha de la pieza, sin precios.
+  await enElMenu(page, 'Stock').click()
+  await page.getByLabel('¿Qué buscan?').fill('900006')
+  await page.keyboard.press('Enter')
+  await expect(
+    page
+      .getByRole('main')
+      .getByText(/Parque Industrial · /)
+      .first(),
+  ).toBeVisible()
+  await expect(page.getByRole('main').getByText(/precio|\$/i)).toHaveCount(0)
+  await page
+    .getByRole('main')
+    .getByRole('link')
+    .filter({ hasNotText: /Volver/ })
+    .first()
+    .click()
+  await expect(page.getByText('Ficha de la pieza')).toBeVisible()
+  await expect(page.getByRole('main').getByText(/precio|\$/i)).toHaveCount(0)
 })

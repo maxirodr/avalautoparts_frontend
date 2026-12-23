@@ -145,6 +145,28 @@ export const traeLaRecepcion: Escenario = async ({ yo, mundo, unico }) => {
   }
 }
 
+/** Uno que llegó sin estar cargado: la lista de los por identificar lo tiene que traer. */
+export const traeLosPorIdentificar: Escenario = async ({ yo, mundo, unico }) => {
+  const { libre } = await sectores(mundo)
+  const comentario = `Sin cargar ${unico} ${randomUUID().slice(0, 6)}`
+  await como(
+    mundo,
+    'predio',
+    (c) =>
+      c.post('/predio/vehiculos-por-identificar', {
+        uuid: randomUUID(),
+        sector_uuid: libre,
+        comentario,
+      }),
+    z.unknown(),
+  )
+  return {
+    hacer: async () => [await yo.get(`${RECEPCIONES}?sin_identificar=1&per_page=100`)],
+    trajo: ([respuesta]) =>
+      lista(respuesta, recepcionSchema).some((una) => una.comentario === comentario),
+  }
+}
+
 export const mover =
   (sector: keyof Sectores): Escenario =>
   async ({ yo, mundo, unico }) => {

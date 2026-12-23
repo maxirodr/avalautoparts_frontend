@@ -19,7 +19,11 @@ const sinRed = () => {
   throw new TypeError('sin red')
 }
 
-function abrir(vehiculos: Vehiculo[] = [vehiculoDePrueba], piezas = piezasDePrueba) {
+function abrir(
+  vehiculos: Vehiculo[] = [vehiculoDePrueba],
+  piezas = piezasDePrueba,
+  perfil: Perfil = receptor,
+) {
   const respuestas = {
     'GET /identidad/me': ok({ uuid: receptor.uuid }),
     'GET /predio/vehiculos': ok(vehiculos),
@@ -30,7 +34,7 @@ function abrir(vehiculos: Vehiculo[] = [vehiculoDePrueba], piezas = piezasDePrue
     'POST /predio/vehiculos-por-identificar': ok({}),
   }
   const llamadas = stubApi(respuestas)
-  const vista = renderWithProviders(<RecepcionPage />, { perfil: receptor })
+  const vista = renderWithProviders(<RecepcionPage />, { perfil })
   return { llamadas, respuestas, ...vista }
 }
 
@@ -49,6 +53,22 @@ beforeEach(async () => {
   vi.stubGlobal('scrollTo', vi.fn())
   // jsdom no arma direcciones para mostrar un archivo.
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:foto')
+})
+
+it('quien solo mira busca el vehículo y ve qué trae, sin recibirlo ni registrar otro', async () => {
+  const { llamadas } = abrir([vehiculoDePrueba], piezasDePrueba, {
+    ...receptor,
+    permisos: ['predio.consultar'],
+  })
+  await userEvent.type(screen.getByLabelText('Patente, chasis o RP del vehículo'), 'zz999zz{Enter}')
+
+  expect(await screen.findByRole('heading', { name: 'Apto para desarmar' })).toBeInTheDocument()
+  const piezas = within(await screen.findByRole('region', { name: 'Piezas del vehículo' }))
+  expect(piezas.getByText('Faro derecho')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: /Seguir|Marcar|por identificar/ }),
+  ).not.toBeInTheDocument()
+  expect(llamadas.some(({ clave }) => clave.startsWith('POST'))).toBe(false)
 })
 
 it('lo primero es si está apto y el RP; el sector completo no se puede elegir', async () => {

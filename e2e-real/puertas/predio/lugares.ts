@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { datos } from '../../../scripts/puerta/cliente.ts'
 import type { Escenario, Escenarios } from '../../../scripts/puerta/escenario.ts'
 import { casoNuevo, estaEn, lista, PREDIO, recibido, sectores } from './datos.ts'
-import { mover, traeLaRecepcion } from './recepcion.ts'
+import { mover, traeLaRecepcion, traeLosPorIdentificar } from './recepcion.ts'
 
 const conUuid = z.object({ uuid: z.string() })
 
@@ -77,4 +77,5 @@ export const lugares: Escenarios = {
     }
   },
   'recepciones-del-dia': traeLaRecepcion,
+  'recepciones-por-identificar': traeLosPorIdentificar,
 }

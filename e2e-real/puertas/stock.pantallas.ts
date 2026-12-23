@@ -10,14 +10,14 @@ const boton = (name: string | RegExp) => (page: Page) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
 const ventana = (page: Page) => page.getByRole('dialog')
 
-/** Las piezas sugeridas de un vehículo recién recibido. */
-const confirmar = (control: EnPantalla['control']): EnPantalla => ({
+/** Las piezas sugeridas de un vehículo recién recibido. Quien solo las mira entra sin los botones. */
+const confirmar = (control: EnPantalla['control'], antes?: EnPantalla['antes']): EnPantalla => ({
   camino: async ({ mundo, unico }: Contexto) => {
     const { caso } = await piezaSugerida(mundo, unico)
     return `stock/piezas-sugeridas/${caso.uuid}`
   },
-  pantallaEntera: true,
   control,
+  ...(antes === undefined ? {} : { antes }),
 })
 
 const DEPOSITOS = { camino: 'stock/depositos', entrada: 'Depósitos' }
@@ -53,11 +53,9 @@ export const pantallas: Pantallas = {
     pantallaEntera: true,
     control: (page) => page.getByRole('list', { name: 'Vehículos' }),
   },
-  'sugeridas-confirmar': confirmar((page) =>
-    page.getByRole('list', { name: 'Piezas a confirmar' }),
-  ),
-  // La foto se saca en la misma tanda, al lado de cada pieza.
-  'pieza-foto': confirmar((page) => page.getByRole('list', { name: 'Piezas a confirmar' })),
+  'sugeridas-confirmar': confirmar(boton('Está')),
+  // La foto se saca en la misma tanda, al lado de la pieza que está.
+  'pieza-foto': confirmar((page) => page.getByLabel('Sacar foto'), boton('Está')),
   'depositos-ver': {
     ...DEPOSITOS,
     camino: async ({ mundo, unico }) => {
@@ -66,8 +64,8 @@ export const pantallas: Pantallas = {
     },
     control: (page) => page.getByRole('table', { name: /^Estanterías de/ }),
   },
+  // Quien solo mira los depósitos entra a la misma pantalla, sin estos botones.
   'estanteria-crear': {
-    ...DEPOSITOS,
     camino: async ({ mundo, unico }) => {
       await crearEstanteria(mundo, `E${unico}`.slice(0, 40))
       return 'stock/depositos'
@@ -76,7 +74,6 @@ export const pantallas: Pantallas = {
     abre: ventana,
   },
   'estanteria-editar': {
-    ...DEPOSITOS,
     camino: async ({ mundo, unico }) => {
       await crearEstanteria(mundo, `E${unico}`.slice(0, 40))
       return 'stock/depositos'

@@ -17,9 +17,21 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['ventas.crear'])).not.toContain('Permisos')
   })
 
-  it('las recepciones del día las abre Administración; quien planifica entra por el predio', () => {
+  it('las recepciones del día las abren Administración y quien planifica el predio', () => {
     expect(etiquetas(['casos.crear'])).toEqual(['Inicio', 'Recepciones del día'])
-    expect(etiquetas(['predio.planificar'])).toEqual(['Inicio', 'Predio'])
+    expect(etiquetas(['predio.planificar'])).toEqual(['Inicio', 'Predio', 'Recepciones del día'])
+  })
+
+  it('quien solo mira el predio y el stock ve cada pantalla de lectura, y ninguna de las que cambian algo', () => {
+    expect(etiquetas(['predio.consultar', 'stock.consultar_todo'])).toEqual([
+      'Inicio',
+      'Recepción',
+      'Predio',
+      'Zonas y sectores',
+      'Recepciones del día',
+      'Piezas sugeridas',
+      'Depósitos',
+    ])
   })
 
   it('los depósitos los ve quien arma las estanterías y quien trabaja ahí', () => {

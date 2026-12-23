@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import type { Permission } from '@/app/permissions/permission'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, stubApi } from '@/test/stubApi'
@@ -23,15 +24,28 @@ const zona = {
   sectores: [sector, { ...descarga, tope: null }],
 }
 
-function abrir(extra: Parameters<typeof stubApi>[0] = {}) {
+function abrir(
+  extra: Parameters<typeof stubApi>[0] = {},
+  permisos: Permission[] = ['predio.configurar'],
+) {
   const llamadas = stubApi({
     'GET /predio/ubicaciones': ok([ubicacion]),
     'GET /predio/ubicaciones/predio-1/zonas': ok([zona]),
     ...extra,
   })
-  renderWithProviders(<ConfiguracionPage />, { perfil: perfilDePrueba })
+  renderWithProviders(<ConfiguracionPage />, {
+    perfil: { ...perfilDePrueba, permisos },
+  })
   return llamadas
 }
+
+it('quien solo mira ve las zonas y sus topes, sin ningún botón que los cambie', async () => {
+  abrir({}, ['predio.consultar'])
+  const region = within(await screen.findByRole('region', { name: 'Zona D' }))
+  expect(region.getByText('Tope: 20')).toBeInTheDocument()
+  expect(region.getByText('D-1')).toBeInTheDocument()
+  expect(screen.queryAllByRole('button')).toEqual([])
+})
 
 it('muestra cada zona con sus sectores y sus topes', async () => {
   abrir()

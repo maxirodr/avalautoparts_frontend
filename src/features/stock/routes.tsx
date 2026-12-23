@@ -27,7 +27,7 @@ export const stockAppRoutes: RouteObject[] = [
       const { SugeridasPage } = await import('./confirmacion/SugeridasPage')
       return {
         Component: () => (
-          <RequirePermission permission="stock.confirmar_pieza">
+          <RequirePermission permission={['stock.confirmar_pieza', 'stock.consultar_todo']}>
             <SugeridasPage />
           </RequirePermission>
         ),
@@ -40,7 +40,7 @@ export const stockAppRoutes: RouteObject[] = [
       const { SugeridasDelVehiculoPage } = await import('./confirmacion/SugeridasDelVehiculoPage')
       return {
         Component: () => (
-          <RequirePermission permission="stock.confirmar_pieza">
+          <RequirePermission permission={['stock.confirmar_pieza', 'stock.consultar_todo']}>
             <SugeridasDelVehiculoPage />
           </RequirePermission>
         ),

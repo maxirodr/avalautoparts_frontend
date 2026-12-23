@@ -13,7 +13,13 @@ type Edicion =
   | { que: 'zona'; zona: Zona | null }
   | { que: 'sector'; zona: Zona; sector: Sector | null; provisorio: boolean }
 
-export function ZonasDelPredio({ ubicacion }: { ubicacion: string }) {
+export function ZonasDelPredio({
+  ubicacion,
+  puedeEditar,
+}: {
+  ubicacion: string
+  puedeEditar: boolean
+}) {
   const [edicion, setEdicion] = useState<Edicion | null>(null)
   const zonas = useQuery({
     queryKey: ['predio', 'zonas', ubicacion],
@@ -36,17 +42,19 @@ export function ZonasDelPredio({ ubicacion }: { ubicacion: string }) {
         />
       ) : null}
       {zonas.data.map((zona) => (
-        <ZonaConSectores key={zona.uuid} zona={zona} onEditar={setEdicion} />
+        <ZonaConSectores key={zona.uuid} zona={zona} onEditar={puedeEditar ? setEdicion : null} />
       ))}
-      <div>
-        <Button
-          onClick={() => {
-            setEdicion({ que: 'zona', zona: null })
-          }}
-        >
-          Agregar zona
-        </Button>
-      </div>
+      {puedeEditar ? (
+        <div>
+          <Button
+            onClick={() => {
+              setEdicion({ que: 'zona', zona: null })
+            }}
+          >
+            Agregar zona
+          </Button>
+        </div>
+      ) : null}
       {edicion?.que === 'zona' ? (
         <ZonaDialog ubicacion={ubicacion} zona={edicion.zona} onClose={cerrar} />
       ) : null}
@@ -57,7 +65,8 @@ export function ZonasDelPredio({ ubicacion }: { ubicacion: string }) {
 
 interface ZonaConSectoresProps {
   zona: Zona
-  onEditar: (edicion: Edicion) => void
+  /** null: quien solo mira ve los topes, sin poder cambiarlos. */
+  onEditar: ((edicion: Edicion) => void) | null
 }
 
 function ZonaConSectores({ zona, onEditar }: ZonaConSectoresProps) {
@@ -67,47 +76,58 @@ function ZonaConSectores({ zona, onEditar }: ZonaConSectoresProps) {
       <header>
         <h2>{titulo}</h2>
         <span>{`Tope: ${String(zona.tope)}${zona.activo ? '' : ' · sin uso'}`}</span>
-        <Button
-          aria-label={`Editar la zona ${zona.letra}`}
-          onClick={() => {
-            onEditar({ que: 'zona', zona })
-          }}
-        >
-          Editar
-        </Button>
+        {onEditar === null ? null : (
+          <Button
+            aria-label={`Editar la zona ${zona.letra}`}
+            onClick={() => {
+              onEditar({ que: 'zona', zona })
+            }}
+          >
+            Editar
+          </Button>
+        )}
       </header>
       <ul>
         {zona.sectores.map((sector) => (
           <li key={sector.uuid}>
-            <button
-              type="button"
-              className="configuracion__sector"
-              onClick={() => {
-                onEditar({ que: 'sector', zona, sector, provisorio: sector.es_provisorio })
-              }}
-            >
-              <strong>{nombreDelSector(zona, sector)}</strong>
-              <span>{topeDelSector(sector)}</span>
-            </button>
+            {onEditar === null ? (
+              <span className="configuracion__sector">
+                <strong>{nombreDelSector(zona, sector)}</strong>
+                <span>{topeDelSector(sector)}</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="configuracion__sector"
+                onClick={() => {
+                  onEditar({ que: 'sector', zona, sector, provisorio: sector.es_provisorio })
+                }}
+              >
+                <strong>{nombreDelSector(zona, sector)}</strong>
+                <span>{topeDelSector(sector)}</span>
+              </button>
+            )}
           </li>
         ))}
       </ul>
-      <div className="configuracion__acciones">
-        <Button
-          onClick={() => {
-            onEditar({ que: 'sector', zona, sector: null, provisorio: false })
-          }}
-        >
-          Agregar sector
-        </Button>
-        <Button
-          onClick={() => {
-            onEditar({ que: 'sector', zona, sector: null, provisorio: true })
-          }}
-        >
-          Agregar ubicación provisoria
-        </Button>
-      </div>
+      {onEditar === null ? null : (
+        <div className="configuracion__acciones">
+          <Button
+            onClick={() => {
+              onEditar({ que: 'sector', zona, sector: null, provisorio: false })
+            }}
+          >
+            Agregar sector
+          </Button>
+          <Button
+            onClick={() => {
+              onEditar({ que: 'sector', zona, sector: null, provisorio: true })
+            }}
+          >
+            Agregar ubicación provisoria
+          </Button>
+        </div>
+      )}
     </section>
   )
 }

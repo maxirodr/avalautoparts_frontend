@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { urlDeArchivo } from '@/shared/api/urlDeArchivo'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
@@ -23,6 +24,8 @@ import './sugeridas.css'
 /** Una tanda: las piezas sugeridas de un vehículo, que se confirman o se descartan mirándolo. */
 export function SugeridasDelVehiculoPage() {
   const { caso = '' } = useParams()
+  // Quien solo mira ve qué falta confirmar, sin los botones que lo confirman.
+  const puedeConfirmar = useCan('stock.confirmar_pieza')
   const queryClient = useQueryClient()
   const [revisiones, setRevisiones] = useState<Revisiones>({})
   const sugeridas = useQuery({
@@ -52,14 +55,18 @@ export function SugeridasDelVehiculoPage() {
   const marcadas = Object.keys(revisiones).length
   return (
     <Screen
-      title="Confirmar piezas"
+      title={puedeConfirmar ? 'Confirmar piezas' : 'Piezas sugeridas'}
       lead={`${identidad(vehiculo)} · ${vehiculo.ubicacion ?? 'Sin ubicación cargada'}`}
       actions={
         <Link className="button-link" to={RUTA_SUGERIDAS}>
           Ver los otros vehículos
         </Link>
       }
-      foot="Lo que no marques sigue como sugerido. La pieza que no está sale de la consulta de stock y queda registrado quién lo dijo."
+      foot={
+        puedeConfirmar
+          ? 'Lo que no marques sigue como sugerido. La pieza que no está sale de la consulta de stock y queda registrado quién lo dijo.'
+          : 'Las confirma o las descarta quien mira el vehículo.'
+      }
     >
       <Fotos fotos={vehiculo.fotos} />
       <FormMessage
@@ -73,6 +80,14 @@ export function SugeridasDelVehiculoPage() {
           title="No quedan piezas por confirmar"
           description="Ya se revisaron todas las de este vehículo."
         />
+      ) : !puedeConfirmar ? (
+        <ul className="revisar" aria-label="Piezas a confirmar">
+          {piezas.map(({ uuid, nombre }) => (
+            <li key={uuid}>
+              <strong>{nombre}</strong>
+            </li>
+          ))}
+        </ul>
       ) : (
         <>
           <ul className="revisar" aria-label="Piezas a confirmar">

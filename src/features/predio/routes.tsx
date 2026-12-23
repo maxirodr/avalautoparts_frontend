@@ -9,7 +9,7 @@ export const predioAppRoutes: RouteObject[] = [
       const { RecepcionPage } = await import('./pages/RecepcionPage')
       return {
         Component: () => (
-          <RequirePermission permission="predio.recibir">
+          <RequirePermission permission={['predio.recibir', 'predio.consultar']}>
             <RecepcionPage />
           </RequirePermission>
         ),
@@ -48,7 +48,7 @@ export const predioAppRoutes: RouteObject[] = [
       const { OcupacionPage } = await import('./ocupacion/OcupacionPage')
       return {
         Component: () => (
-          <RequirePermission permission="predio.planificar">
+          <RequirePermission permission={['predio.planificar', 'predio.consultar']}>
             <OcupacionPage />
           </RequirePermission>
         ),
@@ -68,7 +68,7 @@ export const predioAppRoutes: RouteObject[] = [
       const { ConfiguracionPage } = await import('./configuracion/ConfiguracionPage')
       return {
         Component: () => (
-          <RequirePermission permission="predio.configurar">
+          <RequirePermission permission={['predio.configurar', 'predio.consultar']}>
             <ConfiguracionPage />
           </RequirePermission>
         ),

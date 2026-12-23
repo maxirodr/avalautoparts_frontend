@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
 import { Screen } from '@/shared/ui/Screen'
@@ -15,6 +16,8 @@ import './configuracion.css'
 
 /** Las ubicaciones con sus zonas, sectores y topes, que edita quien organiza el predio (§6.2). */
 export function ConfiguracionPage() {
+  // Quien solo mira la configuración la ve entera, sin los botones que la cambian.
+  const puedeEditar = useCan('predio.configurar')
   const [params, setParams] = useSearchParams()
   const [editando, setEditando] = useState<{ ubicacion: Ubicacion | null } | null>(null)
   const ubicaciones = useQuery({
@@ -29,13 +32,15 @@ export function ConfiguracionPage() {
       title="Zonas y sectores"
       lead="Cuántos vehículos entran en cada lugar."
       actions={
-        <Button
-          onClick={() => {
-            setEditando({ ubicacion: null })
-          }}
-        >
-          Nueva ubicación
-        </Button>
+        !puedeEditar ? undefined : (
+          <Button
+            onClick={() => {
+              setEditando({ ubicacion: null })
+            }}
+          >
+            Nueva ubicación
+          </Button>
+        )
       }
       foot="Bajar un tope no mueve los vehículos que ya están: solo deja de ofrecer ese lugar hasta que se libere. Lo que se deja de usar conserva su historia."
     >
@@ -63,16 +68,18 @@ export function ConfiguracionPage() {
                 setParams({ ubicacion: event.target.value })
               }}
             />
-            <Button
-              onClick={() => {
-                setEditando({ ubicacion: elegida })
-              }}
-            >
-              Editar la ubicación
-            </Button>
+            {puedeEditar ? (
+              <Button
+                onClick={() => {
+                  setEditando({ ubicacion: elegida })
+                }}
+              >
+                Editar la ubicación
+              </Button>
+            ) : null}
           </div>
           <DatosDeLaUbicacion ubicacion={elegida} />
-          <ZonasDelPredio key={elegida.uuid} ubicacion={elegida.uuid} />
+          <ZonasDelPredio key={elegida.uuid} ubicacion={elegida.uuid} puedeEditar={puedeEditar} />
         </>
       )}
       {editando === null ? null : (

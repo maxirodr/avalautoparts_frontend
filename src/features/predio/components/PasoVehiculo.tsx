@@ -1,3 +1,4 @@
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/TextField'
 import type { CargaDeRecepcion } from '../recepcion/cargaDeRecepcion'
@@ -15,10 +16,12 @@ export interface PasoProps {
 
 /** Paso 1: qué vehículo es, dónde queda y qué le falta o trae roto. */
 export function PasoVehiculo({ carga, cambiar }: PasoProps) {
+  const puedeRecibir = useCan('predio.recibir')
   const { vehiculo, porIdentificar } = carga
   if (vehiculo === null && !porIdentificar) {
     return (
       <BuscarVehiculo
+        soloMirar={!puedeRecibir}
         onElegir={(elegido) => {
           cambiar({ vehiculo: elegido })
         }}
@@ -26,6 +29,15 @@ export function PasoVehiculo({ carga, cambiar }: PasoProps) {
           cambiar({ porIdentificar: true, dominio: buscado.slice(0, LARGO_DOMINIO) })
         }}
       />
+    )
+  }
+
+  if (!puedeRecibir) {
+    return vehiculo === null ? null : (
+      <>
+        <Veredicto vehiculo={vehiculo} />
+        <Diferencias vehiculo={vehiculo} marcas={{}} onCambiar={() => undefined} soloMirar />
+      </>
     )
   }
 

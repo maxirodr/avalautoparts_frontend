@@ -11,7 +11,16 @@ test(
   async ({ page }) => {
     await entrar(page, { usuario: 'solo-lectura', sucursal: 'Centro' })
     await expect(enElMenu(page, 'Inicio')).toBeVisible()
-    for (const ruta of ['', ...SIN_PERMISO, 'autorizaciones']) {
+    const predioYStock = [
+      'recepcion',
+      'predio',
+      'predio/zonas',
+      'recepciones',
+      'stock',
+      'stock/piezas-sugeridas',
+      'stock/depositos',
+    ]
+    for (const ruta of ['', ...SIN_PERMISO, ...predioYStock, 'autorizaciones']) {
       await page.goto(`./${ruta}`)
       const contenido = page.getByRole('main')
       await expect(contenido.getByRole('heading').first()).toBeVisible()

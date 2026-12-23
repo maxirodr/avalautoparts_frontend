@@ -11,6 +11,7 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { TextField } from '@/shared/ui/TextField'
 import { fetchRecepciones, type RecepcionDelDia } from '../api/ocupacionApi'
 import { queVehiculoEs, rpDe } from './nombreCorto'
+import { PorIdentificar } from './PorIdentificar'
 import './ocupacion.css'
 
 const COLUMNAS: readonly Column<RecepcionDelDia>[] = [
@@ -47,6 +48,7 @@ export function RecepcionesPage() {
       title="Recepciones del día"
       lead="Qué entró, dónde quedó y qué comentó quien lo recibió."
     >
+      <PorIdentificar />
       <TextField
         label="Día"
         type="date"
