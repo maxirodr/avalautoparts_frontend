@@ -16,6 +16,8 @@ import { FacturasDelCaso } from './FacturasDelCaso'
 import { GastoDialog } from './GastoDialog'
 import { GastosDelCaso } from './GastosDelCaso'
 
+const FACTURA_DEL_PROVEEDOR = 'factura_proveedor'
+
 /** La cotización del día no se marca; la de otro día o la cargada a mano, sí. */
 const MARCA_DEL_ORIGEN: Partial<Record<string, string>> = {
   dia_habil_anterior: ' (del último día hábil anterior)',
@@ -31,6 +33,10 @@ export function PagosTab() {
   const plata = plataDe(caso)
   if (plata === null) return <NoPermissionState />
   const conAlta = caso.rp !== null
+  // Lo decide el servidor: un 04C sin costo, por ejemplo, no la exige.
+  const faltaLaFactura = caso.documentos_faltantes.some(
+    ({ codigo }) => codigo === FACTURA_DEL_PROVEEDOR,
+  )
 
   const boton = (texto: string, cual: 'costo' | 'gasto' | 'factura', principal = false) => (
     <Button
@@ -54,7 +60,7 @@ export function PagosTab() {
   return (
     <div className="screen__main">
       <FormMessage tone="success" message={aviso} />
-      {plata.facturas.length === 0 ? (
+      {faltaLaFactura ? (
         <section className="casos-falta" aria-label="Falta la factura">
           <p>
             <strong>Falta la factura del proveedor.</strong> Mientras no esté cargada, el caso no se

@@ -65,6 +65,30 @@ describe('La plata del vehículo', () => {
     })
   })
 
+  it('un 04C sin costo no pide la factura aunque no tenga ninguna', async () => {
+    stubApi(
+      conPlata({
+        tipo_caso: { valor: 'baja_04c', etiqueta: '04C' },
+        documentos_faltantes: [],
+        facturas: [],
+      }),
+    )
+    abrir(['casos.ver', 'casos.ver_costos'])
+    expect(await screen.findByText('Total invertido en este vehículo')).toBeVisible()
+    expect(screen.queryByText('Falta la factura del proveedor.')).toBeNull()
+  })
+
+  it('con costo y sin factura avisa que falta, porque el servidor la pide', async () => {
+    stubApi(
+      conPlata({
+        documentos_faltantes: [{ codigo: 'factura_proveedor', nombre: 'Factura del proveedor' }],
+        facturas: [],
+      }),
+    )
+    abrir(['casos.ver', 'casos.ver_costos'])
+    expect(await screen.findByText('Falta la factura del proveedor.')).toBeVisible()
+  })
+
   it.each([
     ['dia_habil_anterior', '1425,25 del 17/12/2026 (del último día hábil anterior)'],
     ['manual', '1425,25 del 17/12/2026 (cargada a mano)'],
