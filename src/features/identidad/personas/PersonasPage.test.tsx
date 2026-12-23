@@ -123,6 +123,36 @@ describe('PersonasPage', () => {
     })
   })
 
+  it('quien solo consulta ve quién administra cada área, sin poder nombrar a nadie', async () => {
+    stubApi({
+      ...lecturas,
+      'GET /identidad/areas': ok([
+        {
+          uuid: 'area-ventas',
+          nombre: 'Ventas',
+          activo: true,
+          administradores: [{ uuid: 'per-9', nombre: 'Quien Ya Estaba', activo: true }],
+        },
+        { uuid: 'area-predio', nombre: 'Predio', activo: true, administradores: [] },
+      ]),
+    })
+    renderWithProviders(<PersonasPage />, {
+      perfil: { ...perfilDePrueba, permisos: ['identidad.consultar'] },
+    })
+    expect(screen.queryByRole('button', { name: 'Nombrar un administrador de área' })).toBeNull()
+    await userEvent.click(await screen.findByRole('button', { name: 'Quién administra cada área' }))
+
+    const ventana = within(screen.getByRole('dialog', { name: 'Quién administra cada área' }))
+    const tabla = await ventana.findByRole('table', { name: 'Áreas y quién las administra' })
+    expect(within(tabla).getByRole('row', { name: /Ventas/ })).toHaveTextContent('Quien Ya Estaba')
+    expect(within(tabla).getByRole('row', { name: /Predio/ })).toHaveTextContent(
+      'Nadie: la administra el administrador general',
+    )
+    expect(ventana.getByText('Desde acá no podés cambiar nada.')).toBeVisible()
+    expect(ventana.queryByRole('checkbox')).toBeNull()
+    expect(ventana.queryByRole('button', { name: 'Guardar los administradores' })).toBeNull()
+  })
+
   it('sin el permiso de delegar no aparece el botón', async () => {
     stubApi(lecturas)
     renderWithProviders(<PersonasPage />, { perfil: perfilDePrueba })

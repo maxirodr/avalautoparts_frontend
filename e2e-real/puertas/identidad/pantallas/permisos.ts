@@ -23,6 +23,7 @@ const opcionesDelRolDelArea = (page: Page) =>
 const HORARIOS = { camino: 'horarios-de-acceso', entrada: 'Horarios', pantallaEntera: true }
 const ACTIVIDAD = { camino: 'actividad', entrada: 'Actividad', pantallaEntera: true }
 const NOMBRAR = 'Nombrar un administrador de área'
+const VER_AREAS = 'Quién administra cada área'
 
 const verPanel: EnPantalla = {
   ...PERMISOS,
@@ -96,7 +97,12 @@ export const permisos: Pantallas = {
     control: (page) => page.getByRole('table', { name: 'Horarios de acceso' }),
   },
   'franja-poner': franja,
-  'areas-ver': nombrar,
+  // Quien nombra las ve al nombrar; quien solo consulta, en su vista de lectura.
+  'areas-ver': {
+    camino: 'usuarios',
+    control: (page) => boton(NOMBRAR)(page).or(boton(VER_AREAS)(page)),
+    abre: (page) => ventana(NOMBRAR)(page).or(ventana(VER_AREAS)(page)),
+  },
   'areas-administradores': nombrar,
   'area-matriz-ver': verPanel,
   'area-matriz-propia': {
