@@ -111,8 +111,6 @@ export async function correrHistorias(
     args: [`--grep=@(${historias.map(({ id }) => id).join('|')})(?!\\d)`, '--reporter=list,json'],
     env: {
       BCRYPT_ROUNDS: SIN_LIMITES.BCRYPT_ROUNDS,
-      // Muchas historias seguidas con el mismo usuario llegan al límite por minuto (dudas.md DN-54).
-      API_RATE_LIMIT_PER_MINUTE: SIN_LIMITES.API_RATE_LIMIT_PER_MINUTE,
       E2E_SUFFIX: `p${modulo.slice(0, 14)}h`,
       PLAYWRIGHT_JSON_OUTPUT_FILE: reporte,
     },
