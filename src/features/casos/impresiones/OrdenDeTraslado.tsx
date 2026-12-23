@@ -1,4 +1,5 @@
 import { cuando } from '@/shared/format/cuando'
+import { pesos } from '@/shared/format/dinero'
 import { fecha } from '@/shared/format/fecha'
 import type { FichaDelCaso } from '../api/fichaApi'
 import type { Traslado } from '../api/trasladosApi'
@@ -15,6 +16,8 @@ interface OrdenDeTrasladoProps {
 export function OrdenDeTraslado({ caso, traslado, nombreDelLugar }: OrdenDeTrasladoProps) {
   const { vehiculo } = caso
   const tramos = traslado.tramos.filter(({ cancelado_at }) => cancelado_at === null)
+  // El costo solo llega para quien puede verlo.
+  const conCosto = tramos.some(({ costo }) => costo !== undefined)
   return (
     <>
       <header className="hoja__cabecera">
@@ -37,6 +40,8 @@ export function OrdenDeTraslado({ caso, traslado, nombreDelLugar }: OrdenDeTrasl
             <th>Desde</th>
             <th>Hasta</th>
             <th>Lo lleva</th>
+            {conCosto ? <th>Costo</th> : null}
+            <th>Comentario</th>
             <th>Salió</th>
           </tr>
         </thead>
@@ -50,6 +55,8 @@ export function OrdenDeTraslado({ caso, traslado, nombreDelLugar }: OrdenDeTrasl
                   .filter(Boolean)
                   .join(' · ')}
               </td>
+              {conCosto ? <td>{tramo.costo == null ? '' : pesos(tramo.costo)}</td> : null}
+              <td>{tramo.comentario}</td>
               <td>{tramo.salida_at === null ? '' : cuando(tramo.salida_at)}</td>
             </tr>
           ))}
