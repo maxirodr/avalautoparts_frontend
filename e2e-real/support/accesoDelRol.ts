@@ -25,6 +25,21 @@ export const SIN_PERMISO = [
   'parametros',
 ]
 
+const PREDIO_Y_STOCK = [
+  'recepcion',
+  'cambiar-de-lugar',
+  'predio',
+  'predio/zonas',
+  'recepciones',
+  'stock',
+  'stock/piezas-sugeridas',
+  'stock/depositos',
+] as const
+
+/** Las pantallas de Predio y Stock, menos las que ese rol sí usa. */
+export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
+  PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
+
 /** Lo que todo rol tiene que cumplir: entra, ve su menú y nada más, cuida su cuenta y sale. */
 export function probarAccesoDelRol(
   rol: RolDePrueba,

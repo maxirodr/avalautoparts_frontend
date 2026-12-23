@@ -26,7 +26,7 @@ const conTenencia =
   (tipo: string) =>
   async ({ mundo }: Contexto, caso: string) => {
     const admin = await administracion(mundo)
-    await admin.subir(`/casos08/${caso}/tenencias`, conPapel({ tipo, fecha: hoy() }))
+    await admin.subirFormulario(`/casos08/${caso}/tenencias`, conPapel({ tipo, fecha: hoy() }))
   }
 const conCuota = async ({ mundo, unico }: Contexto, caso: string) => {
   const admin = await administracion(mundo)

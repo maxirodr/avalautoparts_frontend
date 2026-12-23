@@ -11,9 +11,9 @@ export const PERMISOS_QUE_ABREN_CASOS: readonly Permission[] = [
   'casos.levantar_complicado',
 ]
 
-/** Miran la logística: quien ve los casos y quien organiza los movimientos. */
+/** Miran la logística: quien abre los casos (también supervisión, que sigue el trabajo) y quien los mueve. */
 export const PERMISOS_DE_LOGISTICA: readonly Permission[] = [
-  'casos.ver',
+  ...PERMISOS_QUE_ABREN_CASOS,
   'casos.trasladar',
   'casos.logistica',
 ]

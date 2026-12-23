@@ -34,7 +34,7 @@ describe('Logística', () => {
       'GET /casos/logistica/vehiculos': pagina([parado, otroParado]),
       'POST /casos/bateas': ok(batea, 'Batea 3 armada.'),
     })
-    abrir(['casos.logistica'], <VehiculosTab />)
+    abrir(['casos.trasladar'], <VehiculosTab />)
     await userEvent.click(await screen.findByRole('checkbox', { name: /ZZ999ZZ/ }))
     await userEvent.click(screen.getByRole('checkbox', { name: /ZZ888ZZ/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Armar una batea con 2 vehículos' }))
@@ -70,7 +70,7 @@ describe('Logística', () => {
       'PUT /casos/bateas/ba-1': ok(batea, 'La batea quedó corregida.'),
     })
     renderWithProviders(<BateaPage />, {
-      perfil: { ...perfilDePrueba, permisos: ['casos.logistica'] },
+      perfil: { ...perfilDePrueba, permisos: ['casos.trasladar'] },
       path: '/logistica/bateas/:uuid',
       entry: '/logistica/bateas/ba-1',
     })
@@ -84,6 +84,22 @@ describe('Logística', () => {
     expect(llamadas.find(({ clave }) => clave.startsWith('PUT'))?.body).toMatchObject({
       cot: '123456',
     })
+  })
+
+  it('depósito registra la salida de la batea, pero no la arma, ni la corrige ni la cancela', async () => {
+    stubApi({
+      ...maestros,
+      'GET /casos/logistica/vehiculos': pagina([parado]),
+      'GET /casos/bateas/ba-1': ok(batea),
+    })
+    renderWithProviders(<BateaPage />, {
+      perfil: { ...perfilDePrueba, permisos: ['casos.logistica'] },
+      path: '/logistica/bateas/:uuid',
+      entry: '/logistica/bateas/ba-1',
+    })
+    expect(await screen.findByRole('button', { name: 'Registrar la salida' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Corregir' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cancelar la batea' })).toBeNull()
   })
 
   it('suma un transporte propio a la lista', async () => {

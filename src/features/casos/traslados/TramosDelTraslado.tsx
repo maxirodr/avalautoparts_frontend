@@ -1,3 +1,4 @@
+import { useEmiteTraslados } from './permisosDeTraslados'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { cuando } from '@/shared/format/cuando'
@@ -21,6 +22,7 @@ type Abierto = { tramo: Tramo; que: Paso | 'corregir' } | 'nuevo' | null
 
 /** El traslado, tramo por tramo: de dónde a dónde, quién lo lleva, cuándo y con qué costo. */
 export function TramosDelTraslado({ traslado, mueve, onDone }: TramosDelTrasladoProps) {
+  const emite = useEmiteTraslados()
   const [abierto, setAbierto] = useState<Abierto>(null)
   const nombre = useNombreDelLugar()
   const vigentes = traslado.tramos.filter(({ cancelado_at }) => cancelado_at === null)
@@ -63,7 +65,7 @@ export function TramosDelTraslado({ traslado, mueve, onDone }: TramosDelTraslado
           </li>
         ))}
       </ol>
-      {mueve && esperaOtroTramo ? (
+      {emite && esperaOtroTramo ? (
         <Button
           onClick={() => {
             setAbierto('nuevo')
@@ -108,6 +110,7 @@ interface AccionesDelTramoProps {
 }
 
 function AccionesDelTramo({ tramo: { salida_at, llegada_at }, onElegir }: AccionesDelTramoProps) {
+  const emite = useEmiteTraslados()
   const boton = (texto: string, que: Paso | 'corregir') => (
     <Button
       onClick={() => {
@@ -121,8 +124,8 @@ function AccionesDelTramo({ tramo: { salida_at, llegada_at }, onElegir }: Accion
     <div className="screen__actions">
       {salida_at === null ? boton('Registrar la salida', 'salida') : null}
       {salida_at !== null && llegada_at === null ? boton('Registrar la llegada', 'llegada') : null}
-      {boton('Corregir', 'corregir')}
-      {salida_at === null ? boton('Cancelar el tramo', 'cancelar') : null}
+      {emite ? boton('Corregir', 'corregir') : null}
+      {emite && salida_at === null ? boton('Cancelar el tramo', 'cancelar') : null}
     </div>
   )
 }

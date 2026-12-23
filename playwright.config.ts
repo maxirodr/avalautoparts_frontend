@@ -16,6 +16,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
     locale: 'es-AR',
+    // La API se simula con page.route; el service worker se prueba aparte (sin-conexion.spec).
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
@@ -26,6 +28,6 @@ export default defineConfig({
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
-    timeout: 180_000,
+    timeout: 600_000,
   },
 })

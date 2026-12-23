@@ -69,5 +69,6 @@ $marcas = app(RegistroMarcasModelos::class);
 $marcas->registrarModelo($marcas->registrarMarca('Marca Ficticia'), 'Modelo Uno');
 app(RegistrarCasoPorIdentificar::class)->registrar((string) Str::uuid(), 'ZZ111ZZ', 'Llegó en grúa sin papeles', null);
 
+require __DIR__.'/datos-predio.php';
 // Un texto de los que trae la importación del sistema actual, por la misma puerta: sin él no sale nada a la compañía.
 app(RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Documentación recibida', 'Hola, recibimos la documentación del vehículo {dominio}.');

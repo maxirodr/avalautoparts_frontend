@@ -1,3 +1,4 @@
+import type { Permission } from '@/app/permissions/permission'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
@@ -43,7 +44,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const abrir = (permisos = ['casos.companias']) => {
+const abrir = (permisos: Permission[] = ['casos.companias']) => {
   renderWithProviders(<CompaniaPage />, {
     perfil: { ...perfilDePrueba, permisos },
     path: '/companias/:uuid',

@@ -16,7 +16,7 @@ import { ContenidoDelRemito } from '../impresiones/ContenidoDelRemito'
 import { CorregirBateaDialog } from './CorregirBateaDialog'
 import { EstadoDeLaBatea } from './EstadoDeLaBatea'
 import { PasoDialog } from './PasoDialog'
-import { useMueveVehiculos } from './permisosDeTraslados'
+import { useEmiteTraslados, useMueveVehiculos } from './permisosDeTraslados'
 import { useBatea, useNombreDelLugar } from './useTraslados'
 import '../casos.css'
 
@@ -40,6 +40,7 @@ export function BateaPage() {
   const batea = useBatea(uuid)
   const nombre = useNombreDelLugar()
   const mueve = useMueveVehiculos()
+  const emite = useEmiteTraslados()
   const [abierto, setAbierto] = useState<Paso | 'corregir' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
 
@@ -80,8 +81,8 @@ export function BateaPage() {
             />
             {mueve && data.estado === 'armada' ? boton('Registrar la salida', 'salida') : null}
             {mueve && data.estado === 'en_viaje' ? boton('Registrar la llegada', 'llegada') : null}
-            {mueve ? boton('Corregir', 'corregir') : null}
-            {mueve && data.estado === 'armada' ? boton('Cancelar la batea', 'cancelar') : null}
+            {emite ? boton('Corregir', 'corregir') : null}
+            {emite && data.estado === 'armada' ? boton('Cancelar la batea', 'cancelar') : null}
           </>
         )
       }

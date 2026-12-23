@@ -10,6 +10,9 @@ const hora = new Intl.DateTimeFormat('es-AR', {
 })
 const fecha = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, dateStyle: 'short' })
 
+/** El día de hoy en Argentina, `AAAA-MM-DD`. */
+export const hoy = (): string => dia.format(new Date())
+
 /** «hoy 08:44», «ayer 18:30» o «6/10/26 08:44», siempre en hora de Argentina. */
 export function cuando(iso: string, ahora: Date = new Date()): string {
   const momento = new Date(iso)

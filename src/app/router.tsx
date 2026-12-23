@@ -3,9 +3,12 @@ import { avisosAppRoutes } from '@/features/avisos/routes'
 import { casosAppRoutes } from '@/features/casos/routes'
 import { casos08Routes } from '@/features/casos08/routes'
 import { parametrosRoutes } from '@/features/parametros/routes'
+import { enviosAppRoutes } from '@/features/envios/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
 import { InicioPage } from '@/features/identidad/inicio/InicioPage'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
+import { predioAppRoutes } from '@/features/predio/routes'
+import { stockAppRoutes } from '@/features/stock/routes'
 import { AppLayout } from '@/shared/layout/AppLayout'
 import { AppHeader } from './layout/AppHeader'
 import { NotFoundPage } from './routes/NotFoundPage'
@@ -34,6 +37,9 @@ export const router = createBrowserRouter(
             ...casosAppRoutes,
             ...casos08Routes,
             ...parametrosRoutes,
+            ...enviosAppRoutes,
+            ...predioAppRoutes,
+            ...stockAppRoutes,
             ...identidadAppRoutes,
             { path: '*', element: <NotFoundPage /> },
           ],

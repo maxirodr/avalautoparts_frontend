@@ -10,7 +10,7 @@ import { ChipDeEstado } from '../componentes/ChipDeEstado'
 import { useCasoAbierto } from '../ficha/useCasoAbierto'
 import { OrdenDeTraslado } from '../impresiones/OrdenDeTraslado'
 import { EmitirTrasladoDialog } from './EmitirTrasladoDialog'
-import { useMueveVehiculos } from './permisosDeTraslados'
+import { useEmiteTraslados, useMueveVehiculos } from './permisosDeTraslados'
 import { TramosDelTraslado } from './TramosDelTraslado'
 import { useNombreDelLugar } from './useTraslados'
 
@@ -20,6 +20,7 @@ const ABIERTOS = ['pedido', 'en_curso']
 export function TrasladosTab() {
   const caso = useCasoAbierto()
   const mueve = useMueveVehiculos()
+  const emite = useEmiteTraslados()
   const nombre = useNombreDelLugar()
   const [emitiendo, setEmitiendo] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -29,7 +30,7 @@ export function TrasladosTab() {
     <div className="screen__main">
       <DondeEsta posicion={caso.posicion} />
       <FormMessage tone="success" message={aviso} />
-      {mueve && caso.estado.valor === 'activo' && sinOrdenAbierta ? (
+      {emite && caso.estado.valor === 'activo' && sinOrdenAbierta ? (
         <div className="screen__actions">
           <Button
             className="button--primary"

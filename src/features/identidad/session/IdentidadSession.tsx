@@ -5,6 +5,7 @@ import { useSessionActions } from '@/app/permissions/SessionActionsContext'
 import { DraftOwnerContext } from '@/shared/forms/draftRef'
 import { ErrorState } from '@/shared/ui/states/ErrorState'
 import { PerfilContext } from './PerfilContext'
+import { recordarPerfil } from './perfilDelEquipo'
 import { perfilQueryOptions } from './perfilQuery'
 
 /**
@@ -18,7 +19,9 @@ export function IdentidadSession({ children }: { children: ReactNode }) {
   const { data: perfil, dataUpdatedAt } = perfilQuery
 
   useEffect(() => {
-    if (perfil !== undefined) signIn(perfil.permisos)
+    if (perfil === undefined) return
+    recordarPerfil(perfil)
+    signIn(perfil.permisos)
   }, [perfil, dataUpdatedAt, signIn])
 
   if (session.status === 'loading' && perfilQuery.isError) {

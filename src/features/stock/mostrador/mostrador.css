@@ -1,0 +1,60 @@
+.buscador {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.buscador input {
+  min-height: var(--touch-target-large);
+  font-size: var(--font-size-lg);
+}
+
+.buscador .button {
+  /* A la altura del campo, debajo de su etiqueta. */
+  margin-top: calc(var(--font-size-md) * var(--line-height-base) + var(--space-1));
+}
+
+.posibles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap-min);
+  align-items: center;
+}
+
+.posibles p {
+  margin: 0;
+}
+
+.mas-filtros summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+}
+
+.pieza-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--color-text);
+}
+
+.pieza-miniatura {
+  display: block;
+  width: 6rem;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+}
+
+@media (max-width: 47.99rem) {
+  .buscador {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buscador .button {
+    margin-top: 0;
+  }
+}

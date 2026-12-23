@@ -15,12 +15,12 @@ import { vehiculoEnUnRenglon } from '../componentes/nombreDelVehiculo'
 import { ArmarBateaDialog } from './ArmarBateaDialog'
 import { EmitirTrasladoDialog } from './EmitirTrasladoDialog'
 import { LugarField } from './LugarField'
-import { useMueveVehiculos } from './permisosDeTraslados'
+import { useEmiteTraslados } from './permisosDeTraslados'
 import { useNombreDelLugar, useVehiculosEnLogistica } from './useTraslados'
 
 /** Dónde está cada vehículo; de acá sale el traslado de uno, o la batea con varios. */
 export function VehiculosTab() {
-  const mueve = useMueveVehiculos()
+  const emite = useEmiteTraslados()
   const [filtros, setFiltros] = useState({ ubicacion: '', page: 1 })
   const [texto, setTexto] = useState('')
   const [elegidos, setElegidos] = useState<readonly VehiculoParado[]>([])
@@ -118,7 +118,7 @@ export function VehiculosTab() {
       ) : (
         <DataTable
           label="Dónde está cada vehículo"
-          columns={mueve ? [...COLUMNAS, ...conAcciones] : COLUMNAS}
+          columns={emite ? [...COLUMNAS, ...conAcciones] : COLUMNAS}
           rows={items}
           rowKey={({ uuid }) => uuid}
         />

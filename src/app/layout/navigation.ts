@@ -1,6 +1,14 @@
 import type { Permission } from '@/app/permissions/permission'
 import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
 import { PERMISOS_QUE_ABREN_EL_08 } from '@/features/casos08/permisosDeCasos08'
+import {
+  RUTA_CAMBIO_DE_LUGAR,
+  RUTA_CONFIGURACION,
+  RUTA_OCUPACION,
+  RUTA_RECEPCION,
+  RUTA_RECEPCIONES,
+} from '@/features/predio/rutasDePredio'
+import { RUTA_DEPOSITOS, RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -33,6 +41,24 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/logistica', label: 'Logística', isVisible: con(...PERMISOS_DE_LOGISTICA) },
   { to: '/pagos', label: 'Pagos', isVisible: con('casos.ver_costos') },
   { to: '/companias', label: 'Compañías', isVisible: con('casos.companias', 'casos.ver') },
+  { to: RUTA_RECEPCION, label: 'Recepción', isVisible: con('predio.recibir') },
+  {
+    to: RUTA_CAMBIO_DE_LUGAR,
+    label: 'Cambiar de lugar',
+    isVisible: con('predio.cambiar_ubicacion'),
+  },
+  { to: RUTA_OCUPACION, label: 'Predio', isVisible: con('predio.planificar') },
+  { to: RUTA_CONFIGURACION, label: 'Zonas y sectores', isVisible: con('predio.configurar') },
+  // Quien planifica la abre desde el predio.
+  { to: RUTA_RECEPCIONES, label: 'Recepciones del día', isVisible: con('casos.crear') },
+  { to: RUTA_STOCK, label: 'Stock', isVisible: con('stock.consultar') },
+  { to: RUTA_SUGERIDAS, label: 'Piezas sugeridas', isVisible: con('stock.confirmar_pieza') },
+  {
+    to: RUTA_DEPOSITOS,
+    label: 'Depósitos',
+    isVisible: ({ permissions }) =>
+      permissions.has('stock.configurar_deposito') || permissions.has('stock.deposito'),
+  },
   { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
   { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },

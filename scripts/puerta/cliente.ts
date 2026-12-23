@@ -35,8 +35,14 @@ export class Cliente {
   put = (camino: string, cuerpo: unknown = {}) => this.pedir('PUT', camino, cuerpo)
   patch = (camino: string, cuerpo: unknown = {}) => this.pedir('PATCH', camino, cuerpo)
   borrar = (camino: string, cuerpo: unknown = {}) => this.pedir('DELETE', camino, cuerpo)
-  /** Con archivos: va como formulario, igual que desde la pantalla. */
-  subir = (camino: string, formulario: FormData) => this.pedir('POST', camino, formulario)
+  /** Un archivo, como lo sube el formulario de la pantalla. */
+  subir = (camino: string, campo: string, archivo: Blob, nombre: string) => {
+    const formulario = new FormData()
+    formulario.append(campo, archivo, nombre)
+    return this.pedir('POST', camino, formulario)
+  }
+  /** Archivos con sus datos, como manda el formulario entero de la pantalla. */
+  subirFormulario = (camino: string, formulario: FormData) => this.pedir('POST', camino, formulario)
 
   async pedir(metodo: string, camino: string, cuerpo?: unknown): Promise<Respuesta> {
     // Sin el token, un 419 taparía la respuesta que se quiere ver.

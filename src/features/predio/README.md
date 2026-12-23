@@ -4,7 +4,7 @@ Recepción, ubicación (predio + zona + sector), fotos, apto / no apto, ocupaci�
 
 - **Documento del sistema:** §6.2 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.3.
 - **Permisos:** strings `predio.<accion>` que define el backend (ej. `predio.ver`). Nunca nombres de rol.
-- **Estado:** vacío (Sprint 0).
+- **Estado:** recepción y cambio de lugar en el celular (con y sin señal), ocupación, recepciones del día, y zonas con sus sectores (Entrega 1).
 
 ## Estructura (crear al necesitarla)
 
@@ -20,4 +20,9 @@ predio/
 
 ## Reglas del módulo
 
-_Se completan con la primera pantalla: qué decide el backend, qué carga es larga (borrador automático), qué se usa en el celular._
+- La recepción se guarda siempre en la cola del equipo (`@/shared/offline/cola`) y de ahí sale; `uuid` nace en el celular y el servidor no duplica. Nunca se llama al `POST` directo desde la pantalla.
+- Si es apto, si el sector está lleno y qué piezas lleva lo decide el servidor. Sin señal se usan los datos guardados (hasta 12 h) y se dice de cuándo son.
+- Lo que el servidor rechaza vuelve por `recepcion/corregir/:envio`, con todo lo cargado.
+- `components/ElegirSector` es el mismo para recibir y para cambiar de lugar.
+- `/recepciones` no lleva `<RequirePermission>`: la abre administración y también quien planifica; lo decide el 403 del servidor.
+- El tope lo controla el servidor. Bajarlo no mueve a nadie: solo deja de ofrecer ese lugar.

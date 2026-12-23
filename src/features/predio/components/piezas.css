@@ -1,0 +1,40 @@
+.marcadas,
+.marcar {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marcadas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-target-min);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.marcar li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.marcar__botones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--touch-gap-min);
+}
+
+.marcar__boton[aria-pressed='true'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-ink-text);
+}
+
+.marcar__boton--esta[aria-pressed='true'] {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
