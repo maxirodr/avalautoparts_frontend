@@ -9,7 +9,7 @@ import { entrar, expect, test } from '../support/test'
 
 probarAccesoDelRol(ROLES.ven, {
   abre: 'Consulta de stock',
-  accesos: ['Consulta de stock'],
+  accesos: ['Consulta de stock', 'Pedir un trámite urgente'],
   menu: ['Inicio', 'Stock', 'Pedir urgente'],
   sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock'), ...SIN_TRAMITES, 'obleas/para-pegar'],
 })

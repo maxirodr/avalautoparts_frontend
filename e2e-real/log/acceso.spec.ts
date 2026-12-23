@@ -8,7 +8,7 @@ import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.log, {
   abre: 'Mi día',
-  accesos: [],
+  accesos: ['Obleas para pegar'],
   menu: ['Inicio', 'Cambiar de lugar', 'Depósitos', 'Obleas para pegar'],
   sinPermiso: [
     ...SIN_PERMISO,
