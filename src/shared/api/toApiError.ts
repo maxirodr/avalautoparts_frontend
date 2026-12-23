@@ -3,6 +3,7 @@ import {
   ConfirmationRequiredError,
   ConflictError,
   ForbiddenError,
+  NotFoundError,
   SessionExpiredError,
   ThrottledError,
   ValidationError,
@@ -43,6 +44,8 @@ export function toApiError(status: number, payload: unknown, headers: Headers): 
       return new SessionExpiredError(status, message, 'acceso' in errors ? message : null)
     case 403:
       return new ForbiddenError(status, message)
+    case 404:
+      return new NotFoundError(status, message)
     case 409:
       if ('confirmacion' in errors) return new ConfirmationRequiredError(status, message)
       return new ConflictError(message, typeof errors.version === 'number' ? errors.version : null)

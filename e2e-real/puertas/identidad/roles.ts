@@ -3,6 +3,7 @@ import type { Escenario, Escenarios } from '../../../scripts/puerta/escenario.ts
 import type { Mundo } from '../../../scripts/puerta/mundo.ts'
 import {
   ADMINISTRADOR,
+  areaLlamada,
   CASO_COMPLICADO,
   matriz,
   matrizSchema,
@@ -26,12 +27,15 @@ export const verMatriz: Escenario = ({ yo }) =>
       respuesta !== undefined && datos(respuesta, matrizSchema).roles.length > 0,
   })
 
-/** Tildarle esos permisos a un rol recién creado, que no es fijo. */
+/** Tildarle esos permisos a un rol recién creado (de esa área, si se la nombra). */
 export const tildar =
-  (elegir: (mundo: Mundo) => Promise<string[]>): Escenario =>
+  (
+    elegir: (mundo: Mundo) => Promise<string[]>,
+    rol: { area?: string; fijo?: boolean } = {},
+  ): Escenario =>
   async ({ yo, mundo, unico }) => {
     const permisos = await elegir(mundo)
-    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}` })
+    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}`, ...rol })
     return {
       hacer: async () => [await yo.put(MATRIZ, { roles: [{ uuid, permisos }] })],
       quedoHecho: async () => (await permisosDe(mundo, uuid)).length > 0,
@@ -39,31 +43,38 @@ export const tildar =
   }
 
 export const crearRol =
-  (basadoEn: (mundo: Mundo, unico: string) => Promise<string[]>): Escenario =>
+  (basadoEn: (mundo: Mundo, unico: string) => Promise<string[]>, area?: string): Escenario =>
   async ({ yo, mundo, unico }) => {
     const nombre = `Rol nuevo ${unico}`
-    const cuerpo = { nombre, basado_en: await basadoEn(mundo, unico) }
+    const delArea = area === undefined ? {} : { area: await areaLlamada(mundo, area) }
+    const cuerpo = { nombre, basado_en: await basadoEn(mundo, unico), ...delArea }
     return {
       hacer: async () => [await yo.post('/identidad/roles', cuerpo)],
       quedoHecho: async () => (await matriz(mundo)).roles.some((rol) => rol.nombre === nombre),
     }
   }
 
-const renombrar =
-  (fijo: boolean): Escenario =>
+export const renombrar =
+  (fijo: boolean, area?: string): Escenario =>
   async ({ yo, mundo, unico }) => {
-    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}`, fijo })
+    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}`, fijo, area })
     const nombre = `Renombrado ${unico}`
+    const pedir = async (id: string) => [await yo.patch(`/identidad/roles/${id}`, { nombre })]
     return {
-      hacer: async () => [await yo.patch(`/identidad/roles/${uuid}`, { nombre })],
+      hacer: () => pedir(uuid),
       quedoHecho: async () => (await rolConUuid(mundo, uuid))?.nombre === nombre,
+      oculto: {
+        id: uuid,
+        con: pedir,
+        foto: () => mundo.enLaBase('select * from roles where uuid = ?', [uuid]),
+      },
     }
   }
 
-const borrar =
-  (fijo: boolean): Escenario =>
+export const borrar =
+  (fijo: boolean, area?: string): Escenario =>
   async ({ yo, mundo, unico }) => {
-    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}`, fijo })
+    const uuid = await rolDescartable(mundo, { nombre: `Rol ${unico}`, fijo, area })
     return {
       hacer: async () => [await yo.borrar(`/identidad/roles/${uuid}`)],
       quedoHecho: async () => (await rolConUuid(mundo, uuid)) === undefined,

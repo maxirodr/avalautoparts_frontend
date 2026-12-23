@@ -13,6 +13,7 @@ import { TextField } from '@/shared/ui/TextField'
 import { useDebounced } from '@/shared/ui/useDebounced'
 import { AdministradoresDeAreaDialog } from '../areas/AdministradoresDeAreaDialog'
 import { RUTA_PERMISOS } from '../session/navegacionDeSesion'
+import { usePerfil } from '../session/PerfilContext'
 import { AltaPersonaDialog } from './AltaPersonaDialog'
 import { CON_ACCESO, FiltroDePersonas, TODAS } from './FiltroDePersonas'
 import { PersonasTabla } from './PersonasTabla'
@@ -33,6 +34,8 @@ export function PersonasPage() {
   const nombraAdministradores = useCan('identidad.delegar')
   const veMatriz = useCan('identidad.roles')
   const configuraCorreo = useCan('avisos.configurar')
+  // Quien solo consulta ve la lista entera, pero no da de alta a nadie.
+  const daDeAlta = usePerfil()?.administra_personas === true
 
   if (personas.isPending) return <LoadingState label="Cargando las personas…" />
   if (personas.isError) {
@@ -71,13 +74,15 @@ export function PersonasPage() {
           {nombraAdministradores ? (
             <Button onClick={abrir('administradores')}>Nombrar un administrador de área</Button>
           ) : null}
-          <Button
-            className="button--primary"
-            disabled={opciones.data === undefined}
-            onClick={abrir('alta')}
-          >
-            Dar de alta una persona
-          </Button>
+          {daDeAlta ? (
+            <Button
+              className="button--primary"
+              disabled={opciones.data === undefined}
+              onClick={abrir('alta')}
+            >
+              Dar de alta una persona
+            </Button>
+          ) : null}
         </>
       }
       side={

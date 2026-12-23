@@ -18,8 +18,9 @@ export interface ApiSuccess<TData> {
  * (validación), `regla` (regla de negocio) o `conflicto` + `version` (409): lo lee `httpClient`.
  */
 export const errorEnvelopeSchema = z.object({
-  message: z.string().optional(),
-  errors: z.record(z.string(), z.unknown()).optional(),
+  message: z.string().nullish(),
+  // El backend manda `errors: null` cuando no hay detalle: sin esto se perdía su mensaje.
+  errors: z.record(z.string(), z.unknown()).nullish(),
 })
 
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>

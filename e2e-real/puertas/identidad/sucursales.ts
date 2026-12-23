@@ -6,7 +6,8 @@ import { conSucursales, otraSesion } from './datos.ts'
 
 const YO = '/identidad/me'
 const perfil = z.object({ sucursal: z.object({ uuid: z.string() }) })
-const lista = z.array(z.object({ nombre: z.string() }))
+// Lista pública de la pantalla de entrar: cada sucursal trae solo su identificador y su nombre.
+const lista = z.object({ data: z.array(z.strictObject({ uuid: z.string(), nombre: z.string() })) })
 const TODAS = ['Centro', 'Ruta', 'Parque Industrial']
 
 export const sucursales: Escenarios = {
@@ -15,7 +16,9 @@ export const sucursales: Escenarios = {
       hacer: async () => [await yo.get('/identidad/sucursales')],
       trajo: ([respuesta]) => {
         if (respuesta === undefined) return false
-        const nombres = datos(respuesta, lista).map(({ nombre }) => nombre)
+        const leida = lista.safeParse(JSON.parse(respuesta.texto))
+        if (!leida.success) return false
+        const nombres = leida.data.data.map(({ nombre }) => nombre)
         return TODAS.every((nombre) => nombres.includes(nombre))
       },
     }),

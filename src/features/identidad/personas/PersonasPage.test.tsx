@@ -45,7 +45,9 @@ describe('PersonasPage', () => {
       ...lecturas,
       [`POST ${RAIZ}`]: ok(fichaDePrueba, 'Se dio de alta a Nueva Persona.'),
     })
-    renderWithProviders(<PersonasPage />, { perfil: perfilDePrueba })
+    renderWithProviders(<PersonasPage />, {
+      perfil: { ...perfilDePrueba, administra_personas: true },
+    })
     await userEvent.click(await screen.findByRole('button', { name: 'Dar de alta una persona' }))
     const ventana = within(screen.getByRole('dialog'))
     await userEvent.click(ventana.getByRole('button', { name: 'Dar de alta' }))
@@ -69,6 +71,13 @@ describe('PersonasPage', () => {
       sucursales: ['suc-ruta', 'suc-centro'],
       roles: ['rol-vendedor'],
     })
+  })
+
+  it('quien solo consulta no ve el alta', async () => {
+    stubApi(lecturas)
+    renderWithProviders(<PersonasPage />, { perfil: perfilDePrueba })
+    expect(await screen.findByRole('link', { name: 'Persona Prueba' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Dar de alta una persona' })).toBeNull()
   })
 
   it('si el servidor dice 403, muestra «sin permiso» y no la pantalla', async () => {

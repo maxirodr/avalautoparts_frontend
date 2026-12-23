@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Contexto, NoSePuede } from './escenario.ts'
 import { permisoDe, type AccionEsperada } from './esperado.ts'
@@ -37,6 +38,8 @@ const falla = (detalle: string): Veredicto => ({ estado: 'falla', detalle })
 
 /** Espera a que la pantalla termine de cargar: antes de eso, "no se ve" no significa nada. */
 async function asentada(page: Page): Promise<void> {
+  // Sin esto, la pantalla que todavía no pidió nada pasa por cargada.
+  await page.waitForLoadState('networkidle', { timeout: ESPERA })
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: ESPERA })
   await expect(
     page.getByRole('status').filter({ hasText: /^(Cargando|Abriendo tu sesión)/ }),
@@ -75,11 +78,42 @@ async function noTieneQueVerla(page: Page, definicion: EnPantalla): Promise<Vere
   }
   const afuera = await page.getByRole('heading', { name: 'Entrar' }).isVisible()
   if (!afuera && pantallaEntera === true && !(await page.getByText(SIN_PERMISO).isVisible())) {
-    return falla('yendo por la dirección, no le dice que no tiene permiso')
+    const muestra = (await page.getByRole('main').innerText()).replaceAll(/\s+/g, ' ').slice(0, 200)
+    return falla(`yendo por la dirección, no le dice que no tiene permiso; muestra: «${muestra}»`)
   }
   return (await seVe(page, definicion))
     ? falla('le aparece en pantalla y no la puede usar')
     : { estado: 'rechazado', detalle: null }
+}
+
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+
+/** Lo que muestra la pantalla, con el id sacado: es lo único que puede cambiar entre las dos. */
+const loQueMuestra = async (page: Page, id: string): Promise<string> =>
+  (await page.getByRole('main').innerText()).replaceAll(id, '<id>')
+
+/**
+ * Lo ajeno pedido por su dirección: no tiene que verse el control y la pantalla tiene que ser la
+ * misma que con un id que no existe, que se abre en la misma celda.
+ */
+async function comoInexistente(
+  page: Page,
+  definicion: EnPantalla,
+  camino: string,
+): Promise<Veredicto> {
+  const id = UUID.exec(camino)?.[0]
+  if (id === undefined) return falla(`la dirección ${camino} no lleva el id de lo ajeno`)
+  const ajeno = await loQueMuestra(page, id)
+  if (await seVe(page, definicion)) return falla('le aparece lo ajeno en pantalla')
+  const otro = randomUUID()
+  await page.goto(`./${camino.replace(id, otro)}`)
+  await asentada(page)
+  const inexistente = await loQueMuestra(page, otro)
+  return ajeno === inexistente
+    ? { estado: 'oculto', detalle: null }
+    : falla(
+        `no se ve igual que un id que no existe: «${ajeno.slice(0, 120)}» contra «${inexistente.slice(0, 120)}»`,
+      )
 }
 
 const enElMenu = (page: Page, entrada: string): Locator =>
@@ -108,13 +142,6 @@ export async function correrPantalla(
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'
     return celda({ estado: 'sin probar', detalle })
   }
-  if (esperado === 'oculto') {
-    // Que no la vea no alcanza: tiene que verse igual que la de un id que no existe.
-    return celda({
-      estado: 'sin probar',
-      detalle: 'falta compararla con la pantalla de un id que no existe',
-    })
-  }
   if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
     return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })
   }
@@ -132,6 +159,7 @@ export async function correrPantalla(
     if (['si', 'regla', 'propio'].includes(esperado)) {
       return celda(await tieneQueVerla(page, definicion))
     }
+    if (esperado === 'oculto') return celda(await comoInexistente(page, definicion, camino))
     const veredicto = await noTieneQueVerla(page, definicion)
     return celda(
       esperado === 'vacio' && veredicto.estado === 'rechazado'

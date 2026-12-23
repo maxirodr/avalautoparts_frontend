@@ -9,6 +9,8 @@ const rolSchema = z.object({
   solo_lectura: z.boolean(),
   externo: z.boolean(),
   activo: z.boolean(),
+  /** Quien mira puede cambiarle los casilleros, el nombre y el estado. */
+  editable: z.boolean(),
   personas: z.number(),
   permisos: z.array(z.string()),
 })
@@ -26,6 +28,10 @@ const permisoSchema = z.object({
 export const matrizSchema = z.object({
   puede_tocar_protegidos: z.boolean(),
   es_administrador_general: z.boolean(),
+  /** Quien mira puede cambiar algo; si no (solo consulta), el panel es para mirar. */
+  puede_editar: z.boolean(),
+  /** Quien mira administra áreas: ve y cambia solo los roles y permisos de las suyas. */
+  por_area: z.boolean(),
   roles: z.array(rolSchema),
   permisos: z.array(permisoSchema),
 })
@@ -51,6 +57,8 @@ export interface RolNuevo {
   externo?: boolean
   /** Dividir: un rol de base. Combinar: varios (el nuevo suma sus permisos). */
   basado_en?: string[]
+  /** El área del rol. Quien administra áreas tiene que elegir una de las suyas. */
+  area?: string
 }
 
 export const crearRol = (rol: RolNuevo) =>
