@@ -70,17 +70,10 @@ export const identidadAppRoutes: RouteObject[] = [
       }
     },
   },
+  // Sin <RequirePermission>: quien administra un área entra sin el casillero (ADR-004 §5).
+  // Lo decide el servidor, y un 403 se muestra como «sin permiso».
   {
     path: 'permisos',
-    lazy: async () => {
-      const { MatrizPage } = await import('./matriz/MatrizPage')
-      return {
-        Component: () => (
-          <RequirePermission permission="identidad.roles">
-            <MatrizPage />
-          </RequirePermission>
-        ),
-      }
-    },
+    lazy: async () => ({ Component: (await import('./matriz/MatrizPage')).MatrizPage }),
   },
 ]

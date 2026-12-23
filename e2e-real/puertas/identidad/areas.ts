@@ -24,7 +24,8 @@ import {
   verOpciones,
   verPersona,
 } from './personas.ts'
-import { crearRol, ponerFranja, tildar, verMatriz } from './roles.ts'
+import { tildarSuRol } from './panelDelArea.ts'
+import { borrar, crearRol, ponerFranja, renombrar, tildar, verMatriz } from './roles.ts'
 
 export const PROPIA = AREA_DEL_ADMINISTRADOR
 export const AJENA = 'Ventas'
@@ -41,6 +42,8 @@ export async function permisoDelArea(mundo: Mundo, area: string): Promise<string
   if (elegido === undefined) throw new Error(`Ningún permiso común es del área ${area}.`)
   return elegido.clave
 }
+
+const delArea = (area: string) => async (mundo: Mundo) => [await permisoDelArea(mundo, area)]
 
 /** Arma el escenario con un permiso de esa área: recién se sabe cuál al correr. */
 const conPermisoDe =
@@ -107,12 +110,18 @@ export const areas: Escenarios = {
   'area-ajuste-a-si-mismo': conPermisoDe(PROPIA, ajustarse),
   'area-ajuste-protegido': ajustar(CASO_COMPLICADO, PROPIA),
   'area-matriz-ver': verMatriz,
-  'area-matriz-propia': tildar(async (mundo) => [await permisoDelArea(mundo, PROPIA)]),
-  'area-matriz-ajena': tildar(async (mundo) => [await permisoDelArea(mundo, AJENA)]),
+  'area-matriz-propia': tildar(delArea(PROPIA), { area: PROPIA }),
+  'area-matriz-ajena': tildar(delArea(AJENA), { area: PROPIA }),
   'area-roles-crear': crearRol(async (mundo, unico) => {
     const permisos = [await permisoDelArea(mundo, PROPIA)]
-    return [await rolDescartable(mundo, { nombre: `Base ${unico}`, permisos })]
-  }),
+    return [await rolDescartable(mundo, { nombre: `Base ${unico}`, permisos, area: PROPIA })]
+  }, PROPIA),
+  'area-rol-editar-propia': renombrar(false, PROPIA),
+  'area-rol-editar-ajena': renombrar(false, AJENA),
+  'area-rol-borrar': borrar(false, PROPIA),
+  'area-matriz-rol-ajeno': tildar(delArea(PROPIA), { area: AJENA }),
+  'area-matriz-rol-fijo': tildar(delArea(PROPIA), { area: PROPIA, fijo: true }),
+  'area-matriz-rol-propio': tildarSuRol((mundo) => permisoDelArea(mundo, PROPIA), PROPIA),
   'area-areas-administradores': nombrarAdministrador(PROPIA),
   'area-franja': ponerFranja,
   'area-actividad': verActividad,

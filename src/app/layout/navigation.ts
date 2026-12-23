@@ -18,6 +18,8 @@ export interface NavAccess {
   permissions: ReadonlySet<Permission>
   /** Administra a otras personas, por casillero o por área (lo dice el servidor). */
   administraPersonas: boolean
+  /** Las pantallas que el servidor le pone en el inicio: incluye las que abre sin casillero. */
+  accesosDeInicio: ReadonlySet<string>
 }
 
 export interface NavEntry {
@@ -66,8 +68,18 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     label: 'Catálogo',
     isVisible: con(...PERMISOS_QUE_VEN_EL_CATALOGO),
   },
-  { to: '/usuarios', label: 'Usuarios', isVisible: (access) => access.administraPersonas },
-  { to: '/permisos', label: 'Permisos', isVisible: con('identidad.roles') },
+  {
+    to: '/usuarios',
+    label: 'Usuarios',
+    // También quien solo consulta: su inicio la trae.
+    isVisible: (access) => access.administraPersonas || access.accesosDeInicio.has('usuarios'),
+  },
+  {
+    to: '/permisos',
+    label: 'Permisos',
+    // Quien administra un área entra al panel sin el casillero (ADR-004 §5): se lo dice su inicio.
+    isVisible: (access) => con('identidad.roles')(access) || access.accesosDeInicio.has('permisos'),
+  },
   { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
   { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },

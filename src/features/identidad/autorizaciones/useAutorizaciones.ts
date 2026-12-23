@@ -36,8 +36,11 @@ export function useResolver(uuid: string) {
   return useMutation({
     mutationFn: ({ respuesta, motivo }: { respuesta: Respuesta; motivo: string }) =>
       resolverAutorizacion(uuid, respuesta, motivo),
-    // También si falla: puede que otra persona ya lo haya resuelto.
-    onSettled: refrescar,
+    // También si falla: puede que otra persona ya lo haya resuelto. Sin esperarlo: si la lista
+    // nueva llega antes, el pedido desaparece de la tabla y su aviso de «hecho» se perdía.
+    onSettled: () => {
+      void refrescar()
+    },
   })
 }
 

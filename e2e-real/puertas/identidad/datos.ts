@@ -84,13 +84,16 @@ interface RolNuevo {
   permisos?: string[]
   fijo?: boolean
   basadoEn?: string
+  /** El área del rol (por nombre). Sin esto, el rol no es de ninguna. */
+  area?: string | undefined
 }
 
 /** Un rol sin personas para una sola celda. */
 export async function rolDescartable(mundo: Mundo, nuevo: RolNuevo): Promise<string> {
-  const { nombre, permisos, fijo, basadoEn } = nuevo
+  const { nombre, permisos, fijo, basadoEn, area } = nuevo
   const base = basadoEn === undefined ? [] : [(await rolLlamado(mundo, basadoEn)).uuid]
-  await preparar(mundo, (s) => s.post('/identidad/roles', { nombre, basado_en: base }))
+  const delArea = area === undefined ? {} : { area: await areaLlamada(mundo, area) }
+  await preparar(mundo, (s) => s.post('/identidad/roles', { nombre, basado_en: base, ...delArea }))
   const { uuid } = await rolLlamado(mundo, nombre)
   if (permisos !== undefined) {
     const roles = [{ uuid, permisos }]

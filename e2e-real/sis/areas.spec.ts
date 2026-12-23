@@ -45,13 +45,15 @@ test(
     await expect(alta.getByLabel('Área').locator('option:checked')).toHaveText('Ventas')
     await expect(alta.getByRole('checkbox', { name: 'Administrador', exact: true })).toHaveCount(0)
 
-    // Y la persona de otra área no la ve ni con la dirección en la mano.
+    // Y la persona de otra área no la ve ni con la dirección en la mano: es como si no existiera.
     await abrirFicha(page, 'Predio de Prueba')
     const ajena = new URL(page.url()).pathname
     await deVentas.goto(ajena)
-    await expect(
-      deVentas.getByRole('heading', { name: 'No tenés permiso para ver esto' }),
-    ).toBeVisible()
+    await expect(deVentas.getByRole('heading', { name: 'No lo encontramos' })).toBeVisible()
+    const comoAjena = await deVentas.getByRole('main').innerText()
+    await deVentas.goto(ajena.replace(/[0-9a-f-]{36}$/, '00000000-0000-4000-8000-000000000000'))
+    await expect(deVentas.getByRole('heading', { name: 'No lo encontramos' })).toBeVisible()
+    expect(await deVentas.getByRole('main').innerText()).toBe(comoAjena)
     await otroNavegador.close()
   },
 )
