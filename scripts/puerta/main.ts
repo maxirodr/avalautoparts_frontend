@@ -16,7 +16,14 @@ import { cargarEsperado, usuariosDe } from './esperado.ts'
 import { guardarInforme } from './guardar.ts'
 import { correrHijo } from './hijo.ts'
 import { correrHistorias, historiasDelModulo } from './historias.ts'
-import { armarInforme, completar, esVerde, totales, type DatosDelInforme } from './informe.ts'
+import {
+  armarInforme,
+  completar,
+  esVerde,
+  respaldarSinPantalla,
+  totales,
+  type DatosDelInforme,
+} from './informe.ts'
 import { lanzarRunner, repartir, SIN_LIMITES } from './reparto.ts'
 import { leerRutas } from './rutas.ts'
 
@@ -141,21 +148,25 @@ async function main(): Promise<number> {
       'Se corrió sobre una base ya usada (PUERTA_REUSAR_BASE): sirve para probar, no para cerrar.',
     )
   }
+  const llamadas = completar(
+    partes.flatMap(({ celdas }) => celdas),
+    conRuta,
+    usuarios,
+  )
   const datos: DatosDelInforme = {
     fecha: new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }),
     commits: { front: commit(frontendDir), backend: commit(backendDir) },
     esperado,
     usuarios,
     huecos,
-    acciones: completar(
-      partes.flatMap(({ celdas }) => celdas),
-      conRuta,
-      usuarios,
-    ),
-    pantallas: completar(
-      partes.flatMap(({ pantallas }) => pantallas),
-      conPantalla,
-      usuarios,
+    acciones: llamadas,
+    pantallas: respaldarSinPantalla(
+      completar(
+        partes.flatMap(({ pantallas }) => pantallas),
+        conPantalla,
+        usuarios,
+      ),
+      llamadas,
     ),
     comprobaciones: partes.flatMap(({ comprobaciones }) => comprobaciones),
     historias,

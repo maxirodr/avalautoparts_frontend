@@ -22,6 +22,11 @@ export interface EnPantalla {
   abre?: (page: Page) => Locator
   /** Por qué hoy no se puede ver un «si». Que no le aparezca a los demás se mira igual. */
   siNoSePuede?: string
+  /**
+   * Usuarios que pueden hacer la llamada pero no tienen ninguna pantalla que la use, con la razón.
+   * Queda «sin pantalla», y vale solo si su llamada directa de la misma acción pasó.
+   */
+  sinPantalla?: Readonly<Record<string, string>>
   /** Se ve sin haber entrado. */
   sinSesion?: boolean
 }
@@ -113,6 +118,10 @@ export async function correrPantalla(
       estado: 'sin probar',
       detalle: 'falta compararla con la pantalla de un id que no existe',
     })
+  }
+  const sinPantalla = definicion.sinPantalla?.[contexto.usuario]
+  if (esperado === 'si' && sinPantalla !== undefined) {
+    return celda({ estado: 'sin pantalla', detalle: sinPantalla })
   }
   if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
     return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })

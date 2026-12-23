@@ -10,6 +10,8 @@ export const ESTADOS = [
   'falla',
   'sin probar',
   'sin definir',
+  // Solo en pantallas: puede leerlo, pero ninguna pantalla suya lo usa. Vale si la llamada pasó.
+  'sin pantalla',
 ] as const
 export type Estado = (typeof ESTADOS)[number]
 

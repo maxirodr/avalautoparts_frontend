@@ -34,6 +34,8 @@ Una sola puerta a la vez en toda la máquina: al arrancar toma el candado `GET_L
 
 Un 404 donde se espera `no` es falla. Tampoco son verdes "sin probar" ni "sin definir".
 
+En las pantallas hay un valor más, **"sin pantalla"**: el usuario puede hacer la llamada pero ninguna pantalla suya la usa. Se declara en la pantalla con `sinPantalla: { usuario: 'razón' }`, y se acepta solo si la llamada directa del mismo usuario y la misma acción quedó en `hizo`; si no, es falla. El informe las cuenta aparte, con la razón.
+
 ## Sumar un módulo
 
 1. **Lo esperado** lo escribe alguien que no miró el código: `docs/qa/puertas/esperado/<modulo>.json`. Si el sistema lo contradice, se informa; no se cambia para que pase.

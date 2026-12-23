@@ -30,6 +30,7 @@ const TEXTO: Record<Estado, string> = {
   falla: '**FALLA**',
   'sin probar': 'sin probar',
   'sin definir': 'sin definir',
+  'sin pantalla': 'sin pantalla',
 }
 const VERDES: Estado[] = [
   'hizo',
@@ -59,14 +60,31 @@ export function completar(
   )
 }
 
+/**
+ * «Sin pantalla» se acepta solo si la llamada directa del mismo usuario y la misma acción hizo lo
+ * que tenía que hacer: si no, es una falla y lo dice.
+ */
+export function respaldarSinPantalla(pantallas: Celda[], acciones: Celda[]): Celda[] {
+  return pantallas.map((celda) => {
+    if (celda.estado !== 'sin pantalla') return celda
+    const llamada = acciones.find((c) => c.accion === celda.accion && c.usuario === celda.usuario)
+    if (llamada?.estado === 'hizo') return celda
+    const vio = llamada === undefined ? 'no se corrió' : TEXTO[llamada.estado].replaceAll('*', '')
+    const detalle = `no tiene pantalla (${celda.detalle ?? 'sin razón'}) y su llamada directa: ${vio}`
+    return { ...celda, estado: 'falla', detalle }
+  })
+}
+
 /** Verde solo si está todo probado, todo bien y nadie quedó con cero celdas. */
 export function esVerde(datos: DatosDelInforme): boolean {
-  const celdas = [...datos.acciones, ...datos.pantallas]
   return (
     datos.huecos.length === 0 &&
     datos.usuarios.length > 0 &&
     datos.usuarios.every((usuario) => datos.acciones.some((celda) => celda.usuario === usuario)) &&
-    celdas.every(({ estado }) => VERDES.includes(estado)) &&
+    datos.acciones.every(({ estado }) => VERDES.includes(estado)) &&
+    respaldarSinPantalla(datos.pantallas, datos.acciones).every(
+      ({ estado }) => VERDES.includes(estado) || estado === 'sin pantalla',
+    ) &&
     [...datos.comprobaciones, ...datos.historias].every(({ estado }) => estado === 'bien')
   )
 }
@@ -156,6 +174,7 @@ export function armarInforme(datos: DatosDelInforme): string {
     ...pendientes(datos, 'falla', 'Fallas'),
     ...pendientes(datos, 'sin probar', 'Sin probar'),
     ...pendientes(datos, 'sin definir', 'Sin definir'),
+    ...pendientes(datos, 'sin pantalla', 'Sin pantalla (la llamada pasó)'),
     ...lista('Comprobaciones', datos.comprobaciones),
     ...lista('Historias', datos.historias),
   ].join('\n')
