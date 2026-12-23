@@ -91,7 +91,7 @@ test(
     await ventana.getByLabel('Qué pasó').selectOption('Se presentó')
     await ventana.getByLabel('Número de trámite').fill('TR-282')
     await ventana.getByLabel('Fecha', { exact: true }).fill(hoy())
-    await ventana.getByLabel('Comprobante (PDF o foto)').setInputFiles(PAPEL)
+    await ventana.getByLabel('Correo del ente (PDF o foto)').setInputFiles(PAPEL)
     await ventana.getByRole('button', { name: 'Guardar' }).click()
     await expect(ventana).toHaveCount(0)
     await expect(page.getByText('Presentada, sin resolver').first()).toBeVisible()
