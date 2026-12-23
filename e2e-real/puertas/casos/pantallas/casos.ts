@@ -1,4 +1,3 @@
-import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { Pantallas } from '../../../../scripts/puerta/pantalla.ts'
 import { porIdentificar, trasladoPedido } from '../datos.ts'
 import { conFoto } from '../foto.ts'
@@ -14,13 +13,10 @@ import {
 } from './comunes.ts'
 
 const BANDEJA = { camino: 'casos', entrada: 'Casos', pantallaEntera: true }
-// Solo lectura puede leer las listas del alta, pero el alta no es suya: ninguna pantalla suya las usa.
-const ALTA = {
-  camino: ({ usuario }: Contexto) =>
-    usuario === 'solo-lectura'
-      ? Promise.reject(new Error('lee la lista, pero la usa solo el alta, que no es suya'))
-      : Promise.resolve('casos/nuevo'),
-  pantallaEntera: true,
+const ALTA = { camino: 'casos/nuevo', pantallaEntera: true }
+// Solo lectura puede leer estas listas, pero la única pantalla que las usa es el alta, que no es suya.
+const SOLO_EN_EL_ALTA = {
+  sinPantalla: { 'solo-lectura': 'la lista la usa solo el alta del caso, que no es suya' },
 }
 const motivo = { motivo: 'Prueba de la puerta' }
 
@@ -29,9 +25,14 @@ export const casos: Pantallas = {
   'store-08': { ...ALTA, control: (page) => page.getByLabel('Tipo de caso') },
   // Las listas se leen en la bandeja: sus filtros.
   opciones: { ...BANDEJA, control: (page) => page.getByLabel('Tipo de caso') },
-  modelos: { ...ALTA, control: (page) => page.getByLabel('Modelo', { exact: true }) },
+  modelos: {
+    ...ALTA,
+    ...SOLO_EN_EL_ALTA,
+    control: (page) => page.getByLabel('Modelo', { exact: true }),
+  },
   'rp-propuesto': {
     ...ALTA,
+    ...SOLO_EN_EL_ALTA,
     control: (page) => page.getByRole('region', { name: 'RP que asigna el sistema' }),
   },
   index: { ...BANDEJA, control: (page) => page.getByRole('table', { name: 'Casos' }) },
