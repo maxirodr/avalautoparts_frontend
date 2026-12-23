@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { datos, type Cliente } from '../../../scripts/puerta/cliente.ts'
 import type { Contexto, Escenario, Escenarios } from '../../../scripts/puerta/escenario.ts'
 import type { Mundo } from '../../../scripts/puerta/mundo.ts'
+import type { NoCuenta } from '../../../scripts/puerta/veredicto.ts'
 import { crearPersona, ponerContrasena } from '../../../scripts/puerta/personas.ts'
 import { ponerleAjuste, sacarleAjuste } from './ajustes.ts'
 import { buscarPersona, uuidDe } from './datos.ts'
@@ -110,6 +111,10 @@ const resolver =
   }
 
 const deOtro = ({ mundo }: Contexto) => pedidoAjeno(mundo)
+/** Hay alguna acción que se pueda dejar sin autorización: con una, la fila vuelve a contar. */
+export const hayOpcional = async (mundo: Mundo) =>
+  (await tiposDe(mundo)).some(({ se_puede_desactivar }) => se_puede_desactivar)
+
 const tiposDe = async (mundo: Mundo) =>
   datos(await (await mundo.como('sistema')).get(`${RAIZ}/tipos`), tipos)
 
@@ -131,6 +136,16 @@ export const autorizaciones: Escenarios = {
   'autorizaciones-tipos-cambiar-opcional': cambiarTipo((uno) => uno.se_puede_desactivar),
 }
 
+/**
+ * Ninguna acción de esta entrega se puede apagar (DH-32). Vuelve sola a la grilla cuando un módulo
+ * declare un manejador con sePuedeDesactivar() = true: se mira en cada corrida.
+ */
+export const SIN_OPCIONAL: NoCuenta = {
+  noCuenta: 'sin acción opcional en esta entrega',
+  porque:
+    'ninguna acción de esta entrega se puede dejar sin autorización (sdr-final.md:168, tests/Modules/Identidad/Feature/AutorizacionesTest.php:271, DH-32)',
+}
+
 /** Prender o apagar que una acción pida autorización: la que se elige, o la que haya. */
 function cambiarTipo(elegir: (tipo: z.infer<typeof tipos>[number]) => boolean): Escenario {
   return async ({ yo, mundo }) => {
@@ -149,11 +164,7 @@ function cambiarTipo(elegir: (tipo: z.infer<typeof tipos>[number]) => boolean): 
       limpiar: async () => {
         if (await cambio()) await poner(await mundo.como('sistema'), requiere)
       },
-      ...(buscado === undefined
-        ? {
-            siNoSePuede: 'todavía no hay ninguna acción a la que se le pueda sacar la autorización',
-          }
-        : {}),
+      ...(buscado === undefined ? { siNoCuenta: SIN_OPCIONAL } : {}),
     }
   }
 }

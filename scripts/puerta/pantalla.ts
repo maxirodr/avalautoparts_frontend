@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Contexto, NoSePuede } from './escenario.ts'
 import { permisoDe, type AccionEsperada } from './esperado.ts'
-import type { Celda, Veredicto } from './veredicto.ts'
+import type { Celda, NoCuenta, Veredicto } from './veredicto.ts'
 
 const ESPERA = 25_000
 const SIN_PERMISO = 'No tenés permiso para ver esto'
@@ -23,6 +23,8 @@ export interface EnPantalla {
   abre?: (page: Page) => Locator
   /** Por qué hoy no se puede ver un «si». Que no le aparezca a los demás se mira igual. */
   siNoSePuede?: string
+  /** Se mira al correr: si el «si» no cuenta en esta entrega, por qué. Los demás se miran igual. */
+  siNoCuenta?: (contexto: Contexto) => Promise<NoCuenta | null>
   /**
    * Usuarios que pueden hacer la llamada pero no tienen ninguna pantalla que la use, con la razón.
    * Queda «sin pantalla», y vale solo si su llamada directa de la misma acción pasó.
@@ -32,12 +34,7 @@ export interface EnPantalla {
   sinSesion?: boolean
 }
 
-/** La pantalla es de otra entrega: la cita del backlog o del SDR que lo dice. */
-export interface DeOtraEntrega {
-  deOtraEntrega: string
-}
-
-export type Pantallas = Record<string, EnPantalla | NoSePuede | DeOtraEntrega>
+export type Pantallas = Record<string, EnPantalla | NoSePuede | NoCuenta>
 
 const mensaje = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error))
@@ -149,8 +146,8 @@ export async function correrPantalla(
   if (esperado === 'sin definir') {
     return celda({ estado: 'sin definir', detalle: accion.nota ?? 'falta que lo definan' })
   }
-  if (definicion !== undefined && 'deOtraEntrega' in definicion) {
-    return celda({ estado: 'de otra entrega', detalle: definicion.deOtraEntrega })
+  if (definicion !== undefined && 'noCuenta' in definicion) {
+    return celda({ estado: definicion.noCuenta, detalle: definicion.porque })
   }
   if (definicion === undefined || 'sinProbar' in definicion) {
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'
@@ -162,6 +159,10 @@ export async function correrPantalla(
   }
   if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
     return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })
+  }
+  const noCuenta = esperado === 'si' ? await definicion.siNoCuenta?.(contexto) : null
+  if (noCuenta !== null && noCuenta !== undefined) {
+    return celda({ estado: noCuenta.noCuenta, detalle: noCuenta.porque })
   }
   let camino: string
   try {

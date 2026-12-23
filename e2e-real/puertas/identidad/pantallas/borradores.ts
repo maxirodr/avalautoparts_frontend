@@ -34,7 +34,8 @@ const sinElAlta = (usuarios: string[]) =>
 /** Retomar y descartar son del mismo formulario: no hay una lista aparte (sdr-final.md:637). */
 export const borradores: Pantallas = {
   'borradores-listar': {
-    deOtraEntrega:
+    noCuenta: 'de otra entrega',
+    porque:
       'ninguna pantalla de la Entrega 1 lista los borradores: el acceso propio llega con ventas (sdr-final.md:264, backlog E3-VEN-05)',
   },
   // Al volver al alta, sigue desde lo último que se guardó (E1-IDE-09 (3), sdr-final.md:637).
@@ -60,7 +61,8 @@ export const borradores: Pantallas = {
     sinPantalla: sinElAlta(['predio', 'multirol']),
   },
   'borrador-guardar-recepcion': {
-    deOtraEntrega:
-      'la Entrega 1 deja el borrador solo en el alta del caso (backlog E1-IDE-09 (3): venta y consulta en la E3); la recepción no lo tiene',
+    noCuenta: 'fuera de esta entrega',
+    porque:
+      'la recepción no tiene borrador en pantalla: la Entrega 1 lo deja solo en el alta del caso (backlog E1-IDE-09 (3)) y ninguna entrega lo suma (DH-31)',
   },
 }

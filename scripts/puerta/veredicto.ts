@@ -1,5 +1,22 @@
 import type { Permiso } from './esperado.ts'
 
+/** Filas que esta entrega no tiene, cada una por su razón: se muestran con la cita y no cuentan. */
+export const NO_CUENTAN = [
+  // Llega con otra entrega del backlog.
+  'de otra entrega',
+  // Ninguna entrega la tiene: la deja afuera el backlog o una decisión (DH-31).
+  'fuera de esta entrega',
+  // Ningún módulo de esta entrega declara una acción opcional (DH-32).
+  'sin acción opcional en esta entrega',
+] as const
+export type EstadoQueNoCuenta = (typeof NO_CUENTAN)[number]
+
+/** Por qué una fila no cuenta, con la cita que lo dice. */
+export interface NoCuenta {
+  noCuenta: EstadoQueNoCuenta
+  porque: string
+}
+
 export const ESTADOS = [
   'hizo',
   'rechazado',
@@ -12,8 +29,8 @@ export const ESTADOS = [
   'sin definir',
   // Solo en pantallas: puede leerlo, pero ninguna pantalla suya lo usa. Vale si la llamada pasó.
   'sin pantalla',
-  // Solo en pantallas: la pantalla llega con otra entrega del backlog, con la cita. No suma ni resta.
-  'de otra entrega',
+  // Lo que esta entrega no tiene, con su cita: no suma ni resta para el verde.
+  ...NO_CUENTAN,
 ] as const
 export type Estado = (typeof ESTADOS)[number]
 

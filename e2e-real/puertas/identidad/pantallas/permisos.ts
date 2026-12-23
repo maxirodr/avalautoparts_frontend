@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.ts'
 import { AREA_DEL_ADMINISTRADOR as PROPIA } from '../../../../scripts/puerta/personas.ts'
-import { pedidoAjeno, pedidoPropio } from '../autorizaciones.ts'
+import { hayOpcional, pedidoAjeno, pedidoPropio, SIN_OPCIONAL } from '../autorizaciones.ts'
 import { rolDescartable } from '../datos.ts'
 import { boton, ventana } from './personas.ts'
 
@@ -166,6 +166,6 @@ export const permisos: Pantallas = {
       page
         .getByRole('checkbox', { name: /^Pedir autorización para/ })
         .and(page.locator(':enabled')),
-    siNoSePuede: 'todavía no hay ninguna acción a la que se le pueda sacar la autorización',
+    siNoCuenta: async ({ mundo }) => ((await hayOpcional(mundo)) ? null : SIN_OPCIONAL),
   },
 }
