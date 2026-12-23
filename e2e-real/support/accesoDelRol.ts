@@ -39,7 +39,12 @@ const PREDIO_Y_STOCK = [
 export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
   PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
 
+/** Las bajas y las obleas: son de administración, y supervisión las mira. */
+export const SIN_TRAMITES = ['tramites', 'tramites/por-definir', 'obleas', 'catalogo-de-piezas']
+
 /** Lo que todo rol tiene que cumplir: entra, ve su menú y nada más, cuida su cuenta y sale. */
+const SOLO_ADENTRO = 'Tus avisos te llegan solo dentro del sistema.'
+
 export function probarAccesoDelRol(
   rol: RolDePrueba,
   { abre, accesos, menu, sinPermiso, historias = {} }: LoQueVe,
@@ -79,7 +84,11 @@ export function probarAccesoDelRol(
       await page.goto('./mi-cuenta')
       const correo = page.getByRole('checkbox', { name: 'Recibir mis avisos también por correo' })
       await expect(correo).toBeEnabled()
-      await expect(correo).not.toBeChecked()
+      // Quien administra los avisos pudo habérselo cambiado en otra prueba de la misma base.
+      if (await correo.isChecked()) {
+        await correo.click()
+        await expect(page.getByText(SOLO_ADENTRO)).toBeVisible()
+      }
       await correo.click()
       await expect(page.getByText('Vas a recibir tus avisos también por correo.')).toBeVisible()
       await page.reload()

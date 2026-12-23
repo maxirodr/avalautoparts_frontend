@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { Perfil } from '@/features/identidad/api/perfilSchema'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi } from '@/test/stubApi'
 import { Campana } from './components/Campana'
@@ -73,6 +74,9 @@ describe('rutaDelOrigen', () => {
     )
     expect(rutaDelOrigen({ tipo: 'persona', uuid: 'p-1' }, administra)).toBe('/usuarios/p-1')
     expect(rutaDelOrigen({ tipo: 'persona', uuid: 'p-1' }, perfilDePrueba)).toBeNull()
+    const gestiona: Perfil = { ...perfilDePrueba, permisos: ['tramites.gestionar'] }
+    expect(rutaDelOrigen({ tipo: 'tramite', uuid: 't-1' }, gestiona)).toBe('/tramites/t-1')
+    expect(rutaDelOrigen({ tipo: 'tramite', uuid: 't-1' }, perfilDePrueba)).toBeNull()
     expect(rutaDelOrigen({ tipo: 'orden', uuid: 'o-1' }, administra)).toBeNull()
     expect(rutaDelOrigen(null, administra)).toBeNull()
   })

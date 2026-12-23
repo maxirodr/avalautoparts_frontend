@@ -6,7 +6,7 @@ import { NoPermissionState } from '@/shared/ui/states/NoPermissionState'
 import { SessionRequiredState } from '@/shared/ui/states/SessionRequiredState'
 
 interface RequirePermissionProps {
-  /** Con una lista, alcanza con cualquiera de ellos (el que la usa o el que solo la mira). */
+  /** Con varios, alcanza con uno. */
   permission: Permission | readonly Permission[]
   children: ReactNode
 }
@@ -21,12 +21,15 @@ export function RequirePermission({ permission, children }: RequirePermissionPro
     case 'anonymous':
       return <SessionRequiredState />
     case 'authenticated':
-      return (typeof permission === 'string' ? [permission] : permission).some((una) =>
-        session.permissions.has(una),
-      ) ? (
-        children
-      ) : (
-        <NoPermissionState />
-      )
+      return tieneAlguno(session.permissions, permission) ? children : <NoPermissionState />
   }
+}
+
+function tieneAlguno(
+  permisos: ReadonlySet<Permission>,
+  pedido: Permission | readonly Permission[],
+): boolean {
+  return typeof pedido === 'string'
+    ? permisos.has(pedido)
+    : pedido.some((permiso) => permisos.has(permiso))
 }

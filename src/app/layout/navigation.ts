@@ -1,5 +1,10 @@
 import type { Permission } from '@/app/permissions/permission'
 import {
+  PERMISOS_QUE_VEN_EL_CATALOGO,
+  PERMISOS_QUE_VEN_OBLEAS,
+  PERMISOS_QUE_VEN_TRAMITES,
+} from '@/features/tramites/permisosDeTramites'
+import {
   RUTA_CAMBIO_DE_LUGAR,
   RUTA_CONFIGURACION,
   RUTA_OCUPACION,
@@ -26,7 +31,7 @@ export interface NavEntry {
 const siempre = () => true
 /** Con varios, alcanza con cualquiera: el que hace la tarea o el que solo la mira. */
 const con =
-  (...alguno: Permission[]) =>
+  (...alguno: readonly Permission[]) =>
   ({ permissions }: NavAccess) =>
     alguno.some((permission) => permissions.has(permission))
 
@@ -60,6 +65,19 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     to: RUTA_DEPOSITOS,
     label: 'Depósitos',
     isVisible: con('stock.configurar_deposito', 'stock.deposito', 'stock.consultar_todo'),
+  },
+  { to: '/tramites', label: 'Trámites', isVisible: con(...PERMISOS_QUE_VEN_TRAMITES) },
+  {
+    to: '/tramites/pedir-urgente',
+    label: 'Pedir urgente',
+    isVisible: con('tramites.pedir_urgente'),
+  },
+  { to: '/obleas', label: 'Obleas', isVisible: con(...PERMISOS_QUE_VEN_OBLEAS) },
+  { to: '/obleas/para-pegar', label: 'Obleas para pegar', isVisible: con('stock.pegar_oblea') },
+  {
+    to: '/catalogo-de-piezas',
+    label: 'Catálogo',
+    isVisible: con(...PERMISOS_QUE_VEN_EL_CATALOGO),
   },
   {
     to: '/usuarios',

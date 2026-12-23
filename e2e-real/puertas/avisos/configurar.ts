@@ -37,19 +37,22 @@ const verSuscripcion =
         respuesta !== undefined && suscripcion.safeParse(datos(respuesta, z.unknown())).success,
     })
 
+/** Lee y deja como estaba quien configura ese aviso: sin su permiso, el escenario no se puede armar. */
 const cambiarSuscripcion =
-  (tipo: string): Escenario =>
+  (tipo: string, quienConfigura: string): Escenario =>
   async (contexto) => {
     const { yo, mundo } = contexto
     const { uuid } = await persona(contexto)
     const ruta = `/avisos/suscripciones/${tipo}`
     const leer = async () =>
-      comoEstaba(datos(await (await mundo.como('sistema')).get(ruta), suscripcion))
+      comoEstaba(datos(await (await mundo.como(quienConfigura)).get(ruta), suscripcion))
     const antes = await leer()
     return {
       hacer: async () => [await yo.put(ruta, { ...antes, personas: [...antes.personas, uuid] })],
       quedoHecho: async () => (await leer()).personas.includes(uuid),
-      limpiar: () => preparar(mundo, (s) => s.put(ruta, antes)),
+      limpiar: async () => {
+        datos(await (await mundo.como(quienConfigura)).put(ruta, antes), z.unknown())
+      },
     }
   }
 
@@ -84,9 +87,10 @@ export const configurar: Escenarios = {
     }
   },
   'suscripcion-horario-ver': verSuscripcion('fuera_de_horario'),
-  'suscripcion-horario-cambiar': cambiarSuscripcion('fuera_de_horario'),
+  'suscripcion-horario-cambiar': cambiarSuscripcion('fuera_de_horario', 'sistema'),
   'suscripcion-facturas-ver': verSuscripcion('factura_faltante'),
-  'suscripcion-facturas-cambiar': cambiarSuscripcion('factura_faltante'),
+  // H-ADM-25: la configura Administración, con casos.pagos.
+  'suscripcion-facturas-cambiar': cambiarSuscripcion('factura_faltante', 'administracion'),
   'plantillas-ver': ({ yo }) =>
     Promise.resolve({
       hacer: async () => [await yo.get('/avisos/plantillas')],

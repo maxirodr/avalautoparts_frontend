@@ -3,7 +3,7 @@ import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.sup, {
   abre: 'El predio hoy',
-  accesos: ['Ocupación del predio', 'Consulta de stock', 'Registro de actividad'],
+  accesos: ['Ocupación del predio', 'Bajas en trámite', 'Stock de obleas', 'Consulta de stock'],
   menu: [
     'Inicio',
     'Predio',
@@ -11,6 +11,8 @@ probarAccesoDelRol(ROLES.sup, {
     'Recepciones del día',
     'Stock',
     'Depósitos',
+    'Trámites',
+    'Obleas',
     'Actividad',
   ],
   sinPermiso: [
@@ -18,6 +20,7 @@ probarAccesoDelRol(ROLES.sup, {
     'permisos',
     'horarios-de-acceso',
     'textos-de-los-avisos',
+    'catalogo-de-piezas',
     ...predioYStockSalvo('predio', 'predio/zonas', 'recepciones', 'stock', 'stock/depositos'),
   ],
 })

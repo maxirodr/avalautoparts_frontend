@@ -1,4 +1,6 @@
 import type { Perfil } from '@/features/identidad/api/perfilSchema'
+import { PERMISOS_QUE_VEN_TRAMITES } from '@/features/tramites/permisosDeTramites'
+import { rutaDelTramite } from '@/features/tramites/rutasDeTramites'
 
 type Destino = (uuid: string, perfil: Perfil | null) => string | null
 
@@ -10,6 +12,14 @@ const DESTINOS: ReadonlyMap<string, Destino> = new Map<string, Destino>([
   ['autorizacion', (uuid) => `/autorizaciones/${uuid}`],
   // Un aviso sobre otra persona le puede llegar a quien no la administra: ahí no hay a dónde ir.
   ['persona', (uuid, perfil) => (perfil?.administra_personas ? `/usuarios/${uuid}` : null)],
+  // Al vendedor que lo pidió urgente le llega el aviso, pero el trámite lo ve administración.
+  [
+    'tramite',
+    (uuid, perfil) =>
+      PERMISOS_QUE_VEN_TRAMITES.some((permiso) => perfil?.permisos.includes(permiso))
+        ? rutaDelTramite(uuid)
+        : null,
+  ],
 ])
 
 export function rutaDelOrigen(

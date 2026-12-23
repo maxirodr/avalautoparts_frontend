@@ -38,6 +38,20 @@ const volverALaDeSiempre = async ({ mundo, usuario }: Contexto) => {
   mundo.olvidar(usuario)
 }
 
+/** La deja como estaba por el mismo camino, Mi cuenta: el enlace queda para las filas que lo prueban. */
+async function volverDesdeMiCuenta(contexto: Contexto, nueva: string): Promise<void> {
+  const { mundo, usuario } = contexto
+  const cliente = mundo.anonimo()
+  if (!salioBien(await mundo.entrar(cliente, usuario, nueva))) {
+    // No la cambió, o no puede entrar a Mi cuenta (fuera de horario): la de siempre por el enlace.
+    if (!(await leSirve(mundo, usuario, mundo.password))) await volverALaDeSiempre(contexto)
+    return
+  }
+  const cuerpo = { actual: nueva, password: mundo.password, password_confirmation: mundo.password }
+  datos(await cliente.put('/identidad/mi-cuenta/contrasena', cuerpo), z.unknown())
+  mundo.olvidar(usuario)
+}
+
 /** Con la contraseña mal, la respuesta es la misma para todos y para alguien que no existe. */
 const noDelataQuienExiste = (mundo: Mundo) => async (respuestas: Respuesta[]) => {
   const inventado = await mundo.entrar(mundo.anonimo(), 'nadie-con-este-nombre', MALA)
@@ -160,7 +174,7 @@ export const entrar: Escenarios = {
     return {
       hacer: async () => [await cliente.put('/identidad/mi-cuenta/contrasena', cuerpo)],
       quedoHecho: () => leSirve(mundo, usuario, nueva),
-      limpiar: () => volverALaDeSiempre(contexto),
+      limpiar: () => volverDesdeMiCuenta(contexto, nueva),
     }
   },
   'cerrar-otras-sesiones': async (contexto) => {

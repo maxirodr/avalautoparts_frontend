@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
@@ -5,7 +6,7 @@ import { Dialog } from '@/shared/ui/Dialog'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
 import type { RolDeMatriz } from './matrizApi'
-import { areaElegida, areaFaltante, type AreaQueAdministra } from './areaDelRol'
+import { areaElegida, areaFaltante, useAreaUnica, type AreaQueAdministra } from './areaDelRol'
 import { AreaDelRolField } from './AreaDelRolField'
 import { rolCombinadoSchema } from './rolSchemas'
 import { useCrearRol } from './useMatriz'
@@ -23,6 +24,14 @@ export function CombinarRolesDialog({ roles, areas, onClose, onDone }: CombinarR
   const form = useZodForm(rolCombinadoSchema, {
     defaultValues: { nombre: '', area: areaElegida(areas), basado_en: [] },
   })
+  const { setValue } = form
+  const elegirArea = useCallback(
+    (uuid: string) => {
+      setValue('area', uuid)
+    },
+    [setValue],
+  )
+  useAreaUnica(areas, form.watch('area'), elegirArea)
   const { errors } = form.formState
   const crear = useCrearRol()
   const onSubmit = form.handleSubmit(({ area, ...values }) => {

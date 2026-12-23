@@ -11,6 +11,12 @@ export interface Respuesta {
   tipo: string
 }
 
+export interface Archivo {
+  nombre: string
+  tipo: string
+  contenido: Buffer
+}
+
 export interface Origen {
   /** Donde escucha el backend. */
   backend: string
@@ -39,6 +45,15 @@ export class Cliente {
   subir = (camino: string, campo: string, archivo: Blob, nombre: string) => {
     const formulario = new FormData()
     formulario.append(campo, archivo, nombre)
+    return this.pedir('POST', camino, formulario)
+  }
+
+  /** Un formulario con un archivo, como lo manda la pantalla al subir un papel. */
+  subirFormulario = (camino: string, campos: Record<string, string>, archivo: Archivo) => {
+    const formulario = new FormData()
+    for (const [clave, valor] of Object.entries(campos)) formulario.append(clave, valor)
+    const contenido = new Blob([new Uint8Array(archivo.contenido)], { type: archivo.tipo })
+    formulario.append('archivo', contenido, archivo.nombre)
     return this.pedir('POST', camino, formulario)
   }
 

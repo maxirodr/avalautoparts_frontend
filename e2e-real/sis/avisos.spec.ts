@@ -6,12 +6,18 @@ test('activa los avisos por correo de otra persona', { tag: '@H-SIS-09' }, async
   await enElMenu(page, 'Usuarios').click()
   await page.getByRole('link', { name: 'Avisos por correo' }).click()
   const correo = page.getByRole('checkbox', { name: 'Avisos por correo para Buscador de Prueba' })
-  await expect(correo).not.toBeChecked()
+  // Otra historia de la misma base pudo haberlo cambiado: se prueba el cambio desde como esté.
+  await expect(correo).toBeEnabled()
+  const antes = await correo.isChecked()
   await correo.click()
 
   await expect(page.getByText('Se guardó la preferencia de correo.')).toBeVisible()
   await page.reload()
-  await expect(correo).toBeChecked()
+  await expect(correo).toBeChecked({ checked: !antes })
+
+  await correo.click()
+  await expect(page.getByText('Se guardó la preferencia de correo.')).toBeVisible()
+  await expect(correo).toBeChecked({ checked: antes })
 })
 
 test('cambia el texto de un aviso y el cambio queda', async ({ page }) => {
