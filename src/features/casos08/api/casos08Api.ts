@@ -94,7 +94,7 @@ export const expedienteSchema = z.object({
   venta: z.object({ comprador: texto, fecha: z.string(), comprobante: texto }).nullable(),
   denuncia_requerida: z.boolean().nullable(),
   denuncia: z.object({ fecha: z.string(), comprobante: texto }).nullable(),
-  vuelve_a_la_baja: z.object({ cuando: z.string(), motivo: texto }).nullable(),
+  vuelve_a_la_baja: z.object({ cuando: z.string(), motivo: texto, quien: texto }).nullable(),
   cerrado_at: texto,
   transferencias: z.array(
     registro.omit({ comprobante: true }).extend({ tipo: opcion, comprador: texto, titulo: texto }),

@@ -34,6 +34,7 @@ export function DatosDelExpediente({ expediente, onCambiar }: DatosDelExpediente
       {vuelve_a_la_baja === null ? null : (
         <p>
           <strong>Volvió al circuito de baja el {fecha(vuelve_a_la_baja.cuando)}.</strong>{' '}
+          {vuelve_a_la_baja.quien === null ? null : `Lo decidió ${vuelve_a_la_baja.quien}. `}
           {vuelve_a_la_baja.motivo}
         </p>
       )}

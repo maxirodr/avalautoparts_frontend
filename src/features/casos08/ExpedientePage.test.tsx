@@ -93,4 +93,16 @@ describe('ExpedientePage', () => {
     expect(screen.queryByRole('button', { name: 'Registrar la venta' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Cargar los datos' })).toBeNull()
   })
+
+  it('dice cuándo volvió a la baja, quién lo decidió y por qué', async () => {
+    const vuelve = {
+      cuando: '2026-12-22T10:00:00-03:00',
+      motivo: 'La deuda supera el valor',
+      quien: 'Supervisión Ficticia',
+    }
+    abrir(['casos08.consultar'], { vuelve_a_la_baja: vuelve })
+    expect(
+      await screen.findByText(/Lo decidió Supervisión Ficticia\. La deuda supera el valor/),
+    ).toBeVisible()
+  })
 })

@@ -25,6 +25,7 @@ test(
     await expect(ventana).toHaveCount(0)
     await expect(page.getByText(/^Volvió al circuito de baja el /)).toBeVisible()
     await expect(page.getByText('La compra resultó antieconómica')).toBeVisible()
+    await expect(page.getByText(/Lo decidió Supervisión de Prueba\./)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Vuelve a la baja' })).toHaveCount(0)
   },
 )
