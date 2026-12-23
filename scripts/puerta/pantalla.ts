@@ -32,7 +32,12 @@ export interface EnPantalla {
   sinSesion?: boolean
 }
 
-export type Pantallas = Record<string, EnPantalla | NoSePuede>
+/** La pantalla es de otra entrega: la cita del backlog o del SDR que lo dice. */
+export interface DeOtraEntrega {
+  deOtraEntrega: string
+}
+
+export type Pantallas = Record<string, EnPantalla | NoSePuede | DeOtraEntrega>
 
 const mensaje = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error))
@@ -131,7 +136,7 @@ const enElMenu = (page: Page, entrada: string): Locator =>
 export async function correrPantalla(
   accion: AccionEsperada,
   contexto: Contexto,
-  definicion: EnPantalla | NoSePuede | undefined,
+  definicion: Pantallas[string] | undefined,
   page: Page,
 ): Promise<Celda> {
   const esperado = permisoDe(accion, contexto.usuario)
@@ -143,6 +148,9 @@ export async function correrPantalla(
   })
   if (esperado === 'sin definir') {
     return celda({ estado: 'sin definir', detalle: accion.nota ?? 'falta que lo definan' })
+  }
+  if (definicion !== undefined && 'deOtraEntrega' in definicion) {
+    return celda({ estado: 'de otra entrega', detalle: definicion.deOtraEntrega })
   }
   if (definicion === undefined || 'sinProbar' in definicion) {
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'

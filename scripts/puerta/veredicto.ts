@@ -12,6 +12,8 @@ export const ESTADOS = [
   'sin definir',
   // Solo en pantallas: puede leerlo, pero ninguna pantalla suya lo usa. Vale si la llamada pasó.
   'sin pantalla',
+  // Solo en pantallas: la pantalla llega con otra entrega del backlog, con la cita. No suma ni resta.
+  'de otra entrega',
 ] as const
 export type Estado = (typeof ESTADOS)[number]
 

@@ -108,6 +108,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     isVisible: con('parametros.editar', 'identidad.consultar'),
   },
   {
+    to: '/palabras-de-los-estados',
+    label: 'Palabras de los estados',
+    isVisible: con('parametros.editar', 'identidad.consultar'),
+  },
+  {
     to: '/textos-de-los-avisos',
     label: 'Textos de avisos',
     isVisible: con('parametros.editar', 'avisos.consultar'),

@@ -32,6 +32,7 @@ const TEXTO: Record<Estado, string> = {
   'sin probar': 'sin probar',
   'sin definir': 'sin definir',
   'sin pantalla': 'sin pantalla',
+  'de otra entrega': 'de otra entrega',
 }
 const VERDES: Estado[] = [
   'hizo',
@@ -84,7 +85,8 @@ export function esVerde(datos: DatosDelInforme): boolean {
     datos.usuarios.every((usuario) => datos.acciones.some((celda) => celda.usuario === usuario)) &&
     datos.acciones.every(({ estado }) => VERDES.includes(estado)) &&
     respaldarSinPantalla(datos.pantallas, datos.acciones).every(
-      ({ estado }) => VERDES.includes(estado) || estado === 'sin pantalla',
+      ({ estado }) =>
+        VERDES.includes(estado) || estado === 'sin pantalla' || estado === 'de otra entrega',
     ) &&
     datos.comprobaciones.every(({ estado }) => estado === 'bien') &&
     datos.historias.every(({ estado }) => estado === 'bien' || estado === 'de otra entrega')
