@@ -4,7 +4,8 @@ import { ESTADOS, type Celda, type Estado } from './veredicto.ts'
 /** Algo más que la grilla: un hecho a favor o en contra (la sesión que se corta, una historia). */
 export interface Comprobacion {
   que: string
-  estado: 'bien' | 'falla' | 'sin probar'
+  /** «de otra entrega»: solo historias, según el backlog; no suma ni resta. */
+  estado: 'bien' | 'falla' | 'sin probar' | 'de otra entrega'
   detalle: string | null
 }
 
@@ -85,7 +86,8 @@ export function esVerde(datos: DatosDelInforme): boolean {
     respaldarSinPantalla(datos.pantallas, datos.acciones).every(
       ({ estado }) => VERDES.includes(estado) || estado === 'sin pantalla',
     ) &&
-    [...datos.comprobaciones, ...datos.historias].every(({ estado }) => estado === 'bien')
+    datos.comprobaciones.every(({ estado }) => estado === 'bien') &&
+    datos.historias.every(({ estado }) => estado === 'bien' || estado === 'de otra entrega')
   )
 }
 
@@ -176,6 +178,13 @@ export function armarInforme(datos: DatosDelInforme): string {
     ...pendientes(datos, 'sin definir', 'Sin definir'),
     ...pendientes(datos, 'sin pantalla', 'Sin pantalla (la llamada pasó)'),
     ...lista('Comprobaciones', datos.comprobaciones),
-    ...lista('Historias', datos.historias),
+    ...lista(
+      'Historias',
+      datos.historias.filter(({ estado }) => estado !== 'de otra entrega'),
+    ),
+    ...lista(
+      'Historias de otra entrega (no cuentan)',
+      datos.historias.filter(({ estado }) => estado === 'de otra entrega'),
+    ),
   ].join('\n')
 }

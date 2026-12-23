@@ -2,6 +2,7 @@ import type { ChildProcess } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
+import { deOtraEntrega, entregasDelBacklog, type EntregaDeLaHistoria } from './entregas.ts'
 import { DUENO_DE_LA_HISTORIA, SIN_PRUEBA_POSIBLE } from './historiasDeclaradas.ts'
 import { correrHijo } from './hijo.ts'
 import type { Comprobacion } from './informe.ts'
@@ -15,6 +16,10 @@ export interface Historia {
   modulo: string | null
   /** Por qué la cierra otro módulo que el de su lista, si es así. */
   porque?: string
+  /** La entrega según el backlog. */
+  entrega?: EntregaDeLaHistoria
+  /** Hay backlog y no la nombra: cuenta igual, y el informe lo dice. */
+  sinBacklog?: true
 }
 
 export function leerHistorias(markdown: string): Historia[] {
@@ -34,11 +39,42 @@ export function leerHistorias(markdown: string): Historia[] {
   })
 }
 
+/** Las historias que cierra el módulo, con su entrega según el backlog (`../backlog.md`). */
 export function historiasDelModulo(carpeta: string, modulo: string): Historia[] {
+  const backlog = resolve(carpeta, '..', 'backlog.md')
+  const entregas = existsSync(backlog)
+    ? entregasDelBacklog(readFileSync(backlog, 'utf8'))
+    : new Map<string, EntregaDeLaHistoria>()
   return readdirSync(carpeta)
     .filter((archivo) => archivo.endsWith('.md'))
     .flatMap((archivo) => leerHistorias(readFileSync(resolve(carpeta, archivo), 'utf8')))
     .filter((historia) => historia.modulo === modulo)
+    .map((historia) => {
+      const entrega = entregas.get(historia.id)
+      if (entrega !== undefined) return { ...historia, entrega }
+      return entregas.size === 0 ? historia : { ...historia, sinBacklog: true as const }
+    })
+}
+
+const nombreDe = ({ id, titulo, porque, sinBacklog }: Historia): string => {
+  const notas = [
+    porque,
+    sinBacklog === true ? 'no figura en el backlog: cuenta igual' : null,
+  ].filter((nota) => nota != null)
+  return notas.length === 0 ? `${id} · ${titulo}` : `${id} · ${titulo} (${notas.join('; ')})`
+}
+
+/** Las de otra entrega no se corren: quedan aparte, con la cita del backlog. */
+export function separarPorEntrega(historias: Historia[]): {
+  propias: Historia[]
+  ajenas: Comprobacion[]
+} {
+  const ajenas = historias.flatMap((historia): Comprobacion[] => {
+    const detalle = deOtraEntrega(historia.entrega)
+    return detalle === null ? [] : [{ que: nombreDe(historia), estado: 'de otra entrega', detalle }]
+  })
+  const propias = historias.filter(({ entrega }) => deOtraEntrega(entrega) === null)
+  return { propias, ajenas }
 }
 
 const pruebaSchema = z.object({
@@ -66,8 +102,9 @@ const pruebasDe = (grupo: Grupo): Prueba[] => [
 /** Cada historia con lo que dieron sus pruebas. Sin prueba, o con una salteada, no está probada. */
 export function juzgarHistorias(historias: Historia[], reporte: unknown): Comprobacion[] {
   const pruebas = pruebasDe(grupoSchema.parse(reporte))
-  return historias.map(({ id, titulo, porque }) => {
-    const que = porque === undefined ? `${id} · ${titulo}` : `${id} · ${titulo} (${porque})`
+  return historias.map((historia) => {
+    const { id } = historia
+    const que = nombreDe(historia)
     const imposible = SIN_PRUEBA_POSIBLE[id]
     if (imposible !== undefined) return { que, estado: 'sin probar', detalle: imposible }
     const suyas = pruebas.filter(({ tags }) => tags.includes(id))
@@ -85,7 +122,7 @@ export function juzgarHistorias(historias: Historia[], reporte: unknown): Compro
 }
 
 const sinCorrer = (historias: Historia[], detalle: string): Comprobacion[] =>
-  historias.map(({ id, titulo }) => ({ que: `${id} · ${titulo}`, estado: 'sin probar', detalle }))
+  historias.map((historia) => ({ que: nombreDe(historia), estado: 'sin probar', detalle }))
 
 interface TrabajoDeHistorias {
   modulo: string
@@ -96,12 +133,13 @@ interface TrabajoDeHistorias {
 
 /** Corre las pruebas de e2e-real marcadas con las historias del módulo, sobre una base nueva. */
 export async function correrHistorias(
-  { modulo, historias, trabajo, pedidas }: TrabajoDeHistorias,
+  { modulo, historias: todas, trabajo, pedidas }: TrabajoDeHistorias,
   enMarcha: Set<ChildProcess>,
   decir: (texto: string) => void,
 ): Promise<Comprobacion[]> {
-  if (historias.length === 0) return []
-  if (!pedidas) return sinCorrer(historias, 'no se pidió correrla')
+  const { propias: historias, ajenas } = separarPorEntrega(todas)
+  if (historias.length === 0) return ajenas
+  if (!pedidas) return [...sinCorrer(historias, 'no se pidió correrla'), ...ajenas]
   const reporte = resolve(trabajo, 'historias.json')
   const bitacora = resolve(trabajo, 'historias.log')
   rmSync(reporte, { force: true })
@@ -117,6 +155,8 @@ export async function correrHistorias(
     bitacora,
     enMarcha,
   })
-  if (!existsSync(reporte)) return sinCorrer(historias, `no se pudo correr: ver ${bitacora}`)
-  return juzgarHistorias(historias, JSON.parse(readFileSync(reporte, 'utf8')))
+  if (!existsSync(reporte)) {
+    return [...sinCorrer(historias, `no se pudo correr: ver ${bitacora}`), ...ajenas]
+  }
+  return [...juzgarHistorias(historias, JSON.parse(readFileSync(reporte, 'utf8'))), ...ajenas]
 }

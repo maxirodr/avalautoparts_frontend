@@ -190,8 +190,9 @@ async function main(): Promise<number> {
 
   decir(`Llamadas directas — ${totales(datos.acciones)}`)
   decir(`Pantallas — ${totales(datos.pantallas)}`)
+  const ajenas = historias.filter(({ estado }) => estado === 'de otra entrega').length
   const bien = historias.filter(({ estado }) => estado === 'bien').length
-  decir(`Historias — ${bien} de ${historias.length} bien`)
+  decir(`Historias — ${bien} de ${historias.length - ajenas} bien · ${ajenas} de otra entrega`)
   for (const informe of informes) decir(`Informe: ${informe}`)
   decir(esVerde(datos) ? 'La puerta PASÓ.' : 'La puerta NO PASÓ.')
   return esVerde(datos) ? 0 : 1

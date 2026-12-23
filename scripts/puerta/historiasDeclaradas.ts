@@ -3,6 +3,9 @@
  * coordina; cada entrada sale en el informe con su porqué.
  */
 
+/** La entrega que se está construyendo: las historias de otra, según el backlog, quedan aparte. */
+export const ENTREGA_EN_CONSTRUCCION = 1
+
 /** Quién la cierra: el dueño de la pantalla de destino. Adónde abre cada persona lo decide identidad. */
 export const DUENO_DE_LA_HISTORIA: Readonly<Record<string, { modulo: string; porque: string }>> = {
   'H-BUS-10': { modulo: 'identidad', porque: 'adónde abre lo decide /identidad/inicio' },
