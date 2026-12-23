@@ -48,7 +48,25 @@ export const logistica: Pantallas = {
       await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
       return 'logistica/traslados'
     },
-    control: (page) => page.getByRole('heading', { name: /^Orden de traslado \d+$/ }),
+    control: (page) => page.getByRole('heading', { name: /Orden \d+$/ }),
+  },
+  // Los choferes registran la salida y la llegada en los traslados en curso: no abren la ficha del caso.
+  'tramos-salida': {
+    camino: async (contexto) => {
+      await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
+      return 'logistica/traslados'
+    },
+    control: boton('Registrar la salida'),
+    abre: ventana(/^Salió /),
+  },
+  'tramos-llegada': {
+    camino: async (contexto) => {
+      const { tramo } = await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
+      await comoAdministracion(contexto, (a) => a.post(`/casos/tramos/${tramo}/salida`))
+      return 'logistica/traslados'
+    },
+    control: boton('Registrar la llegada'),
+    abre: ventana(/^Llegó /),
   },
   'traslados-show': {
     ...LOGISTICA,
@@ -56,7 +74,7 @@ export const logistica: Pantallas = {
       await conTraslado(contexto, await casoNuevo(contexto.mundo, contexto.unico))
       return 'logistica/traslados'
     },
-    control: (page) => page.getByRole('heading', { name: /^Orden de traslado \d+$/ }),
+    control: (page) => page.getByRole('heading', { name: /Orden \d+$/ }),
   },
   'bateas-index': {
     ...LOGISTICA,

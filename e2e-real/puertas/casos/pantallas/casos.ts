@@ -1,3 +1,4 @@
+import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { Pantallas } from '../../../../scripts/puerta/pantalla.ts'
 import { porIdentificar, trasladoPedido } from '../datos.ts'
 import { conFoto } from '../foto.ts'
@@ -13,7 +14,14 @@ import {
 } from './comunes.ts'
 
 const BANDEJA = { camino: 'casos', entrada: 'Casos', pantallaEntera: true }
-const ALTA = { camino: 'casos/nuevo', pantallaEntera: true }
+// Solo lectura puede leer las listas del alta, pero el alta no es suya: ninguna pantalla suya las usa.
+const ALTA = {
+  camino: ({ usuario }: Contexto) =>
+    usuario === 'solo-lectura'
+      ? Promise.reject(new Error('lee la lista, pero la usa solo el alta, que no es suya'))
+      : Promise.resolve('casos/nuevo'),
+  pantallaEntera: true,
+}
 const motivo = { motivo: 'Prueba de la puerta' }
 
 export const casos: Pantallas = {
@@ -28,7 +36,8 @@ export const casos: Pantallas = {
   },
   index: { ...BANDEJA, control: (page) => page.getByRole('table', { name: 'Casos' }) },
   resumen: { ...BANDEJA, control: (page) => page.getByRole('table', { name: 'Casos' }) },
-  exportar: { ...BANDEJA, control: boton('Exportar a Excel') },
+  // Un botón de la bandeja, que también abren otros: sin la entrada del menú.
+  exportar: { camino: 'casos', control: boton('Exportar a Excel') },
   show: { camino: fichaDe(), pantallaEntera: true, control: titulo(/^RP \d+$/) },
   avisos: {
     camino: fichaDe('avisos'),
@@ -70,12 +79,6 @@ export const casos: Pantallas = {
     ventana('Orden de traslado'),
     'traslados',
   ),
-  'tramos-salida': enLaFicha(
-    boton('Registrar la salida'),
-    ventana(/^Salió /),
-    'traslados',
-    conTraslado,
-  ),
   'tramos-cancelar': enLaFicha(
     boton('Cancelar el tramo'),
     ventana(/^Cancelar /),
@@ -87,15 +90,6 @@ export const casos: Pantallas = {
     ventana('Corregir el tramo'),
     'traslados',
     conTraslado,
-  ),
-  'tramos-llegada': enLaFicha(
-    boton('Registrar la llegada'),
-    ventana(/^Llegó /),
-    'traslados',
-    (c, caso) =>
-      conTraslado(c, caso).then(({ tramo }) =>
-        comoAdministracion(c, (a) => a.post(`/casos/tramos/${tramo}/salida`)),
-      ),
   ),
   'traslados-tramos-store': enLaFicha(
     boton('Sumar un tramo'),

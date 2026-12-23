@@ -20,7 +20,6 @@ async function companiaNueva({ mundo, unico }: Contexto): Promise<string> {
 }
 const enLaCompania = (control: EnPantalla['control']): EnPantalla => ({
   camino: companiaNueva,
-  pantallaEntera: true,
   control,
   abre: ventana(/./),
 })
@@ -45,7 +44,12 @@ export const companias: Pantallas = {
     ...COMPANIAS,
     control: (page) => page.getByRole('table', { name: 'Compañías' }),
   },
-  'companias-store': { ...COMPANIAS, control: boton('Sumar una compañía'), abre: ventana(/./) },
+  // Botones de pantallas que también miran otros: sin la entrada del menú.
+  'companias-store': {
+    camino: 'companias',
+    control: boton('Sumar una compañía'),
+    abre: ventana(/./),
+  },
   'companias-show': {
     camino: companiaNueva,
     pantallaEntera: true,

@@ -49,7 +49,7 @@ test(
 )
 
 test(
-  'Depósito y logística arma una batea con dos vehículos y el costo se reparte',
+  'Administración arma una batea con dos vehículos y el costo se reparte; Depósito registra la salida y la llegada',
   { tag: ['@H-ADM-06', '@H-LOG-13'] },
   async ({ page, browser }) => {
     await entrar(page, ROLES.adm)
@@ -62,29 +62,38 @@ test(
     await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
     await expect(page.getByRole('table', { name: 'Transportes' })).toContainText(TRANSPORTE)
 
-    const log = await browser.newPage()
-    await entrar(log, ROLES.log)
-    await enElMenu(log, 'Logística').click()
-    await log.getByRole('searchbox').fill('ZZ25')
-    await log.getByRole('checkbox', { name: /ZZ251ZZ/ }).check()
-    await log.getByRole('checkbox', { name: /ZZ252ZZ/ }).check()
-    await log.getByRole('button', { name: 'Armar una batea con 2 vehículos' }).click()
-    const ventana = log.getByRole('dialog')
+    await page.getByRole('link', { name: 'Dónde está cada uno' }).click()
+    await page.getByRole('searchbox').fill('ZZ25')
+    await page.getByRole('checkbox', { name: /ZZ251ZZ/ }).check()
+    await page.getByRole('checkbox', { name: /ZZ252ZZ/ }).check()
+    await page.getByRole('button', { name: 'Armar una batea con 2 vehículos' }).click()
+    const ventana = page.getByRole('dialog')
     await ventana.getByLabel('Desde').selectOption({ index: 1 })
     await ventana.getByLabel('Hasta').selectOption({ index: 2 })
     await ventana.getByLabel('Transporte').selectOption(TRANSPORTE)
     await ventana.getByLabel('Costo (opcional)').fill('100.000')
     await ventana.getByRole('button', { name: 'Armar la batea' }).click()
     await expect(ventana).toHaveCount(0)
-
-    await expect(log.getByRole('link', { name: 'Traslados en curso' })).toBeVisible()
-    await log.getByRole('link', { name: 'Bateas' }).click()
-    await log.getByRole('table').getByRole('link').first().click()
-    const unidades = log.getByRole('table', { name: 'Vehículos de la batea' })
+    await page.getByRole('link', { name: 'Bateas' }).click()
+    await page.getByRole('table').getByRole('link').first().click()
+    const unidades = page.getByRole('table', { name: 'Vehículos de la batea' })
     await expect(unidades.getByRole('row', { name: /ZZ251ZZ/ })).toContainText('50.000')
     await expect(unidades.getByRole('row', { name: /ZZ252ZZ/ })).toContainText('50.000')
+    const batea = page.url()
+
+    // El chofer de grúa registra el viaje; armarla, corregirla o cancelarla es de Administración.
+    const log = await browser.newPage()
+    await entrar(log, ROLES.log)
+    await expect(log.getByRole('button', { name: /^Depósito de Prueba/ })).toBeVisible()
+    await log.goto(batea)
+    await expect(log.getByRole('table', { name: 'Vehículos de la batea' })).toContainText('ZZ251ZZ')
+    await expect(log.getByRole('button', { name: 'Corregir' })).toHaveCount(0)
+    await expect(log.getByRole('button', { name: 'Cancelar la batea' })).toHaveCount(0)
     await registrar(log, 'salida')
     await expect(log.getByText('En viaje')).toBeVisible()
+    await registrar(log, 'llegada')
+    await log.goto(batea.replace(/bateas\/.*$/, ''))
+    await expect(log.getByRole('link', { name: 'Traslados en curso' })).toBeVisible()
     await log.close()
   },
 )

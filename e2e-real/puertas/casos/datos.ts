@@ -153,7 +153,7 @@ export async function porIdentificar(mundo: Mundo, unico: string): Promise<strin
   const uuid = crypto.randomUUID()
   const recibido = { uuid, sector_uuid: sector, dominio: dominioDe(unico) }
   datos(await predio.post('/predio/vehiculos-por-identificar', recibido), z.unknown())
-  const bandeja = z.array(z.object({ uuid: z.string(), dominio: z.string().nullable() }))
+  const bandeja = z.array(z.object({ uuid: z.string() }))
   const camino = `/casos?buscar=${dominioDe(unico)}&estado[]=por_identificar`
   const [caso] = datos(await (await administracion(mundo)).get(camino), bandeja)
   if (caso === undefined)
