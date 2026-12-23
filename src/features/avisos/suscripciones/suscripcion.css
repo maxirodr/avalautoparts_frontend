@@ -1,0 +1,14 @@
+.suscripcion {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.suscripcion h2,
+.suscripcion p {
+  margin: 0;
+}
+
+.suscripcion h2 {
+  font-size: var(--font-size-lg);
+}

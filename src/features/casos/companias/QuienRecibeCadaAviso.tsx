@@ -10,7 +10,7 @@ import { useAvisosDeCompania, useGuardarAvisosDeCompania } from './useCompanias'
 type Elegidos = ReadonlyMap<number, string[]>
 
 /** Aviso por aviso y tramitador por tramitador, con el mismo detalle que un permiso (§6.1). */
-export function QuienRecibeCadaAviso({ compania }: { compania: number }) {
+export function QuienRecibeCadaAviso({ compania, edita }: { compania: number; edita: boolean }) {
   const avisos = useAvisosDeCompania(compania)
   return (
     <section className="casos-parte" aria-labelledby="quien-recibe">
@@ -21,7 +21,8 @@ export function QuienRecibeCadaAviso({ compania }: { compania: number }) {
       {avisos.isError ? (
         <QueryProblem error={avisos.error} onRetry={() => void avisos.refetch()} />
       ) : null}
-      {avisos.data === undefined ? null : (
+      {avisos.data !== undefined && !edita ? <SoloMirar avisos={avisos.data} /> : null}
+      {avisos.data === undefined || !edita ? null : (
         <Grilla
           key={avisos.data.tramitadores.map(({ id }) => id).join('-')}
           compania={compania}
@@ -29,6 +30,29 @@ export function QuienRecibeCadaAviso({ compania }: { compania: number }) {
         />
       )}
     </section>
+  )
+}
+
+/** Quien solo consulta ve a quién le llega cada aviso, sin casilleros que no puede tocar. */
+function SoloMirar({ avisos }: { avisos: AvisosDeCompania }) {
+  const { tramitadores, avisos_disponibles } = avisos
+  if (tramitadores.length === 0) return <p>La compañía todavía no tiene tramitadores.</p>
+  const nombreDe = (tipo: string) =>
+    avisos_disponibles.find(({ tipo_aviso }) => tipo_aviso === tipo)?.nombre ?? tipo
+  return (
+    <>
+      <p>Desde acá no podés cambiar nada.</p>
+      <ul aria-label="A quién le llega cada aviso, tramitador por tramitador">
+        {tramitadores.map(({ id, nombre, activo, avisos: suyos }) => (
+          <li key={id}>
+            {activo ? nombre : `${nombre} · dado de baja`}:{' '}
+            {suyos.length === 0
+              ? 'No le llega ningún aviso'
+              : `Le llega ${suyos.map(nombreDe).join(', ')}`}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

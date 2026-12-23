@@ -27,13 +27,6 @@ const horariosSchema = z.object({
 export type Horarios = z.infer<typeof horariosSchema>
 export type HorarioDeRol = Horarios['roles'][number]
 
-const destinatariosSchema = z.object({
-  personas: z.array(personaSchema.extend({ activo: z.boolean() })),
-  roles: z.array(personaSchema),
-  permisos: z.array(z.object({ clave: z.string(), descripcion: z.string() })),
-})
-export type Destinatarios = z.infer<typeof destinatariosSchema>
-
 export const fetchHorarios = () => apiRequest('/identidad/franjas', { schema: horariosSchema })
 
 export interface GuardarHorario {
@@ -49,17 +42,3 @@ export const guardarHorario = ({ rolUuid, franjas, confirmado }: GuardarHorario)
     body: confirmado ? { franjas, confirmado } : { franjas },
     schema: horariosSchema,
   })
-
-const RUTA_DESTINATARIOS = '/avisos/suscripciones/fuera_de_horario'
-
-export const fetchDestinatarios = () =>
-  apiRequest(RUTA_DESTINATARIOS, { schema: destinatariosSchema })
-
-export interface EleccionDeDestinatarios {
-  personas: string[]
-  roles: string[]
-  permisos: string[]
-}
-
-export const guardarDestinatarios = (eleccion: EleccionDeDestinatarios) =>
-  apiRequest(RUTA_DESTINATARIOS, { method: 'PUT', body: eleccion, schema: destinatariosSchema })

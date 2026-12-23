@@ -37,6 +37,23 @@ const verSuscripcion =
         respuesta !== undefined && suscripcion.safeParse(datos(respuesta, z.unknown())).success,
     })
 
+const opciones = z.object({
+  personas: z.array(z.object({ uuid: z.string(), nombre: z.string(), activo: z.boolean() })),
+  roles: z.array(z.object({ uuid: z.string(), nombre: z.string(), activo: z.boolean() })),
+})
+
+/** A quién se puede elegir: nombres, nunca un correo. */
+const verOpciones =
+  (tipo: string): Escenario =>
+  ({ yo }) =>
+    Promise.resolve({
+      hacer: async () => [await yo.get(`/avisos/suscripciones/${tipo}/opciones`)],
+      trajo: ([respuesta]) =>
+        respuesta !== undefined &&
+        !respuesta.texto.includes('@') &&
+        datos(respuesta, opciones).personas.length > 0,
+    })
+
 /** Lee y deja como estaba quien configura ese aviso: sin su permiso, el escenario no se puede armar. */
 const cambiarSuscripcion =
   (tipo: string, quienConfigura: string): Escenario =>
@@ -88,7 +105,9 @@ export const configurar: Escenarios = {
   },
   'suscripcion-horario-ver': verSuscripcion('fuera_de_horario'),
   'suscripcion-horario-cambiar': cambiarSuscripcion('fuera_de_horario', 'sistema'),
+  'suscripcion-horario-opciones': verOpciones('fuera_de_horario'),
   'suscripcion-facturas-ver': verSuscripcion('factura_faltante'),
+  'suscripcion-facturas-opciones': verOpciones('factura_faltante'),
   // H-ADM-25: la configura Administración, con casos.pagos.
   'suscripcion-facturas-cambiar': cambiarSuscripcion('factura_faltante', 'administracion'),
   'plantillas-ver': ({ yo }) =>

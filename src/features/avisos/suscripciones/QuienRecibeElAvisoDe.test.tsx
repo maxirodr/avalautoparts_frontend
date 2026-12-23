@@ -7,8 +7,10 @@ import { QuienRecibeElAvisoDe } from './QuienRecibeElAvisoDe'
 const RUTA = '/avisos/suscripciones/factura_faltante'
 const nadie = { tipo: 'factura_faltante', personas: [], roles: [], permisos: [] }
 const opciones = {
+  tipo: 'factura_faltante',
   personas: [{ uuid: 'per-1', nombre: 'Persona Prueba', activo: true }],
   roles: [{ uuid: 'rol-1', nombre: 'Administración', activo: true }],
+  permisos: [],
 }
 const TITULO = 'A quién se le avisa el reclamo de facturas de compra'
 

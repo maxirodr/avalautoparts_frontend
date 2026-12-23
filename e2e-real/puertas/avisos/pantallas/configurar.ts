@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { Pantallas } from '../../../../scripts/puerta/pantalla.ts'
 import { companiaNueva } from '../configurar.ts'
@@ -12,8 +12,10 @@ const TEXTOS = {
   entrada: 'Textos de avisos',
   pantallaEntera: true,
 }
-const SIN_FACTURAS =
-  'el front todavía no tiene la pantalla para elegir a quién se le avisa la factura de compra que falta (H-ADM-25)'
+// A quién se le avisa el reclamo de facturas de compra (H-ADM-25): va en Pagos, de Administración.
+const PAGOS = { camino: 'pagos', entrada: 'Pagos' }
+const SOLO_MIRA =
+  'la lista para elegir aparece solo al cambiar a quién se avisa; quien solo consulta ve a quién se avisa, no a quién podría elegir'
 // La ficha de una compañía nueva, con un tramitador: la arma Administración (H-ADM-10, E1-AVI-03).
 const COMPANIA = {
   camino: async ({ mundo, unico }: Contexto) =>
@@ -24,6 +26,12 @@ const quienLeLlega = (page: Page) =>
 
 const quienRecibe = (page: Page) =>
   page.getByRole('region', { name: 'A quién se le avisa un intento fuera de horario' })
+const quienRecibeFacturas = (page: Page) =>
+  page.getByRole('region', { name: 'A quién se le avisa el reclamo de facturas de compra' })
+const cambiarQuien = (region: (page: Page) => Locator) => (page: Page) =>
+  region(page).getByRole('button', { name: 'Cambiar a quién se avisa' })
+const conOpciones = (page: Page) =>
+  ventana('A quién se le avisa')(page).getByRole('group', { name: 'Estas personas' })
 
 /** Lo que se configura de los avisos: el correo de cada persona, a quién se avisa y los textos. */
 export const configurar: Pantallas = {
@@ -42,11 +50,27 @@ export const configurar: Pantallas = {
   'suscripcion-horario-ver': { ...HORARIOS, control: quienRecibe },
   'suscripcion-horario-cambiar': {
     ...HORARIOS,
-    control: (page) => quienRecibe(page).getByRole('button', { name: 'Cambiar a quién se avisa' }),
+    control: cambiarQuien(quienRecibe),
     abre: ventana('A quién se le avisa'),
   },
-  'suscripcion-facturas-ver': { sinProbar: SIN_FACTURAS },
-  'suscripcion-facturas-cambiar': { sinProbar: SIN_FACTURAS },
+  'suscripcion-horario-opciones': {
+    ...HORARIOS,
+    control: cambiarQuien(quienRecibe),
+    abre: conOpciones,
+    sinPantalla: { 'solo-lectura': SOLO_MIRA },
+  },
+  'suscripcion-facturas-ver': { ...PAGOS, control: quienRecibeFacturas },
+  'suscripcion-facturas-cambiar': {
+    ...PAGOS,
+    control: cambiarQuien(quienRecibeFacturas),
+    abre: ventana('A quién se le avisa'),
+  },
+  'suscripcion-facturas-opciones': {
+    ...PAGOS,
+    control: cambiarQuien(quienRecibeFacturas),
+    abre: conOpciones,
+    sinPantalla: { 'solo-lectura': SOLO_MIRA },
+  },
   'plantillas-ver': {
     ...TEXTOS,
     control: (page) =>

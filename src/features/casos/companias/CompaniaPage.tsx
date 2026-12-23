@@ -1,4 +1,4 @@
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Button } from '@/shared/ui/Button'
@@ -20,6 +20,7 @@ export function CompaniaPage() {
   const { uuid = '' } = useParams()
   const compania = useCompania(uuid)
   const edita = useCan('casos.companias')
+  const veLosAvisos = useCanAny(['casos.companias', 'avisos.consultar'])
   const llegada = useAvisoDePantalla()
   const [editando, setEditando] = useState(false)
   const [guardado, setGuardado] = useState<string | null>(null)
@@ -58,7 +59,7 @@ export function CompaniaPage() {
         ]}
       />
       <Tramitadores edita={edita} compania={data} />
-      {edita ? <QuienRecibeCadaAviso compania={data.id} /> : null}
+      {veLosAvisos ? <QuienRecibeCadaAviso compania={data.id} edita={edita} /> : null}
       <EnviosDeLaCompania compania={data.id} />
       {editando ? (
         <CompaniaDialog

@@ -11,18 +11,3 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
-
-.horarios__aviso {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-}
-
-.horarios__aviso h2,
-.horarios__aviso p {
-  margin: 0;
-}
-
-.horarios__aviso h2 {
-  font-size: var(--font-size-lg);
-}

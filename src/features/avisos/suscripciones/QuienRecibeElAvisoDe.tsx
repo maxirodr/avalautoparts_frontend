@@ -5,6 +5,7 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { ElegirQuienRecibeDialog } from './ElegirQuienRecibeDialog'
 import { enPalabras } from './enPalabras'
 import { useSuscripcion } from './useSuscripcion'
+import './suscripcion.css'
 
 interface QuienRecibeElAvisoDeProps {
   /** El tipo de aviso interno, tal como lo nombra el servidor. */
@@ -29,7 +30,7 @@ export function QuienRecibeElAvisoDe(props: QuienRecibeElAvisoDeProps) {
     return <QueryProblem error={suscripcion.error} onRetry={() => void suscripcion.refetch()} />
   }
   return (
-    <section aria-labelledby={tituloId}>
+    <section className="suscripcion" aria-labelledby={tituloId}>
       <h2 id={tituloId}>{titulo}</h2>
       <p>{enPalabras(suscripcion.data)}</p>
       {puedeElegir ? (

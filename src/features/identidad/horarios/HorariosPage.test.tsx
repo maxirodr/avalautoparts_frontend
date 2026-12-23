@@ -80,6 +80,10 @@ describe('HorariosPage', () => {
     const llamadas = stubApi({
       'GET /identidad/franjas': ok(horarios),
       'GET /avisos/suscripciones/fuera_de_horario': ok(nadie),
+      'GET /avisos/suscripciones/fuera_de_horario/opciones': ok({
+        ...nadie,
+        personas: [{ uuid: 'per-1', nombre: 'Persona Prueba', activo: true }],
+      }),
       'PUT /avisos/suscripciones/fuera_de_horario': ok(
         { ...nadie, personas: [{ uuid: 'per-1', nombre: 'Persona Prueba', activo: true }] },
         'Se guardó a quién le llega el aviso.',

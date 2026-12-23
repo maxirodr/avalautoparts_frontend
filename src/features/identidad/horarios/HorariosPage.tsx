@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
@@ -9,7 +9,7 @@ import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { HorarioDeRolDialog } from './HorarioDeRolDialog'
 import type { HorarioDeRol } from './horariosApi'
-import { QuienRecibeElAviso } from './QuienRecibeElAviso'
+import { QuienRecibeElAvisoDe } from '@/features/avisos/suscripciones/QuienRecibeElAvisoDe'
 import { useHorarios } from './useHorarios'
 import './horarios.css'
 
@@ -20,6 +20,8 @@ export function HorariosPage() {
   const [mensaje, setMensaje] = useState<string | null>(null)
   // Quien solo consulta ve los horarios, sin el botón de cambiarlos.
   const cambia = useCan('identidad.franjas')
+  // Lo eligen quienes configuran los avisos o los horarios; quien solo consulta, lo ve.
+  const eligeQuienRecibe = useCanAny(['avisos.configurar', 'identidad.franjas'])
 
   if (horarios.isPending) return <LoadingState label="Cargando los horarios…" />
   if (horarios.isError) {
@@ -69,7 +71,13 @@ export function HorariosPage() {
         rows={horarios.data.roles}
         rowKey={({ uuid }) => uuid}
       />
-      <QuienRecibeElAviso horarios={horarios.data} onDone={setMensaje} />
+      <QuienRecibeElAvisoDe
+        tipo="fuera_de_horario"
+        titulo="A quién se le avisa un intento fuera de horario"
+        descripcion="Les llega un aviso cada vez que alguien intenta entrar fuera de su horario."
+        puedeElegir={eligeQuienRecibe}
+        onDone={setMensaje}
+      />
       {editando === null ? null : (
         <HorarioDeRolDialog
           rol={editando}
