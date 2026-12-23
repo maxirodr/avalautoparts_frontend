@@ -6,6 +6,8 @@ export function matrizInicial() {
   return {
     puede_tocar_protegidos: false,
     es_administrador_general: false,
+    puede_editar: true,
+    por_area: false,
     roles: [
       {
         uuid: 'rol-admin',
@@ -15,6 +17,7 @@ export function matrizInicial() {
         solo_lectura: false,
         externo: false,
         activo: true,
+        editable: true,
         personas: 1,
         permisos: ['casos.ver', 'identidad.roles'],
       },
@@ -26,6 +29,7 @@ export function matrizInicial() {
         solo_lectura: false,
         externo: false,
         activo: true,
+        editable: true,
         personas: 3,
         permisos: ['casos.ver', 'ventas.crear'],
       },

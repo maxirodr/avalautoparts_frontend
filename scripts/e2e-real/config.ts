@@ -144,8 +144,6 @@ export function backendEnv(config: RunnerConfig): NodeJS.ProcessEnv {
     CACHE_LIMITER: process.env.E2E_CACHE ?? 'database',
     CACHE_PREFIX: `${prefix}cache_`,
     QUEUE_CONNECTION: 'sync',
-    // Los specs van más rápido que una persona: con el tope de producción (120 por minuto) dan 429.
-    API_RATE_LIMIT_PER_MINUTE: '1000',
     MAIL_MAILER: 'log',
     BROADCAST_CONNECTION: 'log',
     FORCE_HTTPS: 'false',

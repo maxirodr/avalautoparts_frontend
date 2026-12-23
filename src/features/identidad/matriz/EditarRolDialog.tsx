@@ -11,6 +11,8 @@ import { useBorrarRol, useEditarRol } from './useMatriz'
 
 interface EditarRolDialogProps {
   rol: RolDeMatriz
+  /** Quien administra áreas renombra y activa sus roles; marcarlos fijos y borrarlos, no (ADR-004 §5). */
+  porArea: boolean
   onClose: () => void
   onDone: (message: string) => void
 }
@@ -29,7 +31,7 @@ function personas(cantidad: number): string {
 }
 
 /** Renombrar, activar o desactivar, marcar como fijo y borrar un rol. Los fijos no se renombran ni se borran. */
-export function EditarRolDialog({ rol, onClose, onDone }: EditarRolDialogProps) {
+export function EditarRolDialog({ rol, porArea, onClose, onDone }: EditarRolDialogProps) {
   const form = useZodForm(rolEditadoSchema, {
     defaultValues: { nombre: rol.nombre, activo: rol.activo, fijo: rol.fijo },
   })
@@ -67,10 +69,12 @@ export function EditarRolDialog({ rol, onClose, onDone }: EditarRolDialogProps) 
           <input type="checkbox" {...form.register('activo')} />
           Activo
         </label>
-        <label className="checkbox-field">
-          <input type="checkbox" {...form.register('fijo')} />
-          Fijo, para que nadie lo borre por error
-        </label>
+        {porArea ? null : (
+          <label className="checkbox-field">
+            <input type="checkbox" {...form.register('fijo')} />
+            Fijo, para que nadie lo borre por error
+          </label>
+        )}
         <FormMessage message={form.formState.errors.root?.server?.message} />
         <div className="dialog__actions">
           <Button type="submit" className="button--primary" disabled={editar.isPending}>
@@ -78,7 +82,7 @@ export function EditarRolDialog({ rol, onClose, onDone }: EditarRolDialogProps) 
           </Button>
         </div>
       </form>
-      {rol.fijo ? null : (
+      {rol.fijo || porArea ? null : (
         <div className="dialog__form">
           <FormMessage message={borrar.error?.message} />
           {confirmandoBorrado ? (

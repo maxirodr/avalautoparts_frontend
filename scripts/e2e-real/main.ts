@@ -14,6 +14,7 @@ import { log, runInherit, stopService } from './processes.ts'
 
 const frontendDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const services: ChildProcess[] = []
+const PEDIDOS_POR_MINUTO = 600
 
 function teardown(): void {
   for (const service of services.splice(0).reverse()) stopService(service)
@@ -35,6 +36,10 @@ async function main(): Promise<number> {
   if (config.imagickDir === null) {
     log('E2E_IMAGICK_DIR no vino: las pruebas que suben fotos no se corren')
   }
+  // Varias historias seguidas de un mismo usuario pasan los 120 pedidos por minuto del limitador
+  // 'api'. Lo que se prueba acá no es el limitador (lo prueba el backend): alto, pero con tope.
+  process.env.API_RATE_LIMIT_PER_MINUTE ??= String(PEDIDOS_POR_MINUTO)
+  log(`Limitador 'api' en ${process.env.API_RATE_LIMIT_PER_MINUTE} pedidos por minuto por usuario`)
 
   prepareBackend(config)
   services.push(await startBackend(config))

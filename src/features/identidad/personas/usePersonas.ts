@@ -29,9 +29,10 @@ export function useResumenDePersonas() {
   })
 }
 
-export function useOpcionesDePersonas() {
+export function useOpcionesDePersonas(habilitada = true) {
   return useQuery({
     queryKey: [...personasQueryKey, 'opciones'],
+    enabled: habilitada,
     queryFn: async () => (await fetchOpciones()).data,
   })
 }

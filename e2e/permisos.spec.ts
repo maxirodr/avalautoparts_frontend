@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { perfilAdministrador, perfilVendedor } from './support/fixtures'
 import { manejadoresDeMatriz, matrizInicial } from './support/matrizSimulada'
-import { simularApi } from './support/mockApi'
+import { responder, simularApi } from './support/mockApi'
 
 test('el administrador destilda un permiso y guarda solo el rol que cambió', async ({ page }) => {
   const matriz = matrizInicial()
@@ -49,7 +49,16 @@ test('un permiso protegido se ve con candado y no se puede tildar sin el derecho
 test('quien no tiene el permiso no ve el acceso y la dirección muestra "sin permiso"', async ({
   page,
 }) => {
-  await simularApi(page, { sesion: perfilVendedor(), alEntrar: perfilVendedor() })
+  // El servidor decide quién entra al panel: a quien no tiene el casillero ni administra un área, 403.
+  const sinPermiso = {
+    message: 'No tenés permiso para hacer esto.',
+    errors: { acceso: 'sin_permiso' },
+  }
+  await simularApi(page, {
+    sesion: perfilVendedor(),
+    alEntrar: perfilVendedor(),
+    extra: { 'GET /identidad/matriz': (route) => responder(route, 403, sinPermiso) },
+  })
   await page.goto('./')
 
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()

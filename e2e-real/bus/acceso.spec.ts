@@ -6,4 +6,5 @@ probarAccesoDelRol(ROLES.bus, {
   accesos: ['Consulta de stock', 'Piezas sugeridas'],
   menu: ['Inicio', 'Stock', 'Piezas sugeridas'],
   sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock', 'stock/piezas-sugeridas')],
+  historias: { entra: 'H-BUS-10' },
 })

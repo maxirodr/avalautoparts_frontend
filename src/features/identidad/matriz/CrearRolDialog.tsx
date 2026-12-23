@@ -1,31 +1,52 @@
+import { useCallback } from 'react'
 import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
+import { areaElegida, areaFaltante, useAreaUnica, type AreaQueAdministra } from './areaDelRol'
+import { AreaDelRolField } from './AreaDelRolField'
 import { rolNuevoSchema } from './rolSchemas'
 import { useCrearRol } from './useMatriz'
 
 interface CrearRolDialogProps {
+  /** Las áreas de quien administra áreas; null si administra todo. */
+  areas: readonly AreaQueAdministra[] | null
   onClose: () => void
   onDone: (message: string) => void
 }
 
-export function CrearRolDialog({ onClose, onDone }: CrearRolDialogProps) {
+export function CrearRolDialog({ areas, onClose, onDone }: CrearRolDialogProps) {
   const form = useZodForm(rolNuevoSchema, {
-    defaultValues: { nombre: '', solo_lectura: false, externo: false },
+    defaultValues: { nombre: '', area: areaElegida(areas), solo_lectura: false, externo: false },
   })
+  const { setValue } = form
+  const elegirArea = useCallback(
+    (uuid: string) => {
+      setValue('area', uuid)
+    },
+    [setValue],
+  )
+  useAreaUnica(areas, form.watch('area'), elegirArea)
   const crear = useCrearRol()
-  const onSubmit = form.handleSubmit((values) => {
-    crear.mutate(values, {
-      onSuccess: ({ message }) => {
-        onDone(message ?? `Se creó el rol ${values.nombre}.`)
+  const onSubmit = form.handleSubmit(({ area, ...values }) => {
+    const falta = areaFaltante(areas, area)
+    if (falta !== null) {
+      form.setError('area', { message: falta })
+      return
+    }
+    crear.mutate(
+      { ...values, ...(area === '' ? {} : { area }) },
+      {
+        onSuccess: ({ message }) => {
+          onDone(message ?? `Se creó el rol ${values.nombre}.`)
+        },
+        onError: (error) => {
+          showServerError(error, form.setError, ['nombre', 'area', 'solo_lectura', 'externo'])
+        },
       },
-      onError: (error) => {
-        showServerError(error, form.setError, ['nombre', 'solo_lectura', 'externo'])
-      },
-    })
+    )
   })
 
   return (
@@ -39,6 +60,11 @@ export function CrearRolDialog({ onClose, onDone }: CrearRolDialogProps) {
           label="Nombre del rol"
           error={form.formState.errors.nombre?.message}
           {...form.register('nombre')}
+        />
+        <AreaDelRolField
+          areas={areas}
+          error={form.formState.errors.area?.message}
+          registro={form.register('area')}
         />
         <label className="checkbox-field">
           <input type="checkbox" {...form.register('solo_lectura')} />

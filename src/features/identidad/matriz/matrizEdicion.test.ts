@@ -10,6 +10,7 @@ function rol(uuid: string, permisos: string[], extra: Partial<RolDeMatriz> = {})
     solo_lectura: false,
     externo: false,
     activo: true,
+    editable: true,
     personas: 0,
     permisos,
     ...extra,
@@ -61,6 +62,8 @@ describe('celdaHabilitada', () => {
   const matriz = (puede: boolean): Matriz => ({
     puede_tocar_protegidos: puede,
     es_administrador_general: puede,
+    puede_editar: true,
+    por_area: false,
     roles: [],
     permisos: [],
   })
@@ -81,8 +84,11 @@ describe('celdaHabilitada', () => {
     ).toBe(true)
   })
 
-  it('respeta lo que el backend marca como no editable', () => {
+  it('respeta lo que el backend marca como no editable, en el permiso o en el rol', () => {
     expect(celdaHabilitada(matriz(true), vendedor, permiso('x.y', { editable: false }))).toBe(false)
+    expect(celdaHabilitada(matriz(true), rol('d', [], { editable: false }), permiso('x.y'))).toBe(
+      false,
+    )
   })
 })
 

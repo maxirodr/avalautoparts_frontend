@@ -36,7 +36,7 @@ export function celdaHabilitada(
   rol: RolDeMatriz,
   permiso: PermisoDeMatriz,
 ): boolean {
-  if (!permiso.editable) return false
+  if (!rol.editable || !permiso.editable) return false
   if (permiso.protegido && !matriz.puede_tocar_protegidos) return false
   return !(rol.solo_lectura && permiso.tipo === 'escritura')
 }

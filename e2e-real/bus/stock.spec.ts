@@ -2,13 +2,18 @@ import { fotoDePrueba } from '../../e2e/support/foto'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
-test('busca por el RP y ve las piezas del vehículo', async ({ page }) => {
-  await entrar(page, ROLES.bus)
-  await enElMenu(page, 'Stock').click()
-  await page.getByLabel('¿Qué buscan?').fill('900006')
-  await page.keyboard.press('Enter')
-  await expect(page.getByText(/Parque Industrial · D-2/)).toHaveCount(3)
-})
+test(
+  'abre en la consulta de stock, busca por el RP y ve las piezas del vehículo',
+  { tag: '@H-BUS-10' },
+  async ({ page }) => {
+    await entrar(page, ROLES.bus)
+    // Abre ahí al entrar (lo decide su inicio), sin pasar por el menú, y la consulta responde.
+    await expect(page.getByRole('heading', { level: 1, name: 'Consulta de stock' })).toBeVisible()
+    await page.getByLabel('¿Qué buscan?').fill('900006')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(/Parque Industrial · D-2/)).toHaveCount(3)
+  },
+)
 
 test(
   'confirma en una tanda las piezas del vehículo y el stock lo refleja',
