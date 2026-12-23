@@ -57,7 +57,7 @@ const cambiarSuscripcion =
   }
 
 /** Una compañía nueva con un tramitador, cargada por Administración. */
-async function companiaNueva(mundo: Mundo, unico: string) {
+export async function companiaNueva(mundo: Mundo, unico: string) {
   const administracion = await mundo.como('administracion')
   const razon = { razon_social: `Compañía de prueba ${unico}` }
   const { id, uuid } = datos(await administracion.post('/casos/companias', razon), compania)

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
+import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { Pantallas } from '../../../../scripts/puerta/pantalla.ts'
+import { companiaNueva } from '../configurar.ts'
 import { ventana } from '../../identidad/pantallas/personas.ts'
 
 const SE_PUEDE = ':enabled'
@@ -12,8 +14,13 @@ const TEXTOS = {
 }
 const SIN_FACTURAS =
   'el front todavía no tiene la pantalla para elegir a quién se le avisa la factura de compra que falta (H-ADM-25)'
-const SIN_COMPANIAS =
-  'el front todavía no tiene la pantalla de avisos de cada compañía y sus tramitadores (H-ADM-10, E1-AVI-03)'
+// La ficha de una compañía nueva, con un tramitador: la arma Administración (H-ADM-10, E1-AVI-03).
+const COMPANIA = {
+  camino: async ({ mundo, unico }: Contexto) =>
+    `companias/${(await companiaNueva(mundo, unico)).uuid}`,
+}
+const quienLeLlega = (page: Page) =>
+  page.getByRole('region', { name: 'A quién le llega cada aviso' })
 
 const quienRecibe = (page: Page) =>
   page.getByRole('region', { name: 'A quién se le avisa un intento fuera de horario' })
@@ -52,7 +59,13 @@ export const configurar: Pantallas = {
     control: (page) => page.getByRole('button', { name: /^Editar el texto de / }),
     abre: (page) => page.getByRole('dialog'),
   },
-  'compania-tramitadores-ver': { sinProbar: SIN_COMPANIAS },
-  'compania-tramitadores-cambiar': { sinProbar: SIN_COMPANIAS },
-  'compania-envios-ver': { sinProbar: SIN_COMPANIAS },
+  'compania-tramitadores-ver': { ...COMPANIA, control: quienLeLlega },
+  'compania-tramitadores-cambiar': {
+    ...COMPANIA,
+    control: (page) => quienLeLlega(page).getByRole('checkbox').and(page.locator(SE_PUEDE)),
+  },
+  'compania-envios-ver': {
+    ...COMPANIA,
+    control: (page) => page.getByRole('region', { name: 'Lo que se le avisó' }),
+  },
 }

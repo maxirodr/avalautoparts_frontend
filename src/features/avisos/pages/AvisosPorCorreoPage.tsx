@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -14,6 +15,8 @@ export function AvisosPorCorreoPage() {
   const [pagina, setPagina] = useState(1)
   const preferencias = usePreferencias(pagina)
   const guardar = useGuardarPreferencia()
+  // Quien solo consulta ve lo mismo, sin casilleros para tocar.
+  const cambia = useCan('avisos.configurar')
 
   if (preferencias.isPending) return <LoadingState label="Cargando las personas…" />
   if (preferencias.isError) {
@@ -33,6 +36,7 @@ export function AvisosPorCorreoPage() {
     {
       header: 'Avisos por correo',
       cell: ({ uuid, nombre, recibir_email }) => {
+        if (!cambia) return recibir_email ? 'También por correo' : 'Solo en el sistema'
         const guardando = guardar.isPending && guardar.variables.uuid === uuid
         return (
           <label className="checkbox-field">
@@ -56,7 +60,11 @@ export function AvisosPorCorreoPage() {
   return (
     <Screen
       title="Avisos por correo"
-      lead="Todos reciben sus avisos dentro del sistema; acá elegís a quién le llegan además por correo"
+      lead={
+        cambia
+          ? 'Todos reciben sus avisos dentro del sistema; acá elegís a quién le llegan además por correo'
+          : 'Todos reciben sus avisos dentro del sistema; acá ves a quién le llegan además por correo. Desde acá no podés cambiar nada.'
+      }
     >
       <FormMessage message={guardar.error?.message} />
       <FormMessage tone="success" message={guardar.data?.message} />

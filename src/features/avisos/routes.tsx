@@ -13,7 +13,7 @@ export const avisosAppRoutes: RouteObject[] = [
       const { AvisosPorCorreoPage } = await import('./pages/AvisosPorCorreoPage')
       return {
         Component: () => (
-          <RequirePermission permission="avisos.configurar">
+          <RequirePermission permission={['avisos.configurar', 'avisos.consultar']}>
             <AvisosPorCorreoPage />
           </RequirePermission>
         ),
@@ -26,7 +26,7 @@ export const avisosAppRoutes: RouteObject[] = [
       const { PlantillasPage } = await import('./pages/PlantillasPage')
       return {
         Component: () => (
-          <RequirePermission permission="parametros.editar">
+          <RequirePermission permission={['parametros.editar', 'avisos.consultar']}>
             <PlantillasPage />
           </RequirePermission>
         ),

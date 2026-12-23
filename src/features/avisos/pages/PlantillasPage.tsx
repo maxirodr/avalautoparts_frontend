@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
 import { FormMessage } from '@/shared/ui/FormMessage'
@@ -20,12 +21,14 @@ export function PlantillasPage() {
   })
   const [editando, setEditando] = useState<Plantilla | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  // Quien solo consulta los lee; cambiarlos es de quien edita los parámetros.
+  const cambia = useCan('parametros.editar')
 
   if (plantillas.isPending) return <LoadingState label="Cargando los textos…" />
   if (plantillas.isError) {
     return <QueryProblem error={plantillas.error} onRetry={() => void plantillas.refetch()} />
   }
-  const columnas: readonly Column<Plantilla>[] = [
+  const columnasParaLeer: readonly Column<Plantilla>[] = [
     { header: 'Aviso', cell: ({ nombre }) => nombre },
     {
       header: 'Texto',
@@ -42,26 +45,31 @@ export function PlantillasPage() {
         <Chip tone={activo ? 'success' : 'muted'}>{activo ? 'Se manda' : 'No se manda'}</Chip>
       ),
     },
-    {
-      header: 'Cambiar',
-      cell: (plantilla) => (
-        <Button
-          aria-label={`Editar el texto de ${plantilla.nombre}`}
-          onClick={() => {
-            setAviso(null)
-            setEditando(plantilla)
-          }}
-        >
-          Editar
-        </Button>
-      ),
-    },
   ]
+  const columnaParaCambiar: Column<Plantilla> = {
+    header: 'Cambiar',
+    cell: (plantilla) => (
+      <Button
+        aria-label={`Editar el texto de ${plantilla.nombre}`}
+        onClick={() => {
+          setAviso(null)
+          setEditando(plantilla)
+        }}
+      >
+        Editar
+      </Button>
+    ),
+  }
+  const columnas = cambia ? [...columnasParaLeer, columnaParaCambiar] : columnasParaLeer
 
   return (
     <Screen
       title="Textos de los avisos"
-      lead="Lo que dice cada aviso que sale por correo, con las palabras de ustedes"
+      lead={
+        cambia
+          ? 'Lo que dice cada aviso que sale por correo, con las palabras de ustedes'
+          : 'Lo que dice cada aviso que sale por correo. Desde acá no podés cambiar nada.'
+      }
       foot="Lo que va entre llaves, como {rp} o {dominio}, se completa solo con los datos de cada caso."
     >
       <FormMessage tone="success" message={aviso} />

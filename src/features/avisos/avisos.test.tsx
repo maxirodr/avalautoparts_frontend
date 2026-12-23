@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Perfil } from '@/features/identidad/api/perfilSchema'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
+import type { Permission } from '@/app/permissions/permission'
+import type { Perfil } from '@/features/identidad/api/perfilSchema'
 import { ok, pagina, stubApi } from '@/test/stubApi'
 import { Campana } from './components/Campana'
 import { MiCorreoDeAvisos } from './components/MiCorreoDeAvisos'
@@ -20,6 +22,11 @@ const aviso = {
   created_at: '2026-10-06T10:00:00Z',
 }
 const opciones = { perfil: perfilDePrueba }
+const conPermiso = (permiso: Permission): { perfil: Perfil } => ({
+  perfil: { ...perfilDePrueba, permisos: [permiso] },
+})
+const configuraAvisos = conPermiso('avisos.configurar')
+const editaTextos = conPermiso('parametros.editar')
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -122,7 +129,7 @@ describe('Avisos por correo', () => {
         'Se guardó la preferencia de correo.',
       ),
     })
-    renderWithProviders(<AvisosPorCorreoPage />, opciones)
+    renderWithProviders(<AvisosPorCorreoPage />, configuraAvisos)
     await userEvent.click(
       await screen.findByRole('checkbox', { name: 'Avisos por correo para Persona Prueba' }),
     )
@@ -153,7 +160,7 @@ describe('PlantillasPage', () => {
       'GET /avisos/plantillas': ok([plantilla]),
       'PUT /avisos/plantillas/pla-1': () => respuestas.shift() ?? jsonResponse(500, {}),
     })
-    renderWithProviders(<PlantillasPage />, opciones)
+    renderWithProviders(<PlantillasPage />, editaTextos)
     await userEvent.click(
       await screen.findByRole('button', { name: 'Editar el texto de Retiro del vehículo' }),
     )

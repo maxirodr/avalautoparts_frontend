@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
+import type { Perfil } from '@/features/identidad/api/perfilSchema'
 import { ok, stubApi } from '@/test/stubApi'
 import { errorDeFranja } from './franjas'
 import { HorariosPage } from './HorariosPage'
@@ -18,6 +19,7 @@ const conHorario = {
   roles: [{ ...rol, franjas: [], resumen: 'lunes a viernes de 08:00 a 18:00' }],
 }
 const nadie = { tipo: 'fuera_de_horario', personas: [], roles: [], permisos: [] }
+const administraHorarios: Perfil = { ...perfilDePrueba, permisos: ['identidad.franjas'] }
 const PREGUNTA = 'Con este horario nadie va a poder administrar. ¿Lo guardás igual?'
 
 afterEach(() => {
@@ -25,7 +27,7 @@ afterEach(() => {
 })
 
 async function abrirHorario() {
-  renderWithProviders(<HorariosPage />, { perfil: perfilDePrueba })
+  renderWithProviders(<HorariosPage />, { perfil: administraHorarios })
   await userEvent.click(
     await screen.findByRole('button', { name: 'Cambiar el horario de Vendedor' }),
   )
@@ -83,7 +85,7 @@ describe('HorariosPage', () => {
         'Se guardó a quién le llega el aviso.',
       ),
     })
-    renderWithProviders(<HorariosPage />, { perfil: perfilDePrueba })
+    renderWithProviders(<HorariosPage />, { perfil: administraHorarios })
     expect(await screen.findByText('Los administradores generales')).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar a quién se avisa' }))
     await userEvent.click(
