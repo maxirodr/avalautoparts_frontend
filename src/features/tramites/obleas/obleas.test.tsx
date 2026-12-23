@@ -112,6 +112,7 @@ describe('StockDeObleasPage', () => {
     renderWithProviders(<StockDeObleasPage />, { perfil: supervision })
     expect(await screen.findByText('AB00000001')).toBeVisible()
     expect(screen.queryByRole('button', { name: /Registrar|Perdida|Llegaron/ })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Compras al ente' })).toBeNull()
   })
 })
 

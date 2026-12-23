@@ -26,7 +26,8 @@ describe('visibleNavEntries', () => {
   it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
     expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
     expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Obleas para pegar'])
-    expect(etiquetas(['tramites.autorizar_excepcion'])).toEqual(['Inicio', 'Trámites', 'Obleas'])
+    expect(etiquetas(['tramites.seguir'])).toEqual(['Inicio', 'Trámites', 'Obleas'])
+    expect(etiquetas(['tramites.autorizar_excepcion'])).toEqual(['Inicio'])
   })
 
   it('las recepciones del día las abre Administración; quien planifica entra por el predio', () => {

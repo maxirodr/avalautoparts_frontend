@@ -70,8 +70,9 @@ export const pantallasDeListados: Pantallas = {
     control: (page) => page.getByRole('region', { name: 'Obleas por número' }),
   },
   'obleas-resumen': { ...OBLEAS, control: tabla('Obleas por tipo') },
+  // Supervisión entra al stock de obleas, pero las compras no le aparecen (DN-49).
   'obleas-compras-ver': {
-    ...OBLEAS,
+    ...EN_OBLEAS,
     control: (page) => page.getByRole('region', { name: 'Compras al ente' }),
   },
   'obleas-compra-registrar': {

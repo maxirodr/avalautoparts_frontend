@@ -59,7 +59,7 @@ const estadoDe = async (mundo: Mundo, numero: string) => (await laOblea(mundo, n
 const paraPegar = new WeakMap<Mundo, Promise<string>>()
 
 /** Una baja en papel finalizada con su planilla cargada: sus obleas ya se pueden pegar. Una por corrida. */
-function obleaParaPegar(mundo: Mundo): Promise<string> {
+export function obleaParaPegar(mundo: Mundo): Promise<string> {
   const hecha =
     paraPegar.get(mundo) ??
     (async () => {

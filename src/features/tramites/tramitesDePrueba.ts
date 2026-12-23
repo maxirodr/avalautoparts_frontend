@@ -24,7 +24,7 @@ export const soloLectura: Perfil = {
 }
 export const supervision: Perfil = {
   ...perfilDePrueba,
-  permisos: ['tramites.autorizar_excepcion'],
+  permisos: ['tramites.autorizar_excepcion', 'tramites.seguir'],
 }
 
 const vehiculo = { rp: 100, dominio: 'ZZ999ZZ', marca: 'Marca', modelo: 'Modelo', anio: 2020 }

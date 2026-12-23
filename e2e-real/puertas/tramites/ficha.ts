@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { datos, type Respuesta } from '../../../scripts/puerta/cliente.ts'
 import type { Escenarios } from '../../../scripts/puerta/escenario.ts'
 import type { Mundo } from '../../../scripts/puerta/mundo.ts'
 import {
@@ -30,6 +32,21 @@ export async function conPiezaDelIngeniero(mundo: Mundo) {
   const pieza = await piezaQueExige(mundo, 'ingeniero')
   await preparar(mundo, (a) => a.put(`/tramites/${tramite}/piezas`, conPiezas([pieza])))
   return tramite
+}
+
+const renglones = z.array(
+  z.object({ entidad_uuid: z.string().nullable(), persona: z.unknown(), fecha: z.string() }),
+)
+
+/** Lo mira Supervisión, que ve el registro de actividad. */
+async function confirmoSinAnexo(mundo: Mundo, tramite: string): Promise<boolean> {
+  const supervision = await mundo.como('supervision')
+  const respuesta = await supervision.get(
+    '/identidad/actividad?accion=tramites.sin_anexo_ingeniero&per_page=100',
+  )
+  return datos(respuesta, renglones).some(
+    ({ entidad_uuid, persona }) => entidad_uuid === tramite && persona !== null,
+  )
 }
 
 const quedoEn = (mundo: Mundo, tramite: string, estado: string) => async () =>
@@ -80,11 +97,39 @@ export const pasosDeLaFicha: Escenarios = {
       quedoHecho: quedoEn(mundo, tramite, 'lista_congelada'),
     }
   },
+  'presentar-sin-numero-grabado': async ({ yo, mundo }) => {
+    const caso = await casoNuevo(mundo, { motor: false })
+    const tramite = await tramiteDelCaso(mundo, caso.uuid)
+    const pieza = await piezaQueExige(mundo, 'grabado')
+    await preparar(mundo, (a) => a.put(`/tramites/${tramite}/piezas`, conPiezas([pieza])))
+    return {
+      hacer: async () => [
+        await yo.post(`/tramites/${tramite}/congelar-lista`, { confirmar: true }),
+      ],
+      quedoHecho: quedoEn(mundo, tramite, 'lista_congelada'),
+    }
+  },
+  // Avisa y pide confirmar (DN-53): sin el sí no presenta; con el sí presenta y queda quién y cuándo.
   'presentar-sin-anexo': async ({ yo, mundo }) => {
     const tramite = await conPiezaDelIngeniero(mundo)
+    let aviso: Respuesta | undefined
     return {
-      hacer: async () => [await yo.post(`/tramites/${tramite}/congelar-lista`)],
+      hacer: async () => {
+        aviso = await yo.post(`/tramites/${tramite}/congelar-lista`)
+        return [await yo.post(`/tramites/${tramite}/congelar-lista`, { confirmar: true })]
+      },
       quedoHecho: quedoEn(mundo, tramite, 'lista_congelada'),
+      ademas: async () => {
+        if (aviso?.codigo !== 409 || !aviso.texto.includes('"falta_anexo_ingeniero"')) {
+          return `sin confirmar tenía que avisar con 409 falta_anexo_ingeniero y respondió ${String(aviso?.codigo)}`
+        }
+        if (!aviso.texto.includes('no se van a poder recuperar')) {
+          return 'el aviso no dice que sin el informe esas piezas ya no se pueden recuperar'
+        }
+        return (await confirmoSinAnexo(mundo, tramite))
+          ? null
+          : 'presentó, pero no quedó en el registro de actividad quién lo confirmó y cuándo'
+      },
     }
   },
   'documentacion-en-bahia': async ({ yo, mundo }) => {

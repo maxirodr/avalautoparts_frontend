@@ -4,6 +4,7 @@ import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.
 import type { Mundo } from '../../../../scripts/puerta/mundo.ts'
 import { preparar, tramiteArmado, tramiteEnviado } from '../datos.ts'
 import { conPiezaDelIngeniero } from '../ficha.ts'
+import { obleaParaPegar } from '../obleas.ts'
 import { conPlanilla } from '../planillas.ts'
 
 export const boton = (name: string | RegExp) => (page: Page) =>
@@ -81,9 +82,19 @@ export const pantallasDeLaFicha: Pantallas = {
     boton('Cargar la fecha de fin'),
     ventana('Fecha de fin de trámite'),
   ),
+  // Administración la ve en la ficha; el depósito, desde lo que tiene para pegar (DN-50).
   'planillas-ver': {
-    ...ficha(conLaPlanilla, (page) => page.getByRole('region', { name: 'Planilla del ente' })),
+    camino: async ({ usuario, mundo }) => {
+      if (usuario !== 'deposito') return `tramites/${await conLaPlanilla(mundo)}`
+      await obleaParaPegar(mundo)
+      return 'obleas/para-pegar'
+    },
     pantallaEntera: true,
+    control: (page) =>
+      page
+        .getByRole('region', { name: 'Planilla del ente' })
+        .or(page.getByRole('button', { name: /^Planilla de RP / }))
+        .first(),
   },
   'planilla-subir': ficha(
     enviado,

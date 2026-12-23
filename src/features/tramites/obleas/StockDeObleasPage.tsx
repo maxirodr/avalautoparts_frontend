@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { useCan, useSessionState } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Screen } from '@/shared/ui/Screen'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
+import { PERMISOS_QUE_VEN_LAS_COMPRAS } from '../permisosDeTramites'
 import { RUTA_OBLEAS_PARA_PEGAR } from '../rutasDeTramites'
 import { CompraDialog } from './CompraDialog'
 import { ComprasPanel } from './ComprasPanel'
@@ -18,6 +19,10 @@ import '../components/tramites.css'
 export function StockDeObleasPage() {
   const resumen = useResumenDeObleas()
   const lleva = useCan('tramites.obleas')
+  const sesion = useSessionState()
+  const veLasCompras =
+    sesion.status === 'authenticated' &&
+    PERMISOS_QUE_VEN_LAS_COMPRAS.some((permiso) => sesion.permissions.has(permiso))
   const [comprando, setComprando] = useState(false)
   const [mensaje, setMensaje] = useState<string | null>(null)
   if (resumen.isPending) return <LoadingState label="Cargando el stock de obleas…" />
@@ -53,7 +58,7 @@ export function StockDeObleasPage() {
       <FormMessage tone="success" message={mensaje} />
       <CuentasDeObleas resumen={resumen.data} />
       <ObleasPorNumero lleva={lleva} onHecho={setMensaje} />
-      <ComprasPanel lleva={lleva} onHecho={setMensaje} />
+      {veLasCompras ? <ComprasPanel lleva={lleva} onHecho={setMensaje} /> : null}
       {comprando ? (
         <CompraDialog
           onClose={() => {
