@@ -61,7 +61,11 @@ export class Navegador {
     const { usuario, conSesion } = await contextoDe(0)
     const propia = await this.#pagina()
     const deAfuera = await this.#pagina()
-    const adentro = await entrar(propia, usuario, this.#config.password)
+    // Un reintento: si tampoco entra, sus pantallas quedan sin probar y sigue el próximo usuario.
+    const password = this.#config.password
+    const adentro = await entrar(propia, usuario, password)
+      .catch(() => entrar(propia, usuario, password))
+      .catch(() => false)
     for (const [i, accion] of acciones.entries()) {
       const contexto = await contextoDe(i)
       if (accion.id === ENTRAR) {

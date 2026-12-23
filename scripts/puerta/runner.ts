@@ -86,40 +86,85 @@ async function correr(): Promise<void> {
   }
   for (const usuario of values.usuarios.split(',')) {
     const conSesion = usuario !== FUERA_DE_HORARIO
-    if (!conSesion) comprobaciones.push(...(await comprobarFueraDeHorario(mundo, corrida)))
-    if (usuario === ADMINISTRADOR_DE_AREA) await crearAdministradorDeArea(mundo)
-    const contextoDe = async (parte: string, i: number): Promise<Contexto> => ({
-      usuario,
-      yo: conSesion ? await mundo.como(usuario) : mundo.anonimo(),
-      conSesion,
-      mundo,
-      // Entero: «administracion» y «administrador-de-area» empiezan igual y van en el mismo runner.
-      unico: `${usuario.replaceAll('-', '')}${parte}${i}${corrida}`,
-    })
-    const anotar = (lista: Celda[], donde: string) => (celda: Celda) => {
-      lista.push(celda)
-      guardar()
-      const { accion, estado, detalle } = celda
-      const tardo = `${((performance.now() - desde) / 1000).toFixed(1)} s, ${medida.llamadas} llamadas`
-      desde = performance.now()
-      medida.llamadas = 0
-      process.stdout.write(
-        `${usuario} · ${donde}${accion}: ${estado} (${tardo}) ${detalle ?? ''}\n`,
-      )
-    }
     const suyas = (acciones: AccionEsperada[]) => acciones.filter((una) => leToca(una, usuario))
-    for (const [i, accion] of suyas(llamadas).entries()) {
-      const contexto = await contextoDe('', i)
-      anotar(celdas, '')(await correrCelda(accion, contexto, escenarios[accion.id], rutas))
+    // Un usuario roto no tira a los demás: lo que le faltaba queda sin probar, con la causa.
+    const sinProbarLoQueFalta = (lista: Celda[], acciones: AccionEsperada[], causa: string) => {
+      const hechas = new Set(
+        lista.filter((una) => una.usuario === usuario).map((una) => una.accion),
+      )
+      for (const accion of suyas(acciones).filter(({ id }) => !hechas.has(id))) {
+        const esperado = accion.puede[usuario] ?? 'sin definir'
+        lista.push({ accion: accion.id, usuario, esperado, estado: 'sin probar', detalle: causa })
+      }
+      guardar()
     }
-    await navegador?.recorrer(
-      suyas(enPantalla),
-      definiciones,
-      (i) => contextoDe('p', i),
-      anotar(pantallas, 'pantalla '),
-    )
+    try {
+      if (!conSesion) comprobaciones.push(...(await comprobarFueraDeHorario(mundo, corrida)))
+      if (usuario === ADMINISTRADOR_DE_AREA) await crearAdministradorDeArea(mundo)
+      const contextoDe = async (parte: string, i: number): Promise<Contexto> => ({
+        usuario,
+        yo: conSesion ? await mundo.como(usuario) : mundo.anonimo(),
+        conSesion,
+        mundo,
+        // Entero: «administracion» y «administrador-de-area» empiezan igual y van en el mismo runner.
+        unico: `${usuario.replaceAll('-', '')}${parte}${i}${corrida}`,
+      })
+      const anotar = (lista: Celda[], donde: string) => (celda: Celda) => {
+        lista.push(celda)
+        guardar()
+        const { accion, estado, detalle } = celda
+        const tardo = `${((performance.now() - desde) / 1000).toFixed(1)} s, ${medida.llamadas} llamadas`
+        desde = performance.now()
+        medida.llamadas = 0
+        process.stdout.write(
+          `${usuario} · ${donde}${accion}: ${estado} (${tardo}) ${detalle ?? ''}\n`,
+        )
+      }
+      for (const [i, accion] of suyas(llamadas).entries()) {
+        const contexto = await contextoDe('', i)
+        const celda = await correrCelda(accion, contexto, escenarios[accion.id], rutas)
+        anotar(celdas, '')(celda)
+        const sinSesion =
+          conSesion && SOSPECHOSAS.has(celda.estado) && !(await sigueAdentro(mundo, usuario))
+        if (sinSesion) {
+          const causa = await volverAEntrar(mundo, usuario)
+          if (causa !== null) throw new Error(causa)
+        }
+      }
+      await navegador?.recorrer(
+        suyas(enPantalla),
+        definiciones,
+        (i) => contextoDe('p', i),
+        anotar(pantallas, 'pantalla '),
+      )
+    } catch (error) {
+      const causa = `${usuario} se cortó y no se probó lo que le faltaba: ${mensaje(error)}`
+      process.stdout.write(`${causa}\n`)
+      sinProbarLoQueFalta(celdas, llamadas, causa)
+      sinProbarLoQueFalta(pantallas, enPantalla, causa)
+    }
   }
   guardar()
+}
+
+const SOSPECHOSAS = new Set<Celda['estado']>(['falla', 'sin probar'])
+const mensaje = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+/** Si la sesión compartida se cayó, la olvida: la próxima celda entra de nuevo. */
+async function sigueAdentro(mundo: Mundo, usuario: string): Promise<boolean> {
+  const adentro = (await (await mundo.como(usuario)).get('/identidad/me')).codigo !== 401
+  if (!adentro) mundo.olvidar(usuario)
+  return adentro
+}
+
+/** Una sola vez: si tampoco entra, la causa. */
+async function volverAEntrar(mundo: Mundo, usuario: string): Promise<string | null> {
+  try {
+    await mundo.como(usuario)
+    return null
+  } catch (error) {
+    return `perdió la sesión y no pudo volver a entrar (${mensaje(error)})`
+  }
 }
 
 try {
