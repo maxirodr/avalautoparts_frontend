@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { prepareBackend, startBackend } from './backend.ts'
-import { readConfig } from './config.ts'
+import { backendEnv, readConfig } from './config.ts'
 import { startFrontend } from './frontend.ts'
 import { log, runInherit, stopService } from './processes.ts'
 
@@ -56,6 +56,15 @@ async function main(): Promise<number> {
         E2E_REAL_BASE_URL: config.appUrl,
         E2E_PASSWORD: config.password,
         E2E_REAL_LARAVEL_LOG: resolve(config.storageDir, 'logs', 'laravel.log'),
+        // Para las pruebas que corren una tarea programada del backend, sobre la misma base.
+        E2E_REAL_BACKEND_DIR: config.backendDir,
+        E2E_REAL_BACKEND_ENV: JSON.stringify(
+          Object.fromEntries(
+            Object.entries(backendEnv(config)).filter(
+              ([clave, valor]) => process.env[clave] !== valor,
+            ),
+          ),
+        ),
         E2E_REAL_OUTPUT_DIR: resolve(config.workDir, 'test-results'),
       },
     },

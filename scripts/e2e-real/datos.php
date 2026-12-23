@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Datos que ninguna pantalla puede crear todavía (los emiten módulos que faltan): avisos para dos
- * personas y los textos de dos avisos. Usa los contratos y modelos de Avisos, solo sobre la base del runner.
+ * personas y los textos de tres avisos. Usa los contratos y modelos de Avisos, solo sobre la base del runner.
  * Se corre desde la carpeta del backend, después de sembrar. Todo inventado.
  */
 
@@ -45,15 +45,16 @@ foreach (['primero', 'segundo', 'tercero'] as $cual) {
 }
 
 foreach ([
-    ['prueba_e2e', 'Aviso de prueba al tramitador', 'Hola, el vehículo {dominio} tiene novedades.'],
-    ['vehiculo_retirado', 'Vehículo retirado', 'Hola, el {dominio} ya se retiró.'],
-] as [$tipoAviso, $nombre, $cuerpo]) {
+    ['prueba_e2e', 'Aviso de prueba al tramitador', 'Hola, el vehículo {dominio} tiene novedades.', 'Novedades del {dominio}'],
+    ['vehiculo_retirado', 'Vehículo retirado', 'Hola, el {dominio} ya se retiró.', 'Novedades del {dominio}'],
+    ['factura_faltante', 'Reclamo de factura', 'Hola, nos faltan las facturas de {cantidad} vehículos: {vehiculos}.', 'Facturas que faltan'],
+] as [$tipoAviso, $nombre, $cuerpo, $asunto]) {
     DB::table('plantillas_aviso')->insert([
         'uuid' => (string) Str::uuid(),
         'tipo_aviso' => $tipoAviso,
         'nombre' => $nombre,
         'canal' => 'email',
-        'asunto' => 'Novedades del {dominio}',
+        'asunto' => $asunto,
         'cuerpo' => $cuerpo,
         'activo' => true,
         'created_at' => now(),
