@@ -48,20 +48,33 @@ export async function crearPersona(
   return { uuid: datos(respuesta, personaSchema).uuid, usuario, email }
 }
 
-/** El token del último correo de recuperación que le llegó a esa persona. */
+// El broker de Laravel no manda otro enlace si ya creó uno hace menos de un minuto, y responde
+// igual: el token tiene que ser de un correo que llegó después del pedido, nunca uno viejo.
+const ESPERA_DEL_BROKER_MS = 61_000
+
+/** El token de un correo de recuperación nuevo, pedido ahora. */
 export async function pedirToken(mundo: Mundo, email: string): Promise<string> {
-  datos(await mundo.anonimo().post('/identidad/contrasena/olvido', { email }), z.unknown())
-  const token = ultimoToken(mundo, email)
-  if (token === null) throw new Error(`No llegó el correo para elegir contraseña a ${email}.`)
-  return token
+  for (const ultimo of [false, true]) {
+    const antes = tokensDe(mundo, email).length
+    datos(await mundo.anonimo().post('/identidad/contrasena/olvido', { email }), z.unknown())
+    const nuevo = tokensDe(mundo, email).slice(antes).at(-1)
+    if (nuevo !== undefined) return nuevo
+    if (!ultimo) await new Promise((listo) => setTimeout(listo, ESPERA_DEL_BROKER_MS))
+  }
+  throw new Error(
+    `No llegó un correo nuevo para elegir contraseña a ${email}, ni esperando el minuto del broker.`,
+  )
 }
 
-export function ultimoToken(mundo: Mundo, email: string): string | null {
-  const enlaces = [...mundo.correo().matchAll(/href="([^"]*recuperar-contrasena\?[^"]*)"/g)]
+function tokensDe(mundo: Mundo, email: string): string[] {
+  return [...mundo.correo().matchAll(/href="([^"]*recuperar-contrasena\?[^"]*)"/g)]
     .map(([, enlace = '']) => new URL(enlace.replaceAll('&amp;', '&')).searchParams)
     .filter((parametros) => parametros.get('email') === email)
-  return enlaces.at(-1)?.get('token') ?? null
+    .map((parametros) => parametros.get('token') ?? '')
 }
+
+export const ultimoToken = (mundo: Mundo, email: string): string | null =>
+  tokensDe(mundo, email).at(-1) ?? null
 
 /** Le elige la contraseña de la corrida, por el mismo camino que usa una persona real. */
 export async function ponerContrasena(

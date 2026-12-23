@@ -26,6 +26,8 @@ Todo lo del runner queda en `.e2e-real/<sufijo>/` (gitignored): `dist/`, `storag
 
 Laravel carga el `.env` como **inmutable**: una variable que ya viene en el entorno del proceso gana. El script le pasa al proceso PHP `APP_ENV=e2e`, `APP_DEBUG=false`, `DB_DATABASE`, `SESSION_DRIVER=database`, `SESSION_COOKIE=aval_e2e_<sufijo>_session`, `SANCTUM_STATEFUL_DOMAINS=<host>:<puerto>`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`/`APP_URL`, `CACHE_STORE=database` y `CACHE_LIMITER=database` (el limitador de intentos vive en la base del runner y se limpia con ella), `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`, `LARAVEL_STORAGE_PATH` y `E2E_PASSWORD`.
 
+`npm run e2e:real` (y la fase de historias de la puerta, que lo usa) le pasa además `API_RATE_LIMIT_PER_MINUTE=600`, salvo que ya venga en el entorno, y lo escribe en el log de la corrida. Con el valor del backend (120 por usuario por minuto) varias historias seguidas de Sistema llegaban al límite y la pantalla mostraba «Demasiados intentos», aunque no fuera eso lo que se probaba. El tope sigue siendo finito, y el 429 del limitador lo prueba el backend (`tests/Feature/Http/ApiErrorFormatTest.php`). Las llamadas directas de la puerta no pasan por acá: usan sus propios límites (`SIN_LIMITES` en `scripts/puerta/reparto.ts`).
+
 Verificado con Laravel 13 / PHP 8.3 (Laragon, Windows):
 
 - **Nunca `config:cache`**: congela un `.env` y las variables del proceso dejan de pisarlo. El candado del paso 2 lo detecta.

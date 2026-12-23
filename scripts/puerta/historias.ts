@@ -2,6 +2,7 @@ import type { ChildProcess } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
+import { DUENO_DE_LA_HISTORIA, SIN_PRUEBA_POSIBLE } from './historiasDeclaradas.ts'
 import { correrHijo } from './hijo.ts'
 import type { Comprobacion } from './informe.ts'
 import { SIN_LIMITES } from './reparto.ts'
@@ -10,8 +11,10 @@ import { SIN_LIMITES } from './reparto.ts'
 export interface Historia {
   id: string
   titulo: string
-  /** El módulo que la cierra: el primero que nombra y no solo lee; si solo lee, el primero. */
+  /** El módulo que la cierra: el declarado; si no, el primero que nombra y no solo lee; si no, el primero. */
   modulo: string | null
+  /** Por qué la cierra otro módulo que el de su lista, si es así. */
+  porque?: string
 }
 
 export function leerHistorias(markdown: string): Historia[] {
@@ -21,8 +24,13 @@ export function leerHistorias(markdown: string): Historia[] {
     const [, id = '', titulo = ''] = cabeza
     const modulos = /\*\*Módulos que toca:\*\* (.+)$/m.exec(parte)?.[1]?.split(',') ?? []
     const propio = modulos.find((modulo) => !modulo.includes('(lee)')) ?? modulos[0]
-    const nombre = propio?.replace('(lee)', '').trim().toLowerCase()
-    return [{ id, titulo: titulo.trim(), modulo: nombre ?? null }]
+    const nombre = propio?.replace('(lee)', '').trim().toLowerCase() ?? null
+    const declarado = DUENO_DE_LA_HISTORIA[id]
+    if (declarado === undefined || declarado.modulo === nombre) {
+      return [{ id, titulo: titulo.trim(), modulo: nombre }]
+    }
+    const porque = `la cierra ${declarado.modulo} y no ${nombre ?? 'ninguno'}: ${declarado.porque}`
+    return [{ id, titulo: titulo.trim(), modulo: declarado.modulo, porque }]
   })
 }
 
@@ -58,8 +66,10 @@ const pruebasDe = (grupo: Grupo): Prueba[] => [
 /** Cada historia con lo que dieron sus pruebas. Sin prueba, o con una salteada, no está probada. */
 export function juzgarHistorias(historias: Historia[], reporte: unknown): Comprobacion[] {
   const pruebas = pruebasDe(grupoSchema.parse(reporte))
-  return historias.map(({ id, titulo }) => {
-    const que = `${id} · ${titulo}`
+  return historias.map(({ id, titulo, porque }) => {
+    const que = porque === undefined ? `${id} · ${titulo}` : `${id} · ${titulo} (${porque})`
+    const imposible = SIN_PRUEBA_POSIBLE[id]
+    if (imposible !== undefined) return { que, estado: 'sin probar', detalle: imposible }
     const suyas = pruebas.filter(({ tags }) => tags.includes(id))
     if (suyas.length === 0) {
       return { que, estado: 'sin probar', detalle: 'no hay una prueba que la recorra' }
