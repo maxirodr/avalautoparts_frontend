@@ -104,8 +104,16 @@ export const CAMPOS_DE_BUSQUEDA = [
 export type CampoDeBusqueda = (typeof CAMPOS_DE_BUSQUEDA)[number]
 export type FiltrosDelMostrador = Partial<Record<CampoDeBusqueda, string>>
 
-export const buscarEnElMostrador = (filtros: FiltrosDelMostrador, page: number) =>
-  apiPage(`/stock/mostrador${queryString({ ...filtros, page })}`, { itemSchema: piezaSchema })
+/** Con `signal`: una búsqueda nueva corta la anterior que todavía no volvió. */
+export const buscarEnElMostrador = (
+  filtros: FiltrosDelMostrador,
+  page: number,
+  signal: AbortSignal,
+) =>
+  apiPage(`/stock/mostrador${queryString({ ...filtros, page })}`, {
+    itemSchema: piezaSchema,
+    signal,
+  })
 
 export const fetchOpciones = () =>
   apiRequest('/stock/mostrador/opciones', { schema: opcionesSchema })

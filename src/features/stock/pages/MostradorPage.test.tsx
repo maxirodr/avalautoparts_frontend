@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi } from '@/test/stubApi'
 import type { Pieza } from '../api/stockApi'
-import { opcionesDePrueba, piezaDePrueba } from '../mostrador/stockDePrueba'
+import { fichaDePrueba, opcionesDePrueba, piezaDePrueba } from '../mostrador/stockDePrueba'
 import { MostradorPage } from './MostradorPage'
+import { PiezaPage } from './PiezaPage'
 
 function abrir(piezas: Pieza[] = [piezaDePrueba], entry = '/') {
   const llamadas = stubApi({
@@ -77,4 +78,64 @@ it('busca por cada dato, y sin resultados lo dice', async () => {
     ubicacion_id: '5',
     combustible: 'Diésel',
   })
+})
+
+// El backend corta en 120 pedidos por minuto por persona: una atención típica tiene que quedar muy lejos.
+it('una atención típica hace un pedido por búsqueda: escribir no pide nada, y la ficha se abre con uno', async () => {
+  const llamadas = stubApi({
+    'GET /stock/mostrador/opciones': ok(opcionesDePrueba),
+    'GET /stock/mostrador': pagina([piezaDePrueba]),
+    'GET /stock/piezas/pieza-1': ok(fichaDePrueba),
+  })
+  renderWithProviders(<MostradorPage />, {
+    perfil: perfilDePrueba,
+    otherRoutes: { '/stock/piezas/:pieza': <PiezaPage /> },
+  })
+  const cuantas = (clave: string) => llamadas.filter((una) => una.clave === clave).length
+  const campo = await screen.findByLabelText('¿Qué buscan?')
+
+  await userEvent.type(campo, 'puerta delantera izquierda amarok 2016')
+  expect(cuantas('GET /stock/mostrador')).toBe(0)
+  await userEvent.keyboard('{Enter}')
+  await screen.findByRole('table', { name: 'Piezas' })
+  await userEvent.clear(campo)
+  await userEvent.type(campo, 'puerta delantera izquierda amarok 2017{Enter}')
+  await screen.findByRole('table', { name: 'Piezas' })
+  await userEvent.click(screen.getByRole('link', { name: piezaDePrueba.nombre }))
+  await screen.findByText('AB00000001')
+
+  expect(cuantas('GET /stock/mostrador')).toBe(2)
+  expect(cuantas('GET /stock/mostrador/opciones')).toBe(1)
+  expect(cuantas('GET /stock/piezas/pieza-1')).toBe(1)
+  expect(llamadas).toHaveLength(4)
+})
+
+it('una búsqueda nueva corta la anterior que todavía no volvió', async () => {
+  stubApi({
+    'GET /stock/mostrador/opciones': ok(opcionesDePrueba),
+    'GET /stock/mostrador': pagina([piezaDePrueba]),
+  })
+  const responder = vi.mocked(fetch)
+  const cortadas: boolean[] = []
+  vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+    if (!input.includes('/stock/mostrador?')) return responder(input, init)
+    const signal = init?.signal
+    if (cortadas.length > 0) return responder(input, init)
+    cortadas.push(false)
+    return new Promise<Response>((_, rechazar) => {
+      signal?.addEventListener('abort', () => {
+        cortadas[0] = true
+        rechazar(new DOMException('cortada', 'AbortError'))
+      })
+    })
+  })
+  renderWithProviders(<MostradorPage />, { perfil: perfilDePrueba })
+  const campo = await screen.findByLabelText('¿Qué buscan?')
+
+  await userEvent.type(campo, 'puerta delantera izquierda amarok 2016{Enter}')
+  await userEvent.clear(campo)
+  await userEvent.type(campo, 'puerta delantera izquierda amarok 2017{Enter}')
+
+  expect(await screen.findByRole('table', { name: 'Piezas' })).toBeInTheDocument()
+  expect(cortadas).toEqual([true])
 })

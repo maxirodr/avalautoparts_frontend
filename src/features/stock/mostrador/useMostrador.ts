@@ -35,7 +35,7 @@ export function useBusquedaEnLaDireccion() {
 export const useMostrador = (filtros: FiltrosDelMostrador, pagina: number, activa: boolean) =>
   useQuery({
     queryKey: ['stock', 'mostrador', filtros, pagina],
-    queryFn: () => buscarEnElMostrador(filtros, pagina),
+    queryFn: ({ signal }) => buscarEnElMostrador(filtros, pagina, signal),
     enabled: activa,
     placeholderData: keepPreviousData,
   })
