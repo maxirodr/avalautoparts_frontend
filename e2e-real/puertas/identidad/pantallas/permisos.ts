@@ -1,10 +1,25 @@
 import type { Page } from '@playwright/test'
 import type { Contexto } from '../../../../scripts/puerta/escenario.ts'
 import type { EnPantalla, Pantallas } from '../../../../scripts/puerta/pantalla.ts'
+import { AREA_DEL_ADMINISTRADOR as PROPIA } from '../../../../scripts/puerta/personas.ts'
 import { pedidoAjeno, pedidoPropio } from '../autorizaciones.ts'
+import { rolDescartable } from '../datos.ts'
 import { boton, ventana } from './personas.ts'
 
 const PERMISOS = { camino: 'permisos', entrada: 'Permisos', pantallaEntera: true }
+/**
+ * El mismo panel para lo que se cambia en él: quien lo mira sin poder cambiar entra igual (solo
+ * lectura, el administrador de un área), así que lo que se prueba es que no le aparezca el control.
+ */
+const PANEL = { camino: 'permisos' }
+/** Un rol nuevo de su área, que no es fijo: el que el administrador del área puede tocar. */
+const ROL_DEL_AREA = 'Del área'
+const conRolDelArea = async ({ mundo, unico }: Contexto) => {
+  await rolDescartable(mundo, { nombre: `${ROL_DEL_AREA} ${unico}`, area: PROPIA })
+  return 'permisos'
+}
+const opcionesDelRolDelArea = (page: Page) =>
+  page.getByRole('button', { name: new RegExp(`^Opciones del rol ${ROL_DEL_AREA} `) })
 const HORARIOS = { camino: 'horarios-de-acceso', entrada: 'Horarios', pantallaEntera: true }
 const ACTIVIDAD = { camino: 'actividad', entrada: 'Actividad', pantallaEntera: true }
 const NOMBRAR = 'Nombrar un administrador de área'
@@ -15,16 +30,16 @@ const verPanel: EnPantalla = {
 }
 /** Un casillero que se puede tocar; con un texto, el de ese permiso. */
 const casillero = (permiso: string | RegExp): EnPantalla => ({
-  ...PERMISOS,
+  ...PANEL,
   control: (page) => page.getByRole('checkbox', { name: permiso }).and(page.locator(':enabled')),
 })
 const crearRol: EnPantalla = {
-  ...PERMISOS,
+  ...PANEL,
   control: boton('Crear un rol nuevo'),
   abre: ventana('Crear un rol nuevo'),
 }
 const editarRol = (abre: (page: Page) => ReturnType<Page['locator']>): EnPantalla => ({
-  ...PERMISOS,
+  ...PANEL,
   control: boton('Opciones del rol Vendedor'),
   abre,
 })
@@ -72,7 +87,7 @@ export const permisos: Pantallas = {
   ),
   // La pantalla ni ofrece borrarlo: dice por qué.
   'roles-borrar-fijo': {
-    ...PERMISOS,
+    ...PANEL,
     control: boton('Opciones del rol Administrador'),
     abre: (page) => page.getByText('Es un rol fijo: no se puede renombrar ni borrar.'),
   },
@@ -84,7 +99,23 @@ export const permisos: Pantallas = {
   'areas-ver': nombrar,
   'areas-administradores': nombrar,
   'area-matriz-ver': verPanel,
-  'area-matriz-propia': casillero(/— Facturación$/),
+  'area-matriz-propia': {
+    camino: conRolDelArea,
+    control: (page) =>
+      page
+        .getByRole('checkbox', { name: new RegExp(`— ${ROL_DEL_AREA} `) })
+        .and(page.locator(':enabled')),
+  },
+  'area-rol-editar-propia': {
+    camino: conRolDelArea,
+    control: opcionesDelRolDelArea,
+    abre: (page) => page.getByRole('dialog').getByLabel('Nombre del rol'),
+  },
+  'area-rol-borrar': {
+    camino: conRolDelArea,
+    control: opcionesDelRolDelArea,
+    abre: (page) => page.getByRole('dialog').getByRole('button', { name: 'Borrar el rol' }),
+  },
   'area-matriz-ajena': casillero('Marcar «caso complicado» — Vendedor'),
   'area-roles-crear': crearRol,
   'area-areas-administradores': nombrar,
@@ -104,9 +135,14 @@ export const permisos: Pantallas = {
     control: (page) =>
       page.getByRole('table').or(page.getByText('No pediste ninguna autorización')),
   },
+  // Con un pedido de otro esperando: quien autoriza lo ve en la lista; los demás la ven vacía.
   'autorizaciones-pendientes': {
-    camino: 'autorizaciones',
-    control: bandeja('Esperan tu respuesta'),
+    camino: async (contexto) => {
+      await deOtro(contexto)
+      return 'autorizaciones'
+    },
+    control: (page) =>
+      page.getByRole('table', { name: 'Esperan tu respuesta' }).getByRole('row').nth(1),
   },
   'autorizacion-ver-propia': { camino: pedido(pedidoPropio), control: estadoDelPedido },
   'autorizacion-ver-ajena': { camino: deOtro, pantallaEntera: true, control: estadoDelPedido },

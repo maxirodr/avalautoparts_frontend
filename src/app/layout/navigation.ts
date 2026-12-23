@@ -82,14 +82,19 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   {
     to: '/usuarios',
     label: 'Usuarios',
-    // También quien solo consulta: su inicio la trae.
-    isVisible: (access) => access.administraPersonas || access.accesosDeInicio.has('usuarios'),
+    // También quien solo consulta, aunque su inicio no la traiga entre sus accesos.
+    isVisible: (access) =>
+      access.administraPersonas ||
+      access.accesosDeInicio.has('usuarios') ||
+      con('identidad.consultar')(access),
   },
   {
     to: '/permisos',
     label: 'Permisos',
     // Quien administra un área entra al panel sin el casillero (ADR-004 §5): se lo dice su inicio.
-    isVisible: (access) => con('identidad.roles')(access) || access.accesosDeInicio.has('permisos'),
+    isVisible: (access) =>
+      con('identidad.roles', 'identidad.consultar')(access) ||
+      access.accesosDeInicio.has('permisos'),
   },
   {
     to: '/horarios-de-acceso',

@@ -114,8 +114,11 @@ export async function startBackend(config: RunnerConfig): Promise<ChildProcess> 
     { cwd: resolve(config.backendDir, 'public'), env: backendEnv(config), logFile },
   )
   log(`Backend en http://127.0.0.1:${config.backendPort} (log: ${logFile})`)
+  // php -S atiende de a uno: el primer pedido arranca Laravel en frío y, con la máquina cargada,
+  // tarda. Cada intento espera más y el plazo total deja margen antes de darlo por caído.
   await waitForUrl(`http://127.0.0.1:${config.backendPort}/api/health`, child, {
-    timeoutMs: 60_000,
+    timeoutMs: 180_000,
+    intentoMs: 30_000,
     logFile,
   })
   return child

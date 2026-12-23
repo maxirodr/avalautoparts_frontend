@@ -67,7 +67,11 @@ export function stopService(child: ChildProcess | null): void {
 export async function waitForUrl(
   url: string,
   child: ChildProcess,
-  { timeoutMs, logFile }: { timeoutMs: number; logFile: string },
+  {
+    timeoutMs,
+    intentoMs = 5_000,
+    logFile,
+  }: { timeoutMs: number; intentoMs?: number; logFile: string },
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs
   let lastProblem = 'sin respuesta'
@@ -76,7 +80,7 @@ export async function waitForUrl(
       throw new Error(`El proceso terminó (código ${String(child.exitCode)}). Ver ${logFile}`)
     }
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(5_000) })
+      const response = await fetch(url, { signal: AbortSignal.timeout(intentoMs) })
       if (response.ok) return
       lastProblem = `HTTP ${String(response.status)}`
     } catch (error) {
