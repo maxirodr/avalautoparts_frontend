@@ -119,7 +119,9 @@ export const pasosDeLaFicha: Escenarios = {
         return [await yo.post(`/tramites/${tramite}/congelar-lista`, { confirmar: true })]
       },
       quedoHecho: quedoEn(mundo, tramite, 'lista_congelada'),
-      ademas: async () => {
+      ademas: async ([presento]) => {
+        // A quien no tiene el permiso lo juzga el rechazo: el aviso es de quien presenta.
+        if (presento === undefined || presento.codigo >= 300) return null
         if (aviso?.codigo !== 409 || !aviso.texto.includes('"falta_anexo_ingeniero"')) {
           return `sin confirmar tenía que avisar con 409 falta_anexo_ingeniero y respondió ${String(aviso?.codigo)}`
         }
