@@ -16,7 +16,9 @@ const resumen = (respuestas: Respuesta[]): string =>
     .join(' · ')
 
 const conRegla = z.object({ errors: z.object({ regla: z.string() }) })
-const conDatos = z.object({ data: z.union([z.null(), z.array(z.unknown())]) })
+const nada = z.union([z.null(), z.array(z.unknown()).length(0)])
+/** Nada: null, una lista vacía o un objeto en el que todo es eso (el inicio sin accesos ni números). */
+const conDatos = z.object({ data: z.union([nada, z.record(z.string(), nada)]) })
 
 function llamada({ codigo, tipo, texto }: Respuesta): Llamada {
   const cuerpo: unknown = tipo.includes('json') && texto !== '' ? JSON.parse(texto) : null
@@ -24,7 +26,7 @@ function llamada({ codigo, tipo, texto }: Respuesta): Llamada {
   return {
     codigo,
     regla: conRegla.safeParse(cuerpo).data?.errors.regla ?? null,
-    sinDatos: vacio.success && (vacio.data.data === null || vacio.data.data.length === 0),
+    sinDatos: vacio.success,
   }
 }
 

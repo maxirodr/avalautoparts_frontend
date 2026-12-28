@@ -27,6 +27,12 @@ export const entrar: Pantallas = {
     entrada: 'Inicio',
     control: (page) =>
       page.getByRole('navigation', { name: 'Lo que hago todo el día' }).getByRole('link'),
+    // DH-33: Facturación no tiene pantallas en la Entrega 1; su inicio lo dice y la lleva a Mi cuenta.
+    vacia: (page) =>
+      page
+        .getByRole('main')
+        .filter({ hasText: 'Todavía no hay nada para mostrarte acá' })
+        .getByRole('link', { name: 'Ir a Mi cuenta' }),
   },
   'contrasena-olvido': {
     camino: 'olvide-mi-contrasena',

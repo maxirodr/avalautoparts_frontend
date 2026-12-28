@@ -44,6 +44,11 @@ describe('InicioPage', () => {
     renderWithProviders(<InicioPage />, { perfil: perfilDePrueba })
 
     expect(await screen.findByText('Todavía no hay nada para mostrarte acá')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Ir a Mi cuenta' })).toHaveAttribute(
+      'href',
+      '/mi-cuenta',
+    )
+    expect(screen.queryByRole('navigation', { name: 'Lo que hago todo el día' })).toBeNull()
   })
 })
 

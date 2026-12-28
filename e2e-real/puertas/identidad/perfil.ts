@@ -25,7 +25,8 @@ export const perfil: Escenarios = {
         if (respuesta === undefined) return false
         const claves = datos(respuesta, inicio).accesos.map(({ clave }) => clave)
         trajo = claves.length
-        return claves.join() === debidos.join()
+        // Un inicio sin accesos no trajo nada: a quien le toca «vacio» no le cuenta como efecto.
+        return claves.length > 0 && claves.join() === debidos.join()
       },
       nota: () => `trajo ${trajo} accesos; le tocan ${debidos.length}`,
     }

@@ -4,6 +4,7 @@ import { Screen } from '@/shared/ui/Screen'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
+import { RUTA_MI_CUENTA } from '../session/navegacionDeSesion'
 import { usePerfil } from '../session/PerfilContext'
 import { destinoDe } from './destinosDeInicio'
 import { inicioQueryOptions, type Inicio } from './inicioApi'
@@ -81,6 +82,7 @@ export function InicioPage() {
         <EmptyState
           title="Todavía no hay nada para mostrarte acá"
           description="Lo que te toca saber te llega por los avisos, en la campana de arriba."
+          action={<Link to={RUTA_MI_CUENTA}>Ir a Mi cuenta</Link>}
         />
       ) : null}
     </Screen>
