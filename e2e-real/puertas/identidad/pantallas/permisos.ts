@@ -49,8 +49,9 @@ const nombrar: EnPantalla = {
   control: boton(NOMBRAR),
   abre: ventana(NOMBRAR),
 }
+// Quien solo mira los horarios entra igual: lo que se prueba es que no le aparezca el botón.
 const franja: EnPantalla = {
-  ...HORARIOS,
+  camino: HORARIOS.camino,
   control: boton('Cambiar el horario de Vendedor'),
   abre: ventana('Horario de Vendedor'),
 }
@@ -117,10 +118,11 @@ export const permisos: Pantallas = {
     control: opcionesDelRolDelArea,
     abre: (page) => page.getByRole('dialog').getByLabel('Nombre del rol'),
   },
+  // Quien administra el área abre las opciones del rol para renombrarlo: borrar no le aparece.
   'area-rol-borrar': {
     camino: conRolDelArea,
-    control: opcionesDelRolDelArea,
-    abre: (page) => page.getByRole('dialog').getByRole('button', { name: 'Borrar el rol' }),
+    antes: opcionesDelRolDelArea,
+    control: (page) => page.getByRole('dialog').getByRole('button', { name: 'Borrar el rol' }),
   },
   'area-matriz-ajena': casillero('Marcar «caso complicado» — Vendedor'),
   'area-roles-crear': crearRol,

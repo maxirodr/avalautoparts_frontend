@@ -21,7 +21,8 @@ async function conBorradorDelAlta({ yo, unico }: Contexto): Promise<string> {
     savedAt: new Date().toISOString(),
     value: { numero_siniestro: `S${unico}`.slice(0, 40) },
   }
-  datos(await yo.put(RUTA, { payload, version: datos(antes, version)?.version ?? 0 }), z.unknown())
+  // Quien no puede guardarlo llega igual, sin borrador: lo que se mira es que no le aparezca.
+  await yo.put(RUTA, { payload, version: datos(antes, version)?.version ?? 0 })
   return ALTA
 }
 

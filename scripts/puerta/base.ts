@@ -33,15 +33,17 @@ export function filasDeLaBase(
   })
 }
 
-/** Lo que el backend declara para el inicio: cada acceso con los permisos que lo abren. */
+/** Lo que el backend declara para el inicio: cada acceso con su módulo y los permisos que lo abren. */
 const CATALOGO_PHP = [
   "require 'vendor/autoload.php';",
   "$app = require 'bootstrap/app.php';",
   '$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();',
   '$valor = fn ($p) => $p instanceof BackedEnum ? $p->value : $p;',
+  '$catalogo = app(App\\Shared\\Inicio\\CatalogoDeInicio::class);',
   'echo json_encode(array_map(fn ($a) => [',
-  "'clave' => $a->clave, 'permisos' => array_values(array_map($valor, $a->permisos)),",
-  '], app(App\\Shared\\Inicio\\CatalogoDeInicio::class)->todos()));',
+  "'clave' => $a->clave, 'modulo' => $catalogo->moduloDe($a),",
+  "'permisos' => array_values(array_map($valor, $a->permisos)),",
+  '], $catalogo->todos()));',
 ].join(' ')
 
 export function catalogoDeInicio({
