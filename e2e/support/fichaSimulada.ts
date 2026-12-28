@@ -71,6 +71,7 @@ export function fichaSimulada() {
     formularios: [],
     piezas_pedidas: [],
     retiro: { provincia: null, localidad: null, datos: null },
+    ubicacion_inicial: null,
     comentario: null,
   }
 }

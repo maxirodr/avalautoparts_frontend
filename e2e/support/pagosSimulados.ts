@@ -1,5 +1,5 @@
 import type { Route } from '@playwright/test'
-import { COMPANIA, estado, type FichaSimulada } from './fichaSimulada'
+import { COMPANIA, estado, FACTURA, type FichaSimulada } from './fichaSimulada'
 import { responder } from './mockApi'
 import { lista } from './respuestas'
 
@@ -38,6 +38,10 @@ export function manejadoresDePagos(ficha: FichaSimulada, mandados: string[]) {
     'POST /casos/facturas': (route: Route) => {
       mandados.push('factura')
       facturas.push(facturaSimulada(100000000))
+      // Como el servidor: con la factura cargada deja de faltar.
+      ficha.documentos_faltantes = ficha.documentos_faltantes.filter(
+        ({ codigo }) => codigo !== FACTURA.codigo,
+      )
       return responder(route, 201, {
         data: facturaSimulada(100000000),
         message: 'La factura quedó cargada.',
