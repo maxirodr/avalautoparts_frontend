@@ -7,7 +7,9 @@ import {
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
+// H-VEN-01, la parte de la E1 (DH-35): consultas, órdenes y señas vuelven con E2 y E3.
 probarAccesoDelRol(ROLES.ven, {
+  historias: { entra: 'H-VEN-01' },
   abre: 'Consulta de stock',
   accesos: ['Consulta de stock', 'Pedir un trámite urgente'],
   menu: ['Inicio', 'Stock', 'Pedir urgente'],
