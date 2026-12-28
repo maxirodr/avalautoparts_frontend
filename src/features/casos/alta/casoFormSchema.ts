@@ -42,6 +42,8 @@ export const casoBorradorSchema = z.object({
   retiro_provincia_id: z.string(),
   retiro_localidad: corto(80),
   datos_retiro: corto(2000),
+  /** El lugar de la lista donde está el vehículo el día del alta, si se sabe. */
+  ubicacion_inicial: z.string(),
   comentario: corto(2000),
 })
 export type CasoDelAlta = z.infer<typeof casoBorradorSchema>
@@ -98,6 +100,7 @@ export const CASO_VACIO: CasoDelAlta = {
   retiro_provincia_id: '',
   retiro_localidad: '',
   datos_retiro: '',
+  ubicacion_inicial: '',
   comentario: '',
 }
 
@@ -123,5 +126,6 @@ export const CAMPOS_DEL_CASO = [
   'retiro_provincia_id',
   'retiro_localidad',
   'datos_retiro',
+  'ubicacion_inicial',
   'comentario',
 ] as const

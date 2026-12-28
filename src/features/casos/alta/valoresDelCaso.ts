@@ -48,6 +48,7 @@ export function valoresDeLaFicha(ficha: FichaDelCaso): CasoDelAlta {
     retiro_provincia_id: id(ficha.retiro.provincia),
     retiro_localidad: ficha.retiro.localidad ?? '',
     datos_retiro: ficha.retiro.datos ?? '',
+    ubicacion_inicial: ficha.ubicacion_inicial ?? '',
     comentario: ficha.comentario ?? '',
   }
 }
@@ -87,6 +88,7 @@ export function pedidoDelCaso(
     retiro_provincia_id: numero(valores.retiro_provincia_id),
     retiro_localidad: opcional(valores.retiro_localidad),
     datos_retiro: opcional(valores.datos_retiro),
+    ubicacion_inicial: opcional(valores.ubicacion_inicial),
     comentario: opcional(valores.comentario),
     ...(borrador === null ? {} : { borrador }),
   }

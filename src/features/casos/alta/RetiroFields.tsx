@@ -3,6 +3,7 @@ import { SelectField } from '@/shared/ui/SelectField'
 import { TextAreaField } from '@/shared/ui/TextAreaField'
 import { TextField } from '@/shared/ui/TextField'
 import type { OpcionesDeCasos } from '../api/casosApi'
+import { LugarField } from '../traslados/LugarField'
 import { deItems } from '../componentes/opcionesDeLista'
 import type { CasoDelAlta } from './casoFormSchema'
 
@@ -13,6 +14,12 @@ export function RetiroFields({ opciones }: { opciones: OpcionesDeCasos }) {
   return (
     <fieldset className="casos-grupo">
       <legend>De dónde se retira</legend>
+      <LugarField
+        label="Dónde está hoy"
+        placeholder="Todavía no se sabe"
+        error={errors.ubicacion_inicial?.message}
+        {...register('ubicacion_inicial')}
+      />
       <SelectField
         label="Provincia"
         placeholder="Elegí la provincia"

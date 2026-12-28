@@ -84,6 +84,7 @@ export const fichaSchema = z.object({
   formularios: z.array(formularioSchema),
   piezas_pedidas: z.array(z.object({ pieza: z.string(), recuperable: z.boolean() })),
   retiro: z.object({ provincia: itemSchema.nullable(), localidad: texto, datos: texto }),
+  ubicacion_inicial: texto,
   comentario: texto,
   complicado: z.boolean(),
   complicado_motivo: texto,

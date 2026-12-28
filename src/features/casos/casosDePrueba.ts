@@ -139,6 +139,7 @@ export const fichaDelCaso: FichaDelCaso = {
   formularios: [],
   piezas_pedidas: [],
   retiro: { provincia: null, localidad: null, datos: null },
+  ubicacion_inicial: null,
   comentario: null,
   complicado: false,
   complicado_motivo: null,

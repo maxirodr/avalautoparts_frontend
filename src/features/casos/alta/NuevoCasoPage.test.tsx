@@ -15,6 +15,10 @@ const lecturas = {
   'GET /casos/companias/com-1': ok(companiaDePrueba),
   'GET /borradores/alta_caso/nuevo': ok(null),
   'DELETE /borradores/alta_caso/nuevo': ok(null),
+  'GET /predio/ubicaciones': ok([
+    { uuid: 'lugar-1', nombre: 'Depósito Ficticio de Origen', activo: true },
+    { uuid: 'lugar-2', nombre: 'Lugar dado de baja', activo: false },
+  ]),
 }
 
 afterEach(() => {
@@ -55,6 +59,10 @@ describe('NuevoCasoPage', () => {
       await screen.findByLabelText('Tramitador'),
       'Tramitador Ficticio · tramitador@e2e.test',
     )
+    const dondeEsta = screen.getByLabelText('Dónde está hoy')
+    expect(dondeEsta).toHaveDisplayValue('Todavía no se sabe')
+    expect(screen.queryByRole('option', { name: 'Lugar dado de baja' })).toBeNull()
+    await userEvent.selectOptions(dondeEsta, 'Depósito Ficticio de Origen')
     await userEvent.upload(
       screen.getByLabelText('Elegir fotos'),
       new File(['x'], 'frente.jpg', { type: 'image/jpeg' }),
@@ -74,6 +82,7 @@ describe('NuevoCasoPage', () => {
         { parte: 'chasis' },
         { parte: 'motor', numero_formulario: '04-9', fecha: null },
       ],
+      ubicacion_inicial: 'lugar-1',
       borrador: 'nuevo',
     })
     await waitFor(() => {
