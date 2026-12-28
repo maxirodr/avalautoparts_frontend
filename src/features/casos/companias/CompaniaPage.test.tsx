@@ -63,6 +63,26 @@ describe('CompaniaPage', () => {
     expect(screen.queryByRole('button', { name: /^Cambiar a / })).toBeNull()
   })
 
+  it('a quien consulta los avisos le muestra a quién le llega cada uno, sin casilleros', async () => {
+    stubApi(lecturas)
+    abrir(['casos.ver', 'avisos.consultar'])
+
+    const region = await screen.findByRole('region', { name: 'A quién le llega cada aviso' })
+    expect(await within(region).findByText('Primero: Le llega Retiro del vehículo')).toBeVisible()
+    expect(within(region).getByText('Segundo: No le llega ningún aviso')).toBeVisible()
+    expect(within(region).getByText('Desde acá no podés cambiar nada.')).toBeVisible()
+    expect(within(region).queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Guardar a quién le llega' })).toBeNull()
+  })
+
+  it('a quien solo mira los casos no le muestra a quién le llega cada aviso', async () => {
+    stubApi(lecturas)
+    abrir(['casos.ver'])
+
+    expect(await screen.findByRole('table', { name: 'Tramitadores de la compañía' })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'A quién le llega cada aviso' })).toBeNull()
+  })
+
   it('elige a quién le llega cada aviso y manda la grilla entera', async () => {
     const llamadas = stubApi({
       ...lecturas,

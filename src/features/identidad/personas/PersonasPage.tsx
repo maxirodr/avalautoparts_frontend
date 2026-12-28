@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { RUTA_AVISOS_POR_CORREO } from '@/features/avisos/rutasDeAvisos'
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -33,7 +33,7 @@ export function PersonasPage() {
   const opciones = useOpcionesDePersonas()
   const nombraAdministradores = useCan('identidad.delegar')
   const veMatriz = useCan('identidad.roles')
-  const configuraCorreo = useCan('avisos.configurar')
+  const configuraCorreo = useCanAny(['avisos.configurar', 'avisos.consultar'])
   // Quien solo consulta ve la lista entera, pero no da de alta a nadie.
   const daDeAlta = usePerfil()?.administra_personas === true
 

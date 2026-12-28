@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { QuienRecibeElReclamoDeFacturas } from '@/features/avisos/suscripciones/QuienRecibeElReclamoDeFacturas'
 import { Screen } from '@/shared/ui/Screen'
 import { RUTA_ORDENES_DE_PAGO, RUTA_PAGOS } from '../rutasDeCasos'
 import '../casos.css'
@@ -14,6 +15,7 @@ export function PagosPage() {
         <NavLink to={RUTA_ORDENES_DE_PAGO}>Órdenes de pago</NavLink>
       </nav>
       <Outlet />
+      <QuienRecibeElReclamoDeFacturas />
     </Screen>
   )
 }

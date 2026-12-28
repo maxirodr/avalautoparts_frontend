@@ -50,7 +50,7 @@ export const identidadAppRoutes: RouteObject[] = [
       const { HorariosPage } = await import('./horarios/HorariosPage')
       return {
         Component: () => (
-          <RequirePermission permission="identidad.franjas">
+          <RequirePermission permission={['identidad.franjas', 'identidad.consultar']}>
             <HorariosPage />
           </RequirePermission>
         ),

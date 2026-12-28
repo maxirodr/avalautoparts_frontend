@@ -91,14 +91,22 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     // Quien administra un área entra al panel sin el casillero (ADR-004 §5): se lo dice su inicio.
     isVisible: (access) => con('identidad.roles')(access) || access.accesosDeInicio.has('permisos'),
   },
-  { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
+  {
+    to: '/horarios-de-acceso',
+    label: 'Horarios',
+    isVisible: con('identidad.franjas', 'identidad.consultar'),
+  },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
   {
     to: '/parametros',
     label: 'Parámetros',
     isVisible: con('parametros.editar', 'identidad.consultar'),
   },
-  { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
+  {
+    to: '/textos-de-los-avisos',
+    label: 'Textos de avisos',
+    isVisible: con('parametros.editar', 'avisos.consultar'),
+  },
 ]
 
 /** Solo las entradas que el usuario puede usar: nunca se muestra un acceso que lleva a "sin permiso". */
