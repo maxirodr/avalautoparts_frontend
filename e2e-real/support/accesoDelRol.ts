@@ -22,6 +22,7 @@ export const SIN_PERMISO = [
   'horarios-de-acceso',
   'actividad',
   'textos-de-los-avisos',
+  'parametros',
 ]
 
 const PREDIO_Y_STOCK = [

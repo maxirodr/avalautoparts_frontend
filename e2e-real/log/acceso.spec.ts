@@ -6,11 +6,14 @@ import {
 } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
+// H-LOG-01: lo que hace todos los días en la E1, con lo que ubica y mueve en el predio y el depósito.
 probarAccesoDelRol(ROLES.log, {
-  abre: 'Consulta de stock',
-  accesos: ['Obleas para pegar', 'Consulta de stock', 'Piezas sugeridas'],
+  historias: { entra: 'H-LOG-01' },
+  abre: 'Logística',
+  accesos: ['Logística de vehículos', 'Obleas para pegar', 'Consulta de stock', 'Piezas sugeridas'],
   menu: [
     'Inicio',
+    'Logística',
     'Cambiar de lugar',
     'Stock',
     'Piezas sugeridas',

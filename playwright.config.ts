@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4173
+// Otro puerto si en la misma máquina se corren los E2E de dos copias del repo: reusar el server de la
+// otra probaría un build ajeno.
+const PORT = Number(process.env.E2E_PORT ?? 4173)
 const isCI = process.env.CI !== undefined
 
 export default defineConfig({

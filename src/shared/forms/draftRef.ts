@@ -6,7 +6,7 @@ import { createContext, use } from 'react'
  */
 export interface DraftRef {
   userId: string
-  /** Qué carga es (`caso_alta`, `recepcion`): `[a-z0-9_]{1,40}`, igual que el backend. */
+  /** Qué carga es (`alta_caso`, `recepcion`): `[a-z0-9_]{1,40}`, igual que el backend. */
   tipo: string
   /** Cuál de esas cargas (`nuevo`, el uuid del caso): `[A-Za-z0-9_-]{1,64}`. */
   clave: string

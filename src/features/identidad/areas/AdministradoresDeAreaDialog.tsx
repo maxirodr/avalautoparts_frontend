@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
@@ -7,10 +7,9 @@ import { SelectField } from '@/shared/ui/SelectField'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { personasQueryKey } from '../personas/usePersonas'
 import { perfilQueryKey } from '../session/perfilQuery'
-import { fetchAreas, guardarAdministradores } from './areasApi'
+import { guardarAdministradores } from './areasApi'
 import { ElegirPersonas } from './ElegirPersonas'
-
-const areasQueryKey = ['identidad', 'areas'] as const
+import { areasQueryKey, useAreas } from './useAreas'
 
 interface AdministradoresDeAreaDialogProps {
   onClose: () => void
@@ -20,10 +19,7 @@ interface AdministradoresDeAreaDialogProps {
 /** El administrador general nombra a quienes administran cada área (§5.2). */
 export function AdministradoresDeAreaDialog({ onClose, onDone }: AdministradoresDeAreaDialogProps) {
   const queryClient = useQueryClient()
-  const areas = useQuery({
-    queryKey: areasQueryKey,
-    queryFn: async () => (await fetchAreas()).data,
-  })
+  const areas = useAreas()
   const [areaUuid, setAreaUuid] = useState('')
   /** `null` = todavía no tocó nada: se muestran los que ya están. */
   const [elegidas, setElegidas] = useState<string[] | null>(null)

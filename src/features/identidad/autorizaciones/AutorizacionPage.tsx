@@ -6,6 +6,7 @@ import { Screen } from '@/shared/ui/Screen'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { RUTA_AUTORIZACIONES } from '../session/navegacionDeSesion'
+import { dondeVerlo } from './dondeVerlo'
 import { EstadoDelPedido } from './EstadoDelPedido'
 import { ResponderPedido } from './ResponderPedido'
 import { useAutorizacion } from './useAutorizaciones'
@@ -22,14 +23,22 @@ export function AutorizacionPage() {
     return <QueryProblem error={pedido.error} onRetry={() => void pedido.refetch()} />
   }
   const { data } = pedido
+  const verlo = dondeVerlo(data)
   return (
     <Screen
       title={data.accion ?? 'Pedido de autorización'}
       lead={data.resumen}
       actions={
-        <Link className="button-link" to={RUTA_AUTORIZACIONES}>
-          Ver todas
-        </Link>
+        <>
+          {verlo === null ? null : (
+            <Link className="button-link" to={verlo.ruta}>
+              {verlo.texto}
+            </Link>
+          )}
+          <Link className="button-link" to={RUTA_AUTORIZACIONES}>
+            Ver todas
+          </Link>
+        </>
       }
     >
       <FormMessage tone="success" message={mensaje} />

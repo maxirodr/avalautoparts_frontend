@@ -83,3 +83,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.button-link--primary {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-weight: 600;
+}

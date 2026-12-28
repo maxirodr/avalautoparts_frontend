@@ -6,8 +6,11 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import type { TipoDeAutorizacion } from './autorizacionesApi'
 import { useConfigurarTipo, useTipos } from './useAutorizaciones'
 
-/** Qué acciones esperan a un superior: se cambia con un toque, salvo las que siempre lo piden. */
-export function TiposDeAutorizacion() {
+/**
+ * Qué acciones esperan a un superior: quien configura lo cambia con un toque, salvo las que siempre
+ * lo piden; quien solo consulta lo ve.
+ */
+export function TiposDeAutorizacion({ cambia }: { cambia: boolean }) {
   const tipos = useTipos()
   const configurar = useConfigurarTipo()
 
@@ -23,28 +26,35 @@ export function TiposDeAutorizacion() {
       />
     )
   }
+  const soloMira: Column<TipoDeAutorizacion> = {
+    header: 'Autorización',
+    cell: ({ requiere }) => (requiere ? 'Pide autorización' : 'No pide autorización'),
+  }
   const columnas: readonly Column<TipoDeAutorizacion>[] = [
     { header: 'Acción', cell: ({ accion }) => accion },
-    {
-      header: 'Autorización',
-      cell: ({ tipo, accion, requiere, se_puede_desactivar }) => (
-        <label className="checkbox-field">
-          <input
-            type="checkbox"
-            aria-label={`Pedir autorización para ${accion}`}
-            checked={requiere}
-            disabled={!se_puede_desactivar || configurar.isPending}
-            onChange={(event) => {
-              configurar.mutate({ tipo, requiere: event.target.checked })
-            }}
-          />
-          {se_puede_desactivar ? 'Pide autorización' : 'Siempre pide autorización'}
-        </label>
-      ),
-    },
+    cambia
+      ? {
+          header: 'Autorización',
+          cell: ({ tipo, accion, requiere, se_puede_desactivar }) => (
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                aria-label={`Pedir autorización para ${accion}`}
+                checked={requiere}
+                disabled={!se_puede_desactivar || configurar.isPending}
+                onChange={(event) => {
+                  configurar.mutate({ tipo, requiere: event.target.checked })
+                }}
+              />
+              {se_puede_desactivar ? 'Pide autorización' : 'Siempre pide autorización'}
+            </label>
+          ),
+        }
+      : soloMira,
   ]
   return (
     <>
+      {cambia ? null : <p>Desde acá no podés cambiar nada.</p>}
       <FormMessage message={configurar.error?.message} />
       <FormMessage tone="success" message={configurar.data?.message} />
       <DataTable

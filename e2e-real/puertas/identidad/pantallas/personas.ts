@@ -35,6 +35,10 @@ const ficha =
 const miFicha = async ({ mundo, usuario }: Contexto) => `usuarios/${await uuidDe(mundo, usuario)}`
 
 const LISTA = { camino: 'usuarios', entrada: 'Usuarios', pantallaEntera: true }
+/** La misma lista para dar de alta: quien la mira sin poder dar de alta entra igual. */
+const EN_LA_LISTA = { camino: 'usuarios' }
+const SOLO_MIRA =
+  'lo que se puede elegir aparece solo al dar de alta o cambiar a alguien; quien solo consulta no elige'
 const ver = (quien?: Quien): EnPantalla => ({
   camino: ficha(quien),
   pantallaEntera: true,
@@ -47,7 +51,7 @@ const editar = (quien?: Quien): EnPantalla => ({
 })
 const cambiarRoles = (quien?: Quien): EnPantalla => ({ camino: ficha(quien), control: rolElegible })
 const alta: EnPantalla = {
-  ...LISTA,
+  ...EN_LA_LISTA,
   control: boton('Dar de alta una persona'),
   abre: ventana('Dar de alta una persona'),
 }
@@ -85,7 +89,7 @@ export const personas: Pantallas = {
     control: (page) =>
       page.getByRole('group', { name: 'Personas' }).getByRole('button', { name: /Con acceso.*\d/ }),
   },
-  'usuarios-opciones': alta,
+  'usuarios-opciones': { ...alta, sinPantalla: { 'solo-lectura': SOLO_MIRA } },
   'usuarios-ver': ver(),
   'usuarios-alta': alta,
   'usuarios-editar': editar(),
@@ -102,7 +106,7 @@ export const personas: Pantallas = {
     ...LISTA,
     control: (page) => page.getByRole('table', { name: 'Personas' }),
   },
-  'area-usuarios-opciones': alta,
+  'area-usuarios-opciones': { ...alta, sinPantalla: { 'solo-lectura': SOLO_MIRA } },
   'area-usuarios-ver-propia': ver({ area: PROPIA }),
   'area-usuarios-ver-ajena': ver({ area: AJENA }),
   'area-usuarios-alta-propia': altaEnElArea(PROPIA),
@@ -118,8 +122,9 @@ export const personas: Pantallas = {
   'area-ajuste-propia': ajustar(ficha({ area: PROPIA }), CUALQUIERA),
   'area-ajuste-sacar-propia': sacarAjuste({ area: PROPIA, ajuste: delArea(PROPIA) }),
   'area-ajuste-ajena': ajustar(ficha({ area: AJENA }), CUALQUIERA),
+  // Sin roles, con un acceso de su área: con el Vendedor ya tendría todos los de Ventas.
   'area-ajuste-permiso-de-otra-area': ajustar(
-    ficha({ area: PROPIA }),
+    ficha({ area: PROPIA, ajuste: delArea(PROPIA) }),
     `optgroup[label="${AJENA}"]`,
   ),
   'area-ajuste-a-si-mismo': ajustar(miFicha, CUALQUIERA),
@@ -129,7 +134,7 @@ export const personas: Pantallas = {
 /** Dar de alta eligiendo esa área: si no la puede elegir, no se la ofrece. */
 function altaEnElArea(area: string): EnPantalla {
   return {
-    ...LISTA,
+    ...EN_LA_LISTA,
     antes: boton('Dar de alta una persona'),
     control: (page) =>
       page

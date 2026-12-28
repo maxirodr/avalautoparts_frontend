@@ -84,6 +84,9 @@ export function prepareBackend(config: RunnerConfig): void {
   dejarSembrada(config, resolve(import.meta.dirname, '..', '..'))
 }
 
+const imagickArgs = ({ imagickDir }: RunnerConfig): string[] =>
+  imagickDir === null ? [] : ['-d', `extension=${resolve(imagickDir, 'php_imagick.dll')}`]
+
 /** Sin releer el código en cada request: con la máquina cargada, la mitad del tiempo de cada uno. */
 const SIN_RELEER = Object.entries({
   variables_order: 'EGPCS',
@@ -107,12 +110,15 @@ export async function startBackend(config: RunnerConfig): Promise<ChildProcess> 
   )
   const child = startService(
     'php',
-    [...SIN_RELEER, '-S', `127.0.0.1:${config.backendPort}`, router],
+    [...SIN_RELEER, ...imagickArgs(config), '-S', `127.0.0.1:${config.backendPort}`, router],
     { cwd: resolve(config.backendDir, 'public'), env: backendEnv(config), logFile },
   )
   log(`Backend en http://127.0.0.1:${config.backendPort} (log: ${logFile})`)
+  // php -S atiende de a uno: el primer pedido arranca Laravel en frío y, con la máquina cargada,
+  // tarda. Cada intento espera más y el plazo total deja margen antes de darlo por caído.
   await waitForUrl(`http://127.0.0.1:${config.backendPort}/api/health`, child, {
-    timeoutMs: 60_000,
+    timeoutMs: 180_000,
+    intentoMs: 30_000,
     logFile,
   })
   return child

@@ -9,6 +9,8 @@ const autorizacionSchema = z.object({
   accion: z.string().nullable(),
   resumen: z.string(),
   motivo: z.string(),
+  /** Sobre qué se decide, para poder ir a verlo. */
+  sujeto: z.object({ tipo: z.string(), uuid: z.string() }).nullish(),
   estado: z.enum(['pendiente', 'aprobada', 'rechazada', 'consumida', 'vencida']),
   estado_etiqueta: z.string(),
   solicitada_por: personaSchema,

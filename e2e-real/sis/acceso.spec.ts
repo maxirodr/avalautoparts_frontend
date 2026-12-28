@@ -6,7 +6,16 @@ probarAccesoDelRol(ROLES.sis, {
   historias: { entra: 'H-SIS-01' },
   abre: 'Usuarios',
   accesos: ['Usuarios', 'Permisos', 'Registro de actividad'],
-  menu: ['Inicio', 'Usuarios', 'Permisos', 'Horarios', 'Actividad', 'Textos de avisos'],
+  menu: [
+    'Inicio',
+    'Usuarios',
+    'Permisos',
+    'Horarios',
+    'Actividad',
+    'Parámetros',
+    'Palabras de los estados',
+    'Textos de avisos',
+  ],
   sinPermiso: [...predioYStockSalvo()],
 })
 

@@ -1,5 +1,4 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { inicioQueryKey } from '../inicio/inicioApi'
 import {
   configurarTipo,
   fetchAutorizacion,
@@ -28,11 +27,8 @@ export const useAutorizacion = (uuid: string) =>
 
 export function useResolver(uuid: string) {
   const queryClient = useQueryClient()
-  const refrescar = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: autorizacionesQueryKey }),
-      queryClient.invalidateQueries({ queryKey: inicioQueryKey }),
-    ])
+  // Lo que se autoriza vive en otro módulo (un caso que se anula, por ejemplo): todo queda viejo.
+  const refrescar = () => queryClient.invalidateQueries()
   return useMutation({
     mutationFn: ({ respuesta, motivo }: { respuesta: Respuesta; motivo: string }) =>
       resolverAutorizacion(uuid, respuesta, motivo),

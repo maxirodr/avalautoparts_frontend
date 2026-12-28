@@ -47,6 +47,9 @@ export class Cliente {
     formulario.append(campo, archivo, nombre)
     return this.pedir('POST', camino, formulario)
   }
+  /** Archivos con sus datos, como manda el formulario entero de la pantalla. */
+  mandarFormulario = (camino: string, formulario: FormData) =>
+    this.pedir('POST', camino, formulario)
 
   /** Un formulario con un archivo, como lo manda la pantalla al subir un papel. */
   subirFormulario = (camino: string, campos: Record<string, string>, archivo: Archivo) => {

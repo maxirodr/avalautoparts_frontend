@@ -1,10 +1,11 @@
 import { z } from 'zod'
-import { ApiError, ConflictError } from '@/shared/api/apiErrors'
+import { ConflictError } from '@/shared/api/apiErrors'
 import { apiRequest } from '@/shared/api/httpClient'
 import type { DraftRef } from './draftRef'
 import {
   clearDraft,
   draftPayloadSchema,
+  hasDraft,
   listUserDrafts,
   readStoredDraft,
   writeStoredDraft,
@@ -18,25 +19,14 @@ const serverDraftSchema = z.object({
   updated_at: z.string().nullish(),
 })
 
-const NOT_FOUND = 404
-
 function draftPath({ tipo, clave }: DraftRef): string {
   return `/borradores/${encodeURIComponent(tipo)}/${encodeURIComponent(clave)}`
 }
 
-function isNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.status === NOT_FOUND
-}
-
-/** Versión del borrador en el servidor; 0 si todavía no existe. */
-async function fetchServerVersion(ref: DraftRef): Promise<number> {
-  try {
-    const { data } = await apiRequest(draftPath(ref), { schema: serverDraftSchema })
-    return data.version
-  } catch (error: unknown) {
-    if (isNotFound(error)) return 0
-    throw error
-  }
+/** El borrador del servidor; `null` si todavía no hay (contesta 200 sin datos). */
+async function fetchServerDraft(ref: DraftRef) {
+  const { data } = await apiRequest(draftPath(ref), { schema: serverDraftSchema.nullable() })
+  return data
 }
 
 export type DraftSyncResult = 'subido' | 'al_dia' | 'conflicto'
@@ -49,7 +39,9 @@ export async function syncDraftToServer(ref: DraftRef): Promise<DraftSyncResult>
   const stored = readStoredDraft(ref)
   if (stored === null || stored.syncedAt === stored.savedAt) return 'al_dia'
 
-  const version = stored.serverVersion ?? (await fetchServerVersion(ref))
+  const version = stored.serverVersion ?? (await fetchServerDraft(ref))?.version ?? 0
+  // Se confirmó la carga mientras se averiguaba la versión: subirlo lo volvería a crear en el servidor.
+  if (!hasDraft(ref)) return 'al_dia'
   const payload = draftPayloadSchema.parse(stored)
   try {
     const { data } = await apiRequest(draftPath(ref), {
@@ -57,13 +49,33 @@ export async function syncDraftToServer(ref: DraftRef): Promise<DraftSyncResult>
       body: { payload, version },
       schema: serverDraftSchema,
     })
-    const latest = readStoredDraft(ref) ?? stored
-    writeStoredDraft(ref, { ...latest, serverVersion: data.version, syncedAt: stored.savedAt })
+    // Si mientras subía se confirmó la carga, el borrador ya se descartó: no se lo vuelve a crear.
+    const latest = readStoredDraft(ref)
+    if (latest !== null) {
+      writeStoredDraft(ref, { ...latest, serverVersion: data.version, syncedAt: stored.savedAt })
+    }
     return 'subido'
   } catch (error: unknown) {
     if (error instanceof ConflictError) return 'conflicto'
     throw error
   }
+}
+
+/**
+ * Trae a este equipo el borrador que quedó en el servidor (otra computadora, o la sesión anterior),
+ * si acá no hay uno. Con una copia local no hace nada: nunca se pisa lo que la persona cargó.
+ */
+export async function pullDraftFromServer(ref: DraftRef): Promise<void> {
+  if (hasDraft(ref)) return
+  const guardado = await fetchServerDraft(ref)
+  if (guardado === null) return
+  const payload = draftPayloadSchema.safeParse(guardado.payload)
+  if (!payload.success || hasDraft(ref)) return
+  writeStoredDraft(ref, {
+    ...payload.data,
+    serverVersion: guardado.version,
+    syncedAt: payload.data.savedAt,
+  })
 }
 
 /**
@@ -88,9 +100,5 @@ export async function uploadUserDrafts(userId: string): Promise<number> {
 /** Descarta el borrador en las dos capas (al confirmar la carga con éxito). */
 export async function discardDraft(ref: DraftRef): Promise<void> {
   clearDraft(ref)
-  try {
-    await apiRequest(draftPath(ref), { method: 'DELETE', schema: z.unknown() })
-  } catch (error: unknown) {
-    if (!isNotFound(error)) throw error
-  }
+  await apiRequest(draftPath(ref), { method: 'DELETE', schema: z.unknown() })
 }

@@ -1,0 +1,67 @@
+import type { Expediente, TramiteImpositivo } from './api/casos08Api'
+
+/** Expedientes inventados para los tests: ningún dato es real. */
+export const expedienteDePrueba: Expediente = {
+  caso: {
+    uuid: 'caso-1',
+    rp: 4012,
+    dominio: 'ZZ999ZZ',
+    marca: 'Marca de prueba',
+    modelo: 'Modelo de prueba',
+    anio: 2020,
+    variante: null,
+    complicado: false,
+  },
+  registro: 'Registro de prueba',
+  provincia_id: 1,
+  registro_actual: 'Registro de prueba',
+  provincia_actual_id: 1,
+  ente: { valor: 'provincia', etiqueta: 'Provincia' },
+  tipo_gestion: '08',
+  lleva_factura: false,
+  factura_determinada: true,
+  deuda_patentes: 1000000,
+  deuda_multas: null,
+  camino: { valor: 'espera', etiqueta: 'En espera del comprador' },
+  espera_desde: '2026-12-01',
+  espera_vence_el: null,
+  a_autofacturar: false,
+  venta: null,
+  denuncia_requerida: null,
+  denuncia: null,
+  vuelve_a_la_baja: null,
+  cerrado_at: null,
+  transferencias: [],
+  compras: [],
+  tramites: [],
+  exencion: null,
+  tenencias: [],
+  cuotas: [],
+  multas: [],
+  costo_mantenimiento: { de_la_empresa: 0, del_cliente: 0 },
+}
+
+export const tramiteDePrueba: TramiteImpositivo = {
+  uuid: 'tra-1',
+  momento: { valor: 'al_ingresar', etiqueta: 'Al ingresar' },
+  tipo: { valor: 'cambio', etiqueta: 'Cambio' },
+  ente: 'Ente de prueba',
+  radicacion_anterior: 'Registro de prueba',
+  radicacion_nueva: 'Registro nuevo',
+  pendiente: true,
+  fecha: null,
+  comprobante: null,
+}
+
+export const exencionDePrueba: NonNullable<Expediente['exencion']> = {
+  estado: { valor: 'pendiente', etiqueta: 'Sin presentar' },
+  numero_tramite: null,
+  fecha_estimada: null,
+  expediente: null,
+  avisa_hasta_centesimas: null,
+  avisa_hasta_propio: false,
+  suma_centesimas: null,
+  cierra: null,
+  pasos: [],
+  cuotas: [],
+}

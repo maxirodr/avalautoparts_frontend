@@ -13,3 +13,6 @@ export function fecha(iso: string): string {
   const [, anio = '', mes = '', dia = ''] = partes
   return `${dia}/${mes}/${anio}`
 }
+
+/** Lo que se elige en un campo de fecha y hora, dicho en la hora de Argentina. */
+export const conHoraArgentina = (local: string): string => `${local}:00-03:00`

@@ -4,8 +4,8 @@ import type { DraftRef } from './draftRef'
 import { clearDraft, hasDraft, loadDraft } from './draftStorage'
 import { useDraftAutosave } from './useDraftAutosave'
 
-const REF: DraftRef = { userId: 'usuario-a', tipo: 'caso_alta', clave: 'nuevo' }
-const STORAGE_KEY = 'aval:borrador:usuario-a:caso_alta:nuevo'
+const REF: DraftRef = { userId: 'usuario-a', tipo: 'alta_caso', clave: 'nuevo' }
+const STORAGE_KEY = 'aval:borrador:usuario-a:alta_caso:nuevo'
 const schema = z.object({ dominio: z.string(), marca: z.string(), observaciones: z.string() })
 type Valores = z.infer<typeof schema>
 const defaults: Valores = { dominio: '', marca: '', observaciones: '' }

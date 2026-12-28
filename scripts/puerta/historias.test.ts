@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { juzgarHistorias, leerHistorias, type Historia } from './historias.ts'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { juzgarHistorias, leerHistorias, porQueNoCorrio, type Historia } from './historias.ts'
 
 const MARKDOWN = `# Historias
 | H-SIS-01 | Entra | 1 |
@@ -64,5 +67,30 @@ describe('las historias del módulo', () => {
   it('una prueba de otra historia no la cubre', () => {
     const otra = { specs: [{ title: 'x', tags: ['H-SIS-010'], tests: [{ status: 'expected' }] }] }
     expect(estadoDe(otra)).toEqual(['sin probar'])
+  })
+})
+
+describe('porQueNoCorrio', () => {
+  const carpeta = mkdtempSync(join(tmpdir(), 'historias-'))
+  const bitacora = join(carpeta, 'historias.log')
+
+  it('pone en la grilla la línea que dice qué salió mal', () => {
+    writeFileSync(
+      bitacora,
+      [
+        '[e2e:real] Backend en http://127.0.0.1:1 (log: x)',
+        '[e2e:real] http://127.0.0.1:1/api/health no respondió a tiempo (timeout). Ver x',
+        '',
+      ].join('\n'),
+    )
+    expect(porQueNoCorrio(bitacora)).toBe(
+      'http://127.0.0.1:1/api/health no respondió a tiempo (timeout). Ver x',
+    )
+  })
+
+  it('sin causa escrita o sin bitácora lo dice igual', () => {
+    writeFileSync(bitacora, '[e2e:real] Backend en http://127.0.0.1:1\n')
+    expect(porQueNoCorrio(bitacora)).toBe('terminó sin reporte')
+    expect(porQueNoCorrio(join(carpeta, 'no-esta.log'))).toBe('no dejó bitácora')
   })
 })

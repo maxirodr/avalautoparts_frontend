@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Respuesta } from './cliente.ts'
-import type { Contexto, Escenario, NoSePuede, Prueba } from './escenario.ts'
+import type { Contexto, Escenarios, Prueba } from './escenario.ts'
 import { permisoDe, type AccionEsperada, type Permiso } from './esperado.ts'
 import { compararConInexistente } from './oculto.ts'
 import { rutaDelPedido, type Ruta } from './rutas.ts'
@@ -16,7 +16,9 @@ const resumen = (respuestas: Respuesta[]): string =>
     .join(' · ')
 
 const conRegla = z.object({ errors: z.object({ regla: z.string() }) })
-const conDatos = z.object({ data: z.union([z.null(), z.array(z.unknown())]) })
+const nada = z.union([z.null(), z.array(z.unknown()).length(0)])
+/** Nada: null, una lista vacía o un objeto en el que todo es eso (el inicio sin accesos ni números). */
+const conDatos = z.object({ data: z.union([nada, z.record(z.string(), nada)]) })
 
 function llamada({ codigo, tipo, texto }: Respuesta): Llamada {
   const cuerpo: unknown = tipo.includes('json') && texto !== '' ? JSON.parse(texto) : null
@@ -24,7 +26,7 @@ function llamada({ codigo, tipo, texto }: Respuesta): Llamada {
   return {
     codigo,
     regla: conRegla.safeParse(cuerpo).data?.errors.regla ?? null,
-    sinDatos: vacio.success && (vacio.data.data === null || vacio.data.data.length === 0),
+    sinDatos: vacio.success,
   }
 }
 
@@ -49,6 +51,9 @@ async function probar(
   conSesion: boolean,
   rutas: Ruta[],
 ): Promise<Veredicto> {
+  if (esperado === 'si' && prueba.siNoCuenta !== undefined) {
+    return { estado: prueba.siNoCuenta.noCuenta, detalle: prueba.siNoCuenta.porque }
+  }
   if (esperado === 'si' && prueba.siNoSePuede !== undefined) return sinProbar(prueba.siNoSePuede)
   if ('quedoHecho' in prueba && (await prueba.quedoHecho())) {
     return sinProbar('el escenario ya daba por hecho el cambio antes de hacerlo')
@@ -92,7 +97,7 @@ async function probar(
 export async function correrCelda(
   accion: AccionEsperada,
   contexto: Contexto,
-  escenario: Escenario | NoSePuede | undefined,
+  escenario: Escenarios[string] | undefined,
   rutas: Ruta[],
 ): Promise<Celda> {
   const esperado = permisoDe(accion, contexto.usuario)
@@ -106,7 +111,13 @@ export async function correrCelda(
     return celda({ estado: 'sin definir', detalle: accion.nota ?? 'falta que lo definan' })
   }
   if (escenario === undefined) return celda(sinProbar('no tiene escenario'))
-  if (typeof escenario !== 'function') return celda(sinProbar(escenario.sinProbar))
+  if (typeof escenario !== 'function') {
+    return celda(
+      'noCuenta' in escenario
+        ? { estado: escenario.noCuenta, detalle: escenario.porque }
+        : sinProbar(escenario.sinProbar),
+    )
+  }
 
   let prueba: Prueba
   try {

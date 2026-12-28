@@ -14,6 +14,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Un estado de dos palabras puede bajar de renglón; una palabra no se parte. */
+.data-table .chip {
+  overflow-wrap: normal;
+}
+
 .data-table thead th {
   background: var(--color-surface-muted);
   color: var(--color-text-muted);

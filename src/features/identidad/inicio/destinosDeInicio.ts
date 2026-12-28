@@ -1,3 +1,4 @@
+import { RUTA_CASOS, RUTA_LOGISTICA } from '@/features/casos/rutasDeCasos'
 import {
   RUTA_CATALOGO,
   RUTA_OBLEAS,
@@ -21,6 +22,8 @@ import type { Inicio } from './inicioApi'
  * existe: lo que no está acá no se dibuja como acceso.
  */
 const DESTINOS: ReadonlyMap<string, string> = new Map([
+  ['casos', RUTA_CASOS],
+  ['logistica', RUTA_LOGISTICA],
   ['recepcion', RUTA_RECEPCION],
   ['ocupacion', RUTA_OCUPACION],
   ['consulta_stock', RUTA_STOCK],

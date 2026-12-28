@@ -92,7 +92,8 @@ test(
   async ({ page, browser }) => {
     await entrar(page, ROLES.sis)
     await expect(page.getByRole('button', { name: SISTEMA })).toBeVisible()
-    await abrirFicha(page, 'Solo Lectura de Prueba')
+    // Facturación no ve el panel de permisos por su rol: solo lectura sí lo mira (E1-IDE-09).
+    await abrirFicha(page, 'Facturación de Prueba')
     await page.getByRole('button', { name: 'Sumar o quitar un acceso' }).click()
     const ventana = page.getByRole('dialog')
     const acceso = 'Crear roles y tildar qué ve y qué hace cada uno'
@@ -105,7 +106,7 @@ test(
 
     const otroNavegador = await browser.newContext()
     const conAcceso = await otroNavegador.newPage()
-    await entrar(conAcceso, { usuario: 'solo-lectura', sucursal: 'Centro' })
+    await entrar(conAcceso, ROLES.fac)
     await expect(enElMenu(conAcceso, 'Permisos')).toBeVisible()
 
     await page.getByRole('button', { name: `Deshacer: ${acceso}` }).click()

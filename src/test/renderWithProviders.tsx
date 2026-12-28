@@ -13,6 +13,8 @@ interface Options {
   path?: string
   /** La dirección con la que se entra, si `path` tiene parámetros. */
   entry?: string
+  /** La solapa que se ve adentro, si `ui` es un armazón con <Outlet>. */
+  children?: ReactElement
   /** Pantallas extra a las que se puede navegar (para verificar redirecciones). */
   otherRoutes?: Record<string, ReactElement>
 }
@@ -20,7 +22,7 @@ interface Options {
 /** Monta una pantalla con router en memoria, TanStack Query sin reintentos y la sesión dada. */
 export function renderWithProviders(
   ui: ReactElement,
-  { perfil, path = '/', entry = path, otherRoutes = {} }: Options = {},
+  { perfil, path = '/', entry = path, children, otherRoutes = {} }: Options = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -31,7 +33,11 @@ export function renderWithProviders(
       : { status: 'authenticated', permissions: new Set(perfil.permisos) }
   const router = createMemoryRouter(
     [
-      { path, element: ui },
+      {
+        path,
+        element: ui,
+        ...(children === undefined ? {} : { children: [{ index: true, element: children }] }),
+      },
       ...Object.entries(otherRoutes).map(([routePath, element]) => ({ path: routePath, element })),
     ],
     { initialEntries: [entry] },

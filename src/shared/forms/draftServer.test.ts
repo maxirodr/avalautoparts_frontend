@@ -2,10 +2,10 @@ import { act, renderHook } from '@testing-library/react'
 import { resetCsrfCookie } from '@/shared/api/csrf'
 import type { DraftRef } from './draftRef'
 import { syncDraftToServer, uploadUserDrafts } from './draftServer'
-import { hasDraft, readStoredDraft, saveDraft } from './draftStorage'
+import { clearDraft, hasDraft, readStoredDraft, saveDraft } from './draftStorage'
 import { DRAFT_CONFLICT_MESSAGE, useDraftAutosave } from './useDraftAutosave'
 
-const REF: DraftRef = { userId: 'usuario-a', tipo: 'caso_alta', clave: 'nuevo' }
+const REF: DraftRef = { userId: 'usuario-a', tipo: 'alta_caso', clave: 'nuevo' }
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -42,19 +42,45 @@ afterEach(() => {
 })
 
 describe('syncDraftToServer', () => {
+  it('si la carga se confirma mientras sube, el borrador descartado no vuelve', async () => {
+    saveDraft(REF, 1, { dominio: 'ZZ999ZZ' })
+    fetchMock
+      .mockResolvedValueOnce(json(200, { data: null }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockImplementationOnce(() => {
+        clearDraft(REF)
+        return Promise.resolve(json(200, serverDraft(REF, 1)))
+      })
+
+    await syncDraftToServer(REF)
+
+    expect(hasDraft(REF)).toBe(false)
+  })
+
+  it('si se confirma antes de mandarlo, tampoco se crea en el servidor', async () => {
+    saveDraft(REF, 1, { dominio: 'ZZ999ZZ' })
+    fetchMock.mockImplementationOnce(() => {
+      clearDraft(REF)
+      return Promise.resolve(json(200, { data: null }))
+    })
+
+    await expect(syncDraftToServer(REF)).resolves.toBe('al_dia')
+    expect(requests()).toEqual(['GET /api/v1/borradores/alta_caso/nuevo'])
+  })
+
   it('la primera subida averigua la versión del servidor (0 si no existe) y manda el payload', async () => {
     saveDraft(REF, 3, { dominio: 'AB123CD' })
     fetchMock
-      .mockResolvedValueOnce(json(404, { message: 'No hay borrador.' }))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
 
     await expect(syncDraftToServer(REF)).resolves.toBe('subido')
 
     expect(requests()).toEqual([
-      'GET /api/v1/borradores/caso_alta/nuevo',
+      'GET /api/v1/borradores/alta_caso/nuevo',
       'GET /sanctum/csrf-cookie',
-      'PUT /api/v1/borradores/caso_alta/nuevo',
+      'PUT /api/v1/borradores/alta_caso/nuevo',
     ])
     expect(bodyOf(2)).toMatchObject({
       version: 0,
@@ -66,7 +92,7 @@ describe('syncDraftToServer', () => {
   it('sin cambios desde la última subida no vuelve a mandar nada', async () => {
     saveDraft(REF, 1, { dominio: 'AB' })
     fetchMock
-      .mockResolvedValueOnce(json(404, {}))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
     await syncDraftToServer(REF)
@@ -96,7 +122,7 @@ describe('uploadUserDrafts', () => {
     saveDraft(REF, 1, { dominio: 'AB' })
     saveDraft(otroUsuario, 1, { dominio: 'CD' })
     fetchMock
-      .mockResolvedValueOnce(json(404, {}))
+      .mockResolvedValueOnce(json(200, { data: null, message: 'No hay borrador guardado.' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, serverDraft(REF, 1)))
 

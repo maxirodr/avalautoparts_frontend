@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { RUTA_AVISOS_POR_CORREO } from '@/features/avisos/rutasDeAvisos'
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -12,6 +12,7 @@ import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { TextField } from '@/shared/ui/TextField'
 import { useDebounced } from '@/shared/ui/useDebounced'
 import { AdministradoresDeAreaDialog } from '../areas/AdministradoresDeAreaDialog'
+import { QuienAdministraCadaAreaDialog } from '../areas/QuienAdministraCadaAreaDialog'
 import { RUTA_PERMISOS } from '../session/navegacionDeSesion'
 import { usePerfil } from '../session/PerfilContext'
 import { AltaPersonaDialog } from './AltaPersonaDialog'
@@ -19,7 +20,7 @@ import { CON_ACCESO, FiltroDePersonas, TODAS } from './FiltroDePersonas'
 import { PersonasTabla } from './PersonasTabla'
 import { useOpcionesDePersonas, usePersonas } from './usePersonas'
 
-type Ventana = 'alta' | 'administradores' | null
+type Ventana = 'alta' | 'administradores' | 'areas' | null
 
 /** Usuarios (C.11): quién entra al sistema, con qué rol y en qué sucursal. */
 export function PersonasPage() {
@@ -32,8 +33,10 @@ export function PersonasPage() {
   const personas = usePersonas({ ...filtros, estado, buscar })
   const opciones = useOpcionesDePersonas()
   const nombraAdministradores = useCan('identidad.delegar')
+  // Quien solo consulta ve las áreas y quién las administra, sin nombrar a nadie.
+  const veLasAreas = useCan('identidad.consultar')
   const veMatriz = useCan('identidad.roles')
-  const configuraCorreo = useCan('avisos.configurar')
+  const configuraCorreo = useCanAny(['avisos.configurar', 'avisos.consultar'])
   // Quien solo consulta ve la lista entera, pero no da de alta a nadie.
   const daDeAlta = usePerfil()?.administra_personas === true
 
@@ -73,6 +76,9 @@ export function PersonasPage() {
           ) : null}
           {nombraAdministradores ? (
             <Button onClick={abrir('administradores')}>Nombrar un administrador de área</Button>
+          ) : null}
+          {!nombraAdministradores && veLasAreas ? (
+            <Button onClick={abrir('areas')}>Quién administra cada área</Button>
           ) : null}
           {daDeAlta ? (
             <Button
@@ -127,6 +133,7 @@ export function PersonasPage() {
       {ventana === 'administradores' ? (
         <AdministradoresDeAreaDialog onClose={cerrar} onDone={terminar} />
       ) : null}
+      {ventana === 'areas' ? <QuienAdministraCadaAreaDialog onClose={cerrar} /> : null}
     </Screen>
   )
 }

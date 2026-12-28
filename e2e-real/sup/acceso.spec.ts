@@ -3,9 +3,17 @@ import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.sup, {
   abre: 'El predio hoy',
-  accesos: ['Ocupación del predio', 'Bajas en trámite', 'Stock de obleas', 'Consulta de stock'],
+  accesos: [
+    'Ocupación del predio',
+    'Bajas en trámite',
+    'Consulta de stock',
+    'Registro de actividad',
+  ],
   menu: [
     'Inicio',
+    'Casos',
+    'Circuito del 08',
+    'Logística',
     'Predio',
     'Zonas y sectores',
     'Recepciones del día',

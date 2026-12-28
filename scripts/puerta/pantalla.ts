@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Contexto, NoSePuede } from './escenario.ts'
 import { permisoDe, type AccionEsperada } from './esperado.ts'
-import type { Celda, Veredicto } from './veredicto.ts'
+import type { Celda, NoCuenta, Veredicto } from './veredicto.ts'
 
 const ESPERA = 25_000
 const SIN_PERMISO = 'No tenés permiso para ver esto'
@@ -21,13 +21,22 @@ export interface EnPantalla {
   control: (page: Page) => Locator
   /** Lo que tiene que aparecer al tocarlo. Sin esto, alcanza con que se vea. */
   abre?: (page: Page) => Locator
+  /** Lo que ve quien puede mirar y no tiene nada («vacio»): el mensaje que se lo dice. */
+  vacia?: (page: Page) => Locator
   /** Por qué hoy no se puede ver un «si». Que no le aparezca a los demás se mira igual. */
   siNoSePuede?: string
+  /** Se mira al correr: si el «si» no cuenta en esta entrega, por qué. Los demás se miran igual. */
+  siNoCuenta?: (contexto: Contexto) => Promise<NoCuenta | null>
+  /**
+   * Usuarios que pueden hacer la llamada pero no tienen ninguna pantalla que la use, con la razón.
+   * Queda «sin pantalla», y vale solo si su llamada directa de la misma acción pasó.
+   */
+  sinPantalla?: Readonly<Record<string, string>>
   /** Se ve sin haber entrado. */
   sinSesion?: boolean
 }
 
-export type Pantallas = Record<string, EnPantalla | NoSePuede>
+export type Pantallas = Record<string, EnPantalla | NoSePuede | NoCuenta>
 
 const mensaje = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error))
@@ -87,6 +96,21 @@ async function noTieneQueVerla(page: Page, definicion: EnPantalla): Promise<Vere
     : { estado: 'rechazado', detalle: null }
 }
 
+/**
+ * «vacio»: puede mirar, así que su entrada del menú está y el mensaje de que no hay nada se ve,
+ * pero lo que se usa no le aparece.
+ */
+async function vaciaParaEl(page: Page, definicion: EnPantalla): Promise<Veredicto> {
+  const { entrada, vacia } = definicion
+  if (entrada !== undefined && (await enElMenu(page, entrada).count()) === 0) {
+    return falla(`puede mirar y no le aparece «${entrada}» en el menú`)
+  }
+  if (vacia !== undefined) await expect(vacia(page).first()).toBeVisible({ timeout: ESPERA })
+  return (await seVe(page, definicion))
+    ? falla('tenía que verla vacía y le aparece con datos')
+    : { estado: 'vacio', detalle: null }
+}
+
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
 /** Lo que muestra la pantalla, con el id sacado: es lo único que puede cambiar entre las dos. */
@@ -126,7 +150,7 @@ const enElMenu = (page: Page, entrada: string): Locator =>
 export async function correrPantalla(
   accion: AccionEsperada,
   contexto: Contexto,
-  definicion: EnPantalla | NoSePuede | undefined,
+  definicion: Pantallas[string] | undefined,
   page: Page,
 ): Promise<Celda> {
   const esperado = permisoDe(accion, contexto.usuario)
@@ -139,12 +163,23 @@ export async function correrPantalla(
   if (esperado === 'sin definir') {
     return celda({ estado: 'sin definir', detalle: accion.nota ?? 'falta que lo definan' })
   }
+  if (definicion !== undefined && 'noCuenta' in definicion) {
+    return celda({ estado: definicion.noCuenta, detalle: definicion.porque })
+  }
   if (definicion === undefined || 'sinProbar' in definicion) {
     const detalle = definicion?.sinProbar ?? 'falta decir en qué pantalla se hace'
     return celda({ estado: 'sin probar', detalle })
   }
+  const sinPantalla = definicion.sinPantalla?.[contexto.usuario]
+  if (esperado === 'si' && sinPantalla !== undefined) {
+    return celda({ estado: 'sin pantalla', detalle: sinPantalla })
+  }
   if (esperado === 'si' && definicion.siNoSePuede !== undefined) {
     return celda({ estado: 'sin probar', detalle: definicion.siNoSePuede })
+  }
+  const noCuenta = esperado === 'si' ? await definicion.siNoCuenta?.(contexto) : null
+  if (noCuenta !== null && noCuenta !== undefined) {
+    return celda({ estado: noCuenta.noCuenta, detalle: noCuenta.porque })
   }
   let camino: string
   try {
@@ -161,12 +196,8 @@ export async function correrPantalla(
       return celda(await tieneQueVerla(page, definicion))
     }
     if (esperado === 'oculto') return celda(await comoInexistente(page, definicion, camino))
-    const veredicto = await noTieneQueVerla(page, definicion)
-    return celda(
-      esperado === 'vacio' && veredicto.estado === 'rechazado'
-        ? { estado: 'vacio', detalle: null }
-        : veredicto,
-    )
+    if (esperado === 'vacio') return celda(await vaciaParaEl(page, definicion))
+    return celda(await noTieneQueVerla(page, definicion))
   } catch (error) {
     return celda(falla(`en ${camino}: ${mensaje(error)}`))
   }

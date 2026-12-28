@@ -27,6 +27,7 @@
   --color-ink-muted: #b5bcc5;
   --color-ink-border: #3a4048;
   --color-accent: #f5c400;
+  --color-scrim: rgb(0 0 0 / 55%);
 
   /* Espaciado (escala de 4px) */
   --space-1: 0.25rem;
@@ -44,6 +45,8 @@
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
+  /* El RP, que se busca de un vistazo */
+  --font-size-display: 2.5rem;
   --line-height-base: 1.5;
 
   /* Radios */

@@ -1,4 +1,6 @@
 import type { Permission } from '@/app/permissions/permission'
+import { PERMISOS_DE_LOGISTICA, PERMISOS_QUE_ABREN_CASOS } from '@/features/casos/permisosDeCasos'
+import { PERMISOS_QUE_ABREN_EL_08 } from '@/features/casos08/permisosDeCasos08'
 import {
   PERMISOS_QUE_VEN_EL_CATALOGO,
   PERMISOS_QUE_VEN_OBLEAS,
@@ -38,6 +40,15 @@ const con =
 /** El menú principal. Cada módulo suma su entrada con el permiso que la habilita. */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: '/', label: 'Inicio', isVisible: siempre },
+  { to: '/casos', label: 'Casos', isVisible: con(...PERMISOS_QUE_ABREN_CASOS) },
+  {
+    to: '/circuito-del-08',
+    label: 'Circuito del 08',
+    isVisible: con(...PERMISOS_QUE_ABREN_EL_08),
+  },
+  { to: '/logistica', label: 'Logística', isVisible: con(...PERMISOS_DE_LOGISTICA) },
+  { to: '/pagos', label: 'Pagos', isVisible: con('casos.ver_costos') },
+  { to: '/companias', label: 'Compañías', isVisible: con('casos.companias', 'casos.ver') },
   { to: RUTA_RECEPCION, label: 'Recepción', isVisible: con('predio.recibir', 'predio.consultar') },
   {
     to: RUTA_CAMBIO_DE_LUGAR,
@@ -82,18 +93,41 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   {
     to: '/usuarios',
     label: 'Usuarios',
-    // También quien solo consulta: su inicio la trae.
-    isVisible: (access) => access.administraPersonas || access.accesosDeInicio.has('usuarios'),
+    // También quien solo consulta, aunque su inicio no la traiga entre sus accesos.
+    isVisible: (access) =>
+      access.administraPersonas ||
+      access.accesosDeInicio.has('usuarios') ||
+      con('identidad.consultar')(access),
   },
   {
     to: '/permisos',
     label: 'Permisos',
     // Quien administra un área entra al panel sin el casillero (ADR-004 §5): se lo dice su inicio.
-    isVisible: (access) => con('identidad.roles')(access) || access.accesosDeInicio.has('permisos'),
+    isVisible: (access) =>
+      con('identidad.roles', 'identidad.consultar')(access) ||
+      access.accesosDeInicio.has('permisos'),
   },
-  { to: '/horarios-de-acceso', label: 'Horarios', isVisible: con('identidad.franjas') },
+  {
+    to: '/horarios-de-acceso',
+    label: 'Horarios',
+    isVisible: con('identidad.franjas', 'identidad.consultar'),
+  },
   { to: '/actividad', label: 'Actividad', isVisible: con('identidad.ver_actividad') },
-  { to: '/textos-de-los-avisos', label: 'Textos de avisos', isVisible: con('parametros.editar') },
+  {
+    to: '/parametros',
+    label: 'Parámetros',
+    isVisible: con('parametros.editar', 'identidad.consultar'),
+  },
+  {
+    to: '/palabras-de-los-estados',
+    label: 'Palabras de los estados',
+    isVisible: con('parametros.editar', 'identidad.consultar'),
+  },
+  {
+    to: '/textos-de-los-avisos',
+    label: 'Textos de avisos',
+    isVisible: con('parametros.editar', 'avisos.consultar'),
+  },
 ]
 
 /** Solo las entradas que el usuario puede usar: nunca se muestra un acceso que lleva a "sin permiso". */

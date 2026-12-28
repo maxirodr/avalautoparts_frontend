@@ -1,10 +1,11 @@
 import { leToca, type AccionEsperada, type Esperado } from './esperado.ts'
-import { ESTADOS, type Celda, type Estado } from './veredicto.ts'
+import { ESTADOS, NO_CUENTAN, type Celda, type Estado } from './veredicto.ts'
 
 /** Algo más que la grilla: un hecho a favor o en contra (la sesión que se corta, una historia). */
 export interface Comprobacion {
   que: string
-  estado: 'bien' | 'falla' | 'sin probar'
+  /** «de otra entrega»: solo historias, según el backlog; no suma ni resta. */
+  estado: 'bien' | 'falla' | 'sin probar' | 'de otra entrega'
   detalle: string | null
 }
 
@@ -30,6 +31,10 @@ const TEXTO: Record<Estado, string> = {
   falla: '**FALLA**',
   'sin probar': 'sin probar',
   'sin definir': 'sin definir',
+  'sin pantalla': 'sin pantalla',
+  'de otra entrega': 'de otra entrega',
+  'fuera de esta entrega': 'fuera de esta entrega',
+  'sin acción opcional en esta entrega': 'sin acción opcional en esta entrega',
 }
 const VERDES: Estado[] = [
   'hizo',
@@ -59,15 +64,35 @@ export function completar(
   )
 }
 
+/**
+ * «Sin pantalla» se acepta solo si la llamada directa del mismo usuario y la misma acción hizo lo
+ * que tenía que hacer: si no, es una falla y lo dice.
+ */
+export function respaldarSinPantalla(pantallas: Celda[], acciones: Celda[]): Celda[] {
+  return pantallas.map((celda) => {
+    if (celda.estado !== 'sin pantalla') return celda
+    const llamada = acciones.find((c) => c.accion === celda.accion && c.usuario === celda.usuario)
+    if (llamada?.estado === 'hizo') return celda
+    const vio = llamada === undefined ? 'no se corrió' : TEXTO[llamada.estado].replaceAll('*', '')
+    const detalle = `no tiene pantalla (${celda.detalle ?? 'sin razón'}) y su llamada directa: ${vio}`
+    return { ...celda, estado: 'falla', detalle }
+  })
+}
+
 /** Verde solo si está todo probado, todo bien y nadie quedó con cero celdas. */
+const noCuenta = (estado: Estado): boolean => NO_CUENTAN.some((cual) => cual === estado)
+
 export function esVerde(datos: DatosDelInforme): boolean {
-  const celdas = [...datos.acciones, ...datos.pantallas]
   return (
     datos.huecos.length === 0 &&
     datos.usuarios.length > 0 &&
     datos.usuarios.every((usuario) => datos.acciones.some((celda) => celda.usuario === usuario)) &&
-    celdas.every(({ estado }) => VERDES.includes(estado)) &&
-    [...datos.comprobaciones, ...datos.historias].every(({ estado }) => estado === 'bien')
+    datos.acciones.every(({ estado }) => VERDES.includes(estado) || noCuenta(estado)) &&
+    respaldarSinPantalla(datos.pantallas, datos.acciones).every(
+      ({ estado }) => VERDES.includes(estado) || estado === 'sin pantalla' || noCuenta(estado),
+    ) &&
+    datos.comprobaciones.every(({ estado }) => estado === 'bien') &&
+    datos.historias.every(({ estado }) => estado === 'bien' || estado === 'de otra entrega')
   )
 }
 
@@ -156,7 +181,15 @@ export function armarInforme(datos: DatosDelInforme): string {
     ...pendientes(datos, 'falla', 'Fallas'),
     ...pendientes(datos, 'sin probar', 'Sin probar'),
     ...pendientes(datos, 'sin definir', 'Sin definir'),
+    ...pendientes(datos, 'sin pantalla', 'Sin pantalla (la llamada pasó)'),
     ...lista('Comprobaciones', datos.comprobaciones),
-    ...lista('Historias', datos.historias),
+    ...lista(
+      'Historias',
+      datos.historias.filter(({ estado }) => estado !== 'de otra entrega'),
+    ),
+    ...lista(
+      'Historias de otra entrega (no cuentan)',
+      datos.historias.filter(({ estado }) => estado === 'de otra entrega'),
+    ),
   ].join('\n')
 }

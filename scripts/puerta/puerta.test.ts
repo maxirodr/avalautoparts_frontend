@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { correrCelda } from './celda.ts'
 import { Cliente, type Respuesta } from './cliente.ts'
 import { huecosDeCobertura } from './cobertura.ts'
-import type { Contexto, Escenario } from './escenario.ts'
+import type { Contexto, Escenario, Escenarios } from './escenario.ts'
 import { leerEsperado, usuariosDe, type AccionEsperada, type Esperado } from './esperado.ts'
-import { armarInforme, completar, esVerde, type DatosDelInforme } from './informe.ts'
+import {
+  armarInforme,
+  completar,
+  esVerde,
+  respaldarSinPantalla,
+  type DatosDelInforme,
+} from './informe.ts'
 import { Mundo } from './mundo.ts'
 import { rutaDelPedido } from './rutas.ts'
 import { USUARIOS } from './usuarios.ts'
@@ -102,6 +108,23 @@ describe('informe', () => {
     expect(esVerde({ ...datos(hechas()), comprobaciones: [mal] })).toBe(false)
     expect(esVerde({ ...datos(hechas()), historias: [mal] })).toBe(false)
   })
+  it('«sin pantalla» vale solo si la llamada del mismo usuario pasó, y se cuenta aparte', () => {
+    const [primera, ...resto] = hechas()
+    if (primera === undefined) throw new Error('sin celdas')
+    const sinPantalla = {
+      ...primera,
+      estado: 'sin pantalla',
+      detalle: 'el alta no es suya',
+    } as const
+    const conPantallas = { ...datos(hechas()), pantallas: [sinPantalla, ...resto] }
+    expect(esVerde(conPantallas)).toBe(true)
+    expect(armarInforme(conPantallas)).toContain('sin pantalla: 1')
+
+    const llamadaMal = { ...datos([{ ...primera, estado: 'falla', detalle: null }, ...resto]) }
+    expect(respaldarSinPantalla([sinPantalla], llamadaMal.acciones)[0]?.estado).toBe('falla')
+    expect(esVerde({ ...llamadaMal, pantallas: [sinPantalla, ...resto] })).toBe(false)
+    expect(esVerde(datos([sinPantalla, ...resto]))).toBe(false)
+  })
   it('lo que nadie corrió aparece como sin probar', () => {
     const celdas = completar(hechas().slice(1), [accion()], [...USUARIOS])
     expect(celdas).toHaveLength(12)
@@ -143,7 +166,7 @@ describe('correr una celda', () => {
     }),
     unico: '1',
   }
-  const correr = (escenario: Escenario | { sinProbar: string } | undefined, fila = accion()) =>
+  const correr = (escenario: Escenarios[string] | undefined, fila = accion()) =>
     correrCelda(fila, contexto, escenario, rutas)
 
   it('sin escenario, o si no se pudo preparar, queda sin probar con el motivo', async () => {

@@ -12,3 +12,12 @@ export function useCan(permission: Permission): boolean {
   const session = useSessionState()
   return session.status === 'authenticated' && session.permissions.has(permission)
 }
+
+/** `true` si tiene alguno de los permisos. */
+export function useCanAny(permissions: readonly Permission[]): boolean {
+  const session = useSessionState()
+  return (
+    session.status === 'authenticated' &&
+    permissions.some((permission) => session.permissions.has(permission))
+  )
+}
