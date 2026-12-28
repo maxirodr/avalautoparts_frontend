@@ -1,3 +1,4 @@
+import { vendedorAdministraVentas } from '../support/areas'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
@@ -6,20 +7,7 @@ test(
   { tag: ['@H-SIS-12'] },
   async ({ page, browser }) => {
     await entrar(page, ROLES.sis)
-    await enElMenu(page, 'Usuarios').click()
-    await page.getByRole('button', { name: 'Nombrar un administrador de área' }).click()
-    const ventana = page.getByRole('dialog')
-    await ventana.getByLabel('Área').selectOption({ label: 'Ventas' })
-    await ventana.getByLabel('Buscar persona').fill('Vendedor de')
-    const vendedor = ventana.getByRole('checkbox', { name: 'Vendedor de Prueba' })
-    // Otro spec de la carpeta puede haberlo nombrado ya: sin cambios, no hay nada que guardar.
-    if (await vendedor.isChecked()) {
-      await ventana.getByRole('button', { name: 'Cancelar' }).click()
-    } else {
-      await vendedor.check()
-      await ventana.getByRole('button', { name: 'Guardar los administradores' }).click()
-    }
-    await expect(ventana).toHaveCount(0)
+    await vendedorAdministraVentas(page, true)
 
     const otroNavegador = await browser.newContext()
     const deVentas = await otroNavegador.newPage()
@@ -58,5 +46,6 @@ test(
       deVentas.getByRole('checkbox', { name: / — Mostrador de Ventas$/, checked: true }),
     ).toHaveCount(1)
     await otroNavegador.close()
+    await vendedorAdministraVentas(page, false)
   },
 )

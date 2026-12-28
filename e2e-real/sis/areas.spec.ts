@@ -1,3 +1,4 @@
+import { vendedorAdministraVentas } from '../support/areas'
 import { abrirFicha, darDeAlta } from '../support/personas'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
@@ -14,13 +15,7 @@ test(
       area: 'Ventas',
       roles: ['Vendedor'],
     })
-    await page.getByRole('button', { name: 'Nombrar un administrador de área' }).click()
-    const ventana = page.getByRole('dialog')
-    await ventana.getByLabel('Área').selectOption({ label: 'Ventas' })
-    await ventana.getByLabel('Buscar persona').fill('Vendedor de')
-    await ventana.getByRole('checkbox', { name: 'Vendedor de Prueba' }).check()
-    await ventana.getByRole('button', { name: 'Guardar los administradores' }).click()
-    await expect(ventana).toHaveCount(0)
+    await vendedorAdministraVentas(page, true)
     await abrirFicha(page, 'Vendedor de Prueba')
     await expect(page.getByRole('region', { name: 'Administra' })).toContainText('Ventas')
 
@@ -55,5 +50,6 @@ test(
     await expect(deVentas.getByRole('heading', { name: 'No lo encontramos' })).toBeVisible()
     expect(await deVentas.getByRole('main').innerText()).toBe(comoAjena)
     await otroNavegador.close()
+    await vendedorAdministraVentas(page, false)
   },
 )
