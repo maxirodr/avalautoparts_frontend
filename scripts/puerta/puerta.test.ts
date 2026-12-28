@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { correrCelda } from './celda.ts'
 import { Cliente, type Respuesta } from './cliente.ts'
 import { huecosDeCobertura } from './cobertura.ts'
-import type { Contexto, Escenario } from './escenario.ts'
+import type { Contexto, Escenario, Escenarios } from './escenario.ts'
 import { leerEsperado, usuariosDe, type AccionEsperada, type Esperado } from './esperado.ts'
 import {
   armarInforme,
@@ -166,7 +166,7 @@ describe('correr una celda', () => {
     }),
     unico: '1',
   }
-  const correr = (escenario: Escenario | { sinProbar: string } | undefined, fila = accion()) =>
+  const correr = (escenario: Escenarios[string] | undefined, fila = accion()) =>
     correrCelda(fila, contexto, escenario, rutas)
 
   it('sin escenario, o si no se pudo preparar, queda sin probar con el motivo', async () => {

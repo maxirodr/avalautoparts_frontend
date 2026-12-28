@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { avisosAppRoutes } from '@/features/avisos/routes'
 import { casosAppRoutes } from '@/features/casos/routes'
 import { casos08Routes } from '@/features/casos08/routes'
+import { etiquetasRoutes } from '@/features/etiquetas/routes'
 import { parametrosRoutes } from '@/features/parametros/routes'
 import { enviosAppRoutes } from '@/features/envios/routes'
 import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/routes'
@@ -38,6 +39,7 @@ export const router = createBrowserRouter(
             ...casosAppRoutes,
             ...casos08Routes,
             ...parametrosRoutes,
+            ...etiquetasRoutes,
             ...enviosAppRoutes,
             ...predioAppRoutes,
             ...stockAppRoutes,

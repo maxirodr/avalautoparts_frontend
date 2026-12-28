@@ -19,9 +19,5 @@ export const DUENO_DE_LA_HISTORIA: Readonly<Record<string, { modulo: string; por
 
 /** Todavía no se puede recorrer: queda sin probar con esta causa, no con «no hay una prueba». */
 export const SIN_PRUEBA_POSIBLE: Readonly<Record<string, string>> = {
-  'H-VEN-01':
-    '«Mi día» del vendedor no puede mostrar consultas, órdenes ni señas: Órdenes y Ventas todavía no existen',
-  'H-LOG-01':
-    'el inicio del depósito todavía no trae accesos: lo que hay que recibir, ubicar y mover no tiene pantalla',
   'H-SUP-15': 'el módulo Órdenes todavía no existe: no hay una orden sin seña que avise',
 }

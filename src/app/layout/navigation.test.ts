@@ -18,6 +18,14 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['ventas.crear'])).toEqual(['Inicio'])
   })
 
+  it('quien solo consulta ve Usuarios y Permisos aunque su inicio no los traiga', () => {
+    expect(etiquetas(['identidad.consultar'])).toEqual(
+      expect.arrayContaining(['Usuarios', 'Permisos']),
+    )
+    expect(etiquetas(['stock.consultar'])).not.toContain('Usuarios')
+    expect(etiquetas(['stock.consultar'])).not.toContain('Permisos')
+  })
+
   it('cada acceso aparece con su permiso', () => {
     expect(etiquetas(['identidad.roles'])).toContain('Permisos')
     expect(etiquetas(['ventas.crear'])).not.toContain('Permisos')

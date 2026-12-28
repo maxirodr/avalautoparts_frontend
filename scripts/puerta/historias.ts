@@ -156,7 +156,18 @@ export async function correrHistorias(
     enMarcha,
   })
   if (!existsSync(reporte)) {
-    return [...sinCorrer(historias, `no se pudo correr: ver ${bitacora}`), ...ajenas]
+    const causa = `no se pudo correr: ${porQueNoCorrio(bitacora)} (ver ${bitacora})`
+    return [...sinCorrer(historias, causa), ...ajenas]
   }
   return [...juzgarHistorias(historias, JSON.parse(readFileSync(reporte, 'utf8'))), ...ajenas]
+}
+
+/** La última línea de la bitácora que dice qué salió mal: la causa va en la grilla, no solo la ruta. */
+export function porQueNoCorrio(bitacora: string): string {
+  if (!existsSync(bitacora)) return 'no dejó bitácora'
+  const lineas = readFileSync(bitacora, 'utf8').split(/\r?\n/)
+  const causa = lineas.findLast((linea) => /no respondió|terminó \(código|Error/.test(linea))
+  return causa === undefined
+    ? 'terminó sin reporte'
+    : causa.replace(/^\[e2e:real\]\s*/, '').slice(0, 200)
 }

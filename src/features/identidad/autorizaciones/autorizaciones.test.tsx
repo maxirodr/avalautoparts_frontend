@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi } from '@/test/stubApi'
@@ -122,6 +122,29 @@ describe('AutorizacionesPage', () => {
     )
     expect(await screen.findByText('Se guardaron los cambios.')).toBeVisible()
     expect(llamadas.find(({ clave }) => clave.startsWith('PUT'))?.body).toEqual({ requiere: false })
+  })
+
+  it('quien solo consulta ve qué pide autorización, sin casilleros para cambiarlo', async () => {
+    const tipo = { tipo: 'a', accion: 'Anular un caso', requiere: true, se_puede_desactivar: false }
+    const otro = { tipo: 'b', accion: 'Otra acción', requiere: false, se_puede_desactivar: true }
+    stubApi({
+      'GET /identidad/autorizaciones/pendientes': pagina([]),
+      'GET /identidad/autorizaciones/tipos': ok([tipo, otro]),
+    })
+    renderWithProviders(<AutorizacionesPage />, {
+      perfil: { ...perfilDePrueba, permisos: ['identidad.consultar'] },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Qué pide autorización' }))
+
+    const tabla = await screen.findByRole('table', { name: 'Qué pide autorización' })
+    expect(within(tabla).getByRole('row', { name: /Anular un caso/ })).toHaveTextContent(
+      'Pide autorización',
+    )
+    expect(within(tabla).getByRole('row', { name: /Otra acción/ })).toHaveTextContent(
+      'No pide autorización',
+    )
+    expect(screen.getByText('Desde acá no podés cambiar nada.')).toBeVisible()
+    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 })
 

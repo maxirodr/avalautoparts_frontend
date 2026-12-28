@@ -14,6 +14,11 @@ const TEXTOS = {
 }
 // A quién se le avisa el reclamo de facturas de compra (H-ADM-25): va en Pagos, de Administración.
 const PAGOS = { camino: 'pagos', entrada: 'Pagos' }
+/**
+ * Lo que se cambia en una pantalla que solo lectura abre para mirar: se juzga por el control que
+ * cambia algo, no por la entrada del menú ni por «sin permiso».
+ */
+const soloLaPantalla = ({ camino }: { camino: string }) => ({ camino })
 const SOLO_MIRA =
   'la lista para elegir aparece solo al cambiar a quién se avisa; quien solo consulta ve a quién se avisa, no a quién podría elegir'
 // La ficha de una compañía nueva, con un tramitador: la arma Administración (H-ADM-10, E1-AVI-03).
@@ -43,13 +48,13 @@ export const configurar: Pantallas = {
         .or(page.getByText('No hay personas con acceso', { exact: true })),
   },
   'preferencias-cambiar': {
-    ...POR_CORREO,
+    ...soloLaPantalla(POR_CORREO),
     control: (page) =>
       page.getByRole('checkbox', { name: /^Avisos por correo para / }).and(page.locator(SE_PUEDE)),
   },
   'suscripcion-horario-ver': { ...HORARIOS, control: quienRecibe },
   'suscripcion-horario-cambiar': {
-    ...HORARIOS,
+    ...soloLaPantalla(HORARIOS),
     control: cambiarQuien(quienRecibe),
     abre: ventana('A quién se le avisa'),
   },
@@ -61,7 +66,7 @@ export const configurar: Pantallas = {
   },
   'suscripcion-facturas-ver': { ...PAGOS, control: quienRecibeFacturas },
   'suscripcion-facturas-cambiar': {
-    ...PAGOS,
+    ...soloLaPantalla(PAGOS),
     control: cambiarQuien(quienRecibeFacturas),
     abre: ventana('A quién se le avisa'),
   },
@@ -79,7 +84,7 @@ export const configurar: Pantallas = {
         .or(page.getByText('Todavía no hay textos cargados', { exact: true })),
   },
   'plantillas-cambiar': {
-    ...TEXTOS,
+    ...soloLaPantalla(TEXTOS),
     control: (page) => page.getByRole('button', { name: /^Editar el texto de / }),
     abre: (page) => page.getByRole('dialog'),
   },

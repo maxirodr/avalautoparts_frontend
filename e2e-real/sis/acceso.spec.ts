@@ -13,6 +13,7 @@ probarAccesoDelRol(ROLES.sis, {
     'Horarios',
     'Actividad',
     'Parámetros',
+    'Palabras de los estados',
     'Textos de avisos',
   ],
   sinPermiso: [...predioYStockSalvo()],

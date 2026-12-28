@@ -1,5 +1,6 @@
 import type { Cliente, Respuesta } from './cliente.ts'
 import type { Mundo } from './mundo.ts'
+import type { NoCuenta } from './veredicto.ts'
 
 export interface Contexto {
   usuario: string
@@ -21,6 +22,8 @@ interface Comun {
   cortaLaSesion?: boolean
   /** Por qué hoy no se puede comprobar un «si». Los rechazos se prueban igual. */
   siNoSePuede?: string
+  /** El «si» no cuenta en esta entrega, con la cita. Los rechazos se prueban igual. */
+  siNoCuenta?: NoCuenta
   /** Un dato que se anota en la celda, salga como salga: no la cambia. */
   nota?: () => string
   /** Deja todo como estaba, cuando la acción toca algo que otra celda usa. */
@@ -71,4 +74,4 @@ export interface NoSePuede {
   sinProbar: string
 }
 
-export type Escenarios = Record<string, Escenario | NoSePuede>
+export type Escenarios = Record<string, Escenario | NoSePuede | NoCuenta>

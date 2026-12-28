@@ -65,7 +65,7 @@ test('mi cuenta muestra mis roles y cerrar sesión vuelve a entrar', async ({ pa
   await page.goto('./')
 
   await page.getByRole('button', { name: 'Vendedora Prueba · Centro' }).click()
-  await page.getByRole('link', { name: 'Mi cuenta' }).click()
+  await page.getByRole('link', { name: 'Mi cuenta', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Mi cuenta' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Mis roles' })).toContainText('Buscador')
 
