@@ -19,6 +19,10 @@ afterEach(() => {
 const maestros = {
   'GET /predio/ubicaciones': ok(lugares),
   'GET /casos/transportes': pagina([transporte]),
+  'GET /casos/logistica/lugares-libres': ok([
+    { uuid: 'ubi-1', nombre: 'La Loma', tope: 10, ocupados: 9, libres: 1 },
+    { uuid: 'ubi-2', nombre: 'Parque Industrial', tope: 20, ocupados: 14, libres: 6 },
+  ]),
 }
 function abrir(permisos: Permission[], solapa: ReactElement) {
   renderWithProviders(<LogisticaPage />, {
@@ -55,6 +59,29 @@ describe('Logística', () => {
       transporte: 'tr-1',
     })
     expect(screen.queryByRole('link', { name: 'Transportes' })).toBeNull()
+  })
+
+  it('dice si cada vehículo está apto, con el motivo, y lo libre en cada predio', async () => {
+    stubApi({
+      ...maestros,
+      'GET /casos/logistica/vehiculos': pagina([
+        parado,
+        {
+          ...otroParado,
+          apto: false,
+          motivo_no_apto: 'El trámite de baja todavía no se envió al ente.',
+        },
+      ]),
+    })
+    abrir(['casos.ver'], <VehiculosTab />)
+    const libres = within(await screen.findByRole('region', { name: 'Lugares libres' }))
+    expect(libres.getByText('1 lugar libre de 10', { exact: false })).toBeVisible()
+    expect(libres.getByText('6 lugares libres de 20', { exact: false })).toBeVisible()
+    const filas = within(screen.getByRole('table', { name: 'Dónde está cada vehículo' }))
+    expect(within(filas.getByRole('row', { name: /ZZ999ZZ/ })).getByText('Apto')).toBeVisible()
+    const noApto = within(filas.getByRole('row', { name: /ZZ888ZZ/ }))
+    expect(noApto.getByText('No apto')).toBeVisible()
+    expect(noApto.getByText(/El trámite de baja todavía no se envió al ente\./)).toBeVisible()
   })
 
   it('quien solo mira no puede mover nada', async () => {

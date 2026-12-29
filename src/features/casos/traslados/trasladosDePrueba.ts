@@ -37,7 +37,12 @@ const vehiculo = {
   numero_motor: null,
   complicado: false,
 }
-export const parado: VehiculoParado = { ...vehiculo, posicion: enLaLoma }
+export const parado: VehiculoParado = {
+  ...vehiculo,
+  posicion: enLaLoma,
+  apto: true,
+  motivo_no_apto: null,
+}
 export const otroParado: VehiculoParado = {
   ...parado,
   uuid: 'caso-2',

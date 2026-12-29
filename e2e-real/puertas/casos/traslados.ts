@@ -183,7 +183,10 @@ export const traslados: Escenarios = {
     const caso = await casoNuevo(mundo, unico)
     await trasladoPedido(mundo, caso)
     return {
-      hacer: async () => [await yo.get(`/casos/logistica/vehiculos?buscar=${dominioDe(unico)}`)],
+      hacer: async () => [
+        await yo.get(`/casos/logistica/vehiculos?buscar=${dominioDe(unico)}`),
+        await yo.get('/casos/logistica/lugares-libres'),
+      ],
       trajo: trae(caso),
     }
   },

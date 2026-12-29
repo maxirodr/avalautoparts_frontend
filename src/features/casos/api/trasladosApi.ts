@@ -86,8 +86,21 @@ const bateaSchema = z.object({
 })
 export type Batea = z.infer<typeof bateaSchema>
 
-const vehiculoParadoSchema = vehiculoSchema.extend({ posicion: posicionSchema.nullable() })
+const vehiculoParadoSchema = vehiculoSchema.extend({
+  posicion: posicionSchema.nullable(),
+  apto: z.boolean(),
+  motivo_no_apto: texto,
+})
 export type VehiculoParado = z.infer<typeof vehiculoParadoSchema>
+
+const lugarLibreSchema = z.object({
+  uuid: z.string(),
+  nombre: z.string(),
+  tope: z.number(),
+  ocupados: z.number(),
+  libres: z.number(),
+})
+export type LugarLibre = z.infer<typeof lugarLibreSchema>
 
 const ubicacionSchema = z.object({ uuid: z.string(), nombre: z.string(), activo: z.boolean() })
 export type Ubicacion = z.infer<typeof ubicacionSchema>
@@ -134,6 +147,8 @@ export const fetchVehiculosEnLogistica = (filtros: Record<string, string | numbe
   apiPage(`/casos/logistica/vehiculos${queryString(filtros)}`, {
     itemSchema: vehiculoParadoSchema,
   })
+export const fetchLugaresLibres = () =>
+  apiRequest('/casos/logistica/lugares-libres', { schema: z.array(lugarLibreSchema) })
 export const fetchTraslados = (page: number) =>
   apiPage(`/casos/traslados?page=${page}`, { itemSchema: trasladoSchema })
 

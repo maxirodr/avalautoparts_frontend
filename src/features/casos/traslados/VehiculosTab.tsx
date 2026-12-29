@@ -16,6 +16,7 @@ import { ArmarBateaDialog } from './ArmarBateaDialog'
 import { EmitirTrasladoDialog } from './EmitirTrasladoDialog'
 import { LugarField } from './LugarField'
 import { useEmiteTraslados } from './permisosDeTraslados'
+import { LugaresLibres } from './LugaresLibres'
 import { useNombreDelLugar, useVehiculosEnLogistica } from './useTraslados'
 
 /** Dónde está cada vehículo; de acá sale el traslado de uno, o la batea con varios. */
@@ -80,6 +81,7 @@ export function VehiculosTab() {
   return (
     <>
       <FormMessage tone="success" message={aviso} />
+      <LugaresLibres />
       <div className="screen__filters">
         <TextField
           label="Buscar por RP, dominio, número de siniestro o compañía"
@@ -157,6 +159,17 @@ const COLUMNAS: readonly Column<VehiculoParado>[] = [
     ),
   },
   { header: 'Dónde está', cell: ({ posicion }) => <Donde posicion={posicion} /> },
+  {
+    header: '¿Se puede desarmar?',
+    cell: ({ apto, motivo_no_apto }) =>
+      apto ? (
+        <Chip tone="success">Apto</Chip>
+      ) : (
+        <>
+          <Chip tone="danger">No apto</Chip> {motivo_no_apto}
+        </>
+      ),
+  },
   {
     header: 'Desde',
     cell: ({ posicion }) =>

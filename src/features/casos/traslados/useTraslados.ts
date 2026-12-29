@@ -6,6 +6,7 @@ import {
   fetchTransportes,
   fetchTraslados,
   fetchUbicaciones,
+  fetchLugaresLibres,
   fetchVehiculosEnLogistica,
 } from '../api/trasladosApi'
 import { casosQueryKey } from '../useCasos'
@@ -85,5 +86,13 @@ export function useMover<TCambio, TParte>(mover: (cambio: TCambio) => Promise<Ap
   return useMutation({
     mutationFn: mover,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: casosQueryKey }),
+  })
+}
+
+/** Lo que queda libre en cada predio (E1-CAS-16): lo da el predio. */
+export function useLugaresLibres() {
+  return useQuery({
+    queryKey: [...logisticaKey, 'lugares-libres'],
+    queryFn: async () => (await fetchLugaresLibres()).data,
   })
 }
