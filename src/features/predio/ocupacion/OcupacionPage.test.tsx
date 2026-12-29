@@ -76,4 +76,5 @@ it('sin permiso no muestra nada de la lista', async () => {
   stubApi({ 'GET /predio/recepciones': () => jsonResponse(403, { message: 'No autorizado' }) })
   renderWithProviders(<RecepcionesPage />, { perfil: perfilDePrueba })
   expect(await screen.findByText('No tenés permiso para ver esto')).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Por identificar' })).not.toBeInTheDocument()
 })

@@ -19,8 +19,32 @@ test(
     await expect(page.getByRole('dialog').getByText('RP 900006')).toBeVisible()
     await page.keyboard.press('Escape')
 
-    await page.getByRole('link', { name: 'Recepciones del día' }).click()
+    await page.getByRole('main').getByRole('link', { name: 'Recepciones del día' }).click()
     await expect(page.getByRole('row').filter({ hasText: '900006' })).toBeVisible()
+  },
+)
+
+test(
+  've señalado el vehículo que llegó sin estar cargado',
+  { tag: '@H-SUP-06' },
+  async ({ page, browser }) => {
+    const comentario = `Llegó sin orden ${String(Date.now())}`
+    const predio = await browser.newPage()
+    await entrar(predio, ROLES.pre)
+    await enElMenu(predio, 'Recepción').click()
+    await predio.getByLabel('Patente del vehículo que llega').fill('ZZ998AA')
+    await predio.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await predio.getByRole('button', { name: 'Registrar por identificar' }).click()
+    await predio.getByRole('button', { name: /^D-2/ }).click()
+    await predio.getByRole('button', { name: /^Seguir/ }).click()
+    await predio.getByLabel('Comentario del receptor').fill(comentario)
+    await predio.getByRole('button', { name: 'Dar por recibido' }).click()
+    await expect(predio.getByText(/^Registrado\. Le avisamos a administración/)).toBeVisible()
+    await predio.close()
+
+    await entrar(page, ROLES.sup)
+    await enElMenu(page, 'Predio').click()
+    await expect(page.getByRole('region', { name: 'Por identificar' })).toContainText(comentario)
   },
 )
 

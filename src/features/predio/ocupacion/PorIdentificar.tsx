@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { cuando } from '@/shared/format/cuando'
 import { Pagination } from '@/shared/ui/Pagination'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
+import { ForbiddenError } from '@/shared/api/apiErrors'
 import { fetchRecepciones } from '../api/ocupacionApi'
 import { queVehiculoEs } from './nombreCorto'
 
@@ -13,6 +14,8 @@ export function PorIdentificar() {
     queryKey: ['predio', 'recepciones', 'sin-identificar', page],
     queryFn: () => fetchRecepciones({ sin_identificar: 1, page }),
   })
+  // A quien no puede verla, la lista ni le aparece: el 403 ya lo dice la pantalla que la contiene.
+  if (llegados.isPending || llegados.error instanceof ForbiddenError) return null
   if (page === 1 && llegados.data?.items.length === 0) return null
   return (
     <section className="ocupacion__por-identificar" aria-label="Por identificar">
