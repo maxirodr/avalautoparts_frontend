@@ -64,6 +64,13 @@ test(
 
     await page.getByRole('link', { name: 'Dónde está cada uno' }).click()
     await page.getByRole('searchbox').fill('ZZ25')
+    // Recién dado de alta, con la baja sin enviar: no está apto, y dice por qué.
+    await expect(page.getByRole('row', { name: /ZZ251ZZ/ })).toContainText(
+      'No apto La documentación todavía no está en Bahía Blanca',
+    )
+    await expect(page.getByRole('region', { name: 'Lugares libres' })).toContainText(
+      /Parque Industrial\s*\d+ lugares? libres? de \d+/,
+    )
     await page.getByRole('checkbox', { name: /ZZ251ZZ/ }).check()
     await page.getByRole('checkbox', { name: /ZZ252ZZ/ }).check()
     await page.getByRole('button', { name: 'Armar una batea con 2 vehículos' }).click()
