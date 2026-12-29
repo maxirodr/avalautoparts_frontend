@@ -65,7 +65,12 @@ export function manejadoresDeTraslados(
     ]),
     'GET /casos/transportes': lista([TRANSPORTE]),
     'GET /casos/logistica/vehiculos': (route: Route) =>
-      lista([{ ...VEHICULO_QUE_VIAJA, posicion: ficha.posicion }])(route),
+      lista([
+        { ...VEHICULO_QUE_VIAJA, posicion: ficha.posicion, apto: true, motivo_no_apto: null },
+      ])(route),
+    'GET /casos/logistica/lugares-libres': dato([
+      { uuid: 'ubi-1', nombre: 'La Loma', tope: 10, ocupados: 4, libres: 6 },
+    ]),
     'POST /casos/caso-1/traslados': (route: Route, body: unknown) => {
       mandados.push({ clave: 'POST /casos/caso-1/traslados', body })
       const traslado = trasladoSimulado()
