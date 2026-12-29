@@ -5,6 +5,7 @@ declare(strict_types=1);
 /**
  * Un predio con lugares y vehículos por llegar, para las historias de Predio y Stock. Lo incluye `datos.php`
  * (ahí se verifica que la base sea la del runner). Todo inventado: dominios ZZ9xxZZ y RP desde 900001.
+ * El RP 900007 es de la foto que el vendedor descarga: nadie más lo toca.
  */
 
 use App\Models\User;
@@ -42,7 +43,9 @@ $actor = new Actor(User::query()->where('email', 'administracion@e2e.test')->sol
 $casos = [
     ['ZZ901ZZ', TipoCaso::Ipv], ['ZZ902ZZ', TipoCaso::Formulario08], ['ZZ903ZZ', TipoCaso::Baja04d],
     ['ZZ904ZZ', TipoCaso::Ipv], ['ZZ905ZZ', TipoCaso::Ipv], ['ZZ906ZZ', TipoCaso::Ipv],
+    ['ZZ907ZZ', TipoCaso::Ipv],
 ];
+$casosPorDominio = [];
 $marca = Marca::query()->create(['nombre' => 'Marca E2E']);
 $modelo = Modelo::query()->create(['marca_id' => $marca->id, 'nombre' => 'Modelo E2E']);
 foreach ($casos as [$dominio, $tipo]) {
@@ -60,12 +63,15 @@ foreach ($casos as [$dominio, $tipo]) {
         datosRetiro: null,
         comentario: null,
     ), $actor);
+    $casosPorDominio[$dominio] = $caso;
 }
 
-// El último (RP 900006) ya está en el predio, con sus piezas en el stock: la primera la vio el receptor.
-app(RecibirVehiculoAction::class)->execute(new NuevaRecepcion(
-    uuid: Str::uuid7()->toString(),
-    casoUuid: $caso->uuid,
-    sectorUuid: $d2->uuid,
-    piezasConfirmadas: [$piezas[0]->piezaCatalogoUuid],
-), User::query()->where('email', 'predio@e2e.test')->sole()->id);
+// RP 900006 y 900007 ya están en el predio, con sus piezas en el stock: la primera la vio el receptor.
+foreach (['ZZ906ZZ', 'ZZ907ZZ'] as $dominio) {
+    app(RecibirVehiculoAction::class)->execute(new NuevaRecepcion(
+        uuid: Str::uuid7()->toString(),
+        casoUuid: $casosPorDominio[$dominio]->uuid,
+        sectorUuid: $d2->uuid,
+        piezasConfirmadas: [$piezas[0]->piezaCatalogoUuid],
+    ), User::query()->where('email', 'predio@e2e.test')->sole()->id);
+}

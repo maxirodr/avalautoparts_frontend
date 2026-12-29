@@ -1,3 +1,4 @@
+import { fotoDePrueba } from '../../e2e/support/foto'
 import { ROLES } from '../support/roles'
 import { enElMenu, entrar, expect, test } from '../support/test'
 
@@ -39,3 +40,33 @@ test('lo que no está en el stock lo dice', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByText('No está en el stock')).toBeVisible()
 })
+
+test(
+  'descarga la foto de la pieza para mandársela al cliente',
+  { tag: '@H-VEN-04' },
+  async ({ page, browser }) => {
+    // Predio le saca la foto a una pieza del RP 900007, que es solo de esta prueba.
+    const predio = await browser.newPage()
+    await entrar(predio, ROLES.pre)
+    await enElMenu(predio, 'Piezas sugeridas').click()
+    await predio.getByRole('link', { name: /RP 900007/ }).click()
+    const pieza = predio.getByRole('list', { name: 'Piezas a confirmar' }).locator('> li').first()
+    const nombre = (await pieza.getAttribute('aria-label')) ?? ''
+    await pieza.getByRole('button', { name: 'Está', exact: true }).click()
+    await pieza.getByLabel('Sacar foto').setInputFiles(fotoDePrueba)
+    await expect(pieza.getByText('Foto guardada.')).toBeVisible()
+    await predio.close()
+
+    await entrar(page, ROLES.ven)
+    await enElMenu(page, 'Stock').click()
+    await page.getByLabel('¿Qué buscan?').fill('900007')
+    await page.keyboard.press('Enter')
+    await page.getByRole('link', { name: nombre, exact: true }).click()
+    await expect(page.getByText('Ficha de la pieza')).toBeVisible()
+    const foto = page.getByRole('region', { name: 'Foto' })
+    await expect(foto.getByRole('img', { name: nombre })).toBeVisible()
+    const descarga = page.waitForEvent('download')
+    await foto.getByRole('button', { name: 'Descargar la foto' }).click()
+    expect((await descarga).suggestedFilename()).toBe(`${nombre} RP 900007.jpg`)
+  },
+)

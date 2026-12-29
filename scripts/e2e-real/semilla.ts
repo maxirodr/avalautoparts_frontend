@@ -17,6 +17,13 @@ import { backendEnv, type RunnerConfig } from './config.ts'
 import { log, runToEnd } from './processes.ts'
 
 const DATOS_PHP = resolve(import.meta.dirname, 'datos.php')
+
+/** Todos los scripts de datos de esta carpeta: `datos.php` incluye otros (`datos-predio.php`). */
+const scriptsDeDatos = (): string[] =>
+  readdirSync(import.meta.dirname)
+    .filter((archivo) => archivo.endsWith('.php'))
+    .sort()
+    .map((archivo) => `${archivo}\n${readFileSync(resolve(import.meta.dirname, archivo), 'utf8')}`)
 const LARAGON = 'C:/laragon/bin/mysql'
 
 /** Dónde está `mysqldump`: en E2E_MYSQL_BIN, en Laragon o en el PATH. null: no está. */
@@ -42,7 +49,7 @@ function archivoDeSemilla(config: RunnerConfig, frontendDir: string): string | n
   }
   const partes = [
     git('rev-parse', 'HEAD'),
-    readFileSync(DATOS_PHP, 'utf8'),
+    ...scriptsDeDatos(),
     config.password,
     process.env.BCRYPT_ROUNDS ?? '',
   ]
