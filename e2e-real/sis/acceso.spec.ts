@@ -15,6 +15,7 @@ probarAccesoDelRol(ROLES.sis, {
     'Parámetros',
     'Palabras de los estados',
     'Textos de avisos',
+    'Importación',
   ],
   sinPermiso: [...predioYStockSalvo()],
 })
