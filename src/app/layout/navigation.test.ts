@@ -70,6 +70,11 @@ describe('visibleNavEntries', () => {
     expect(etiquetas([], true, ['usuarios'])).not.toContain('Permisos')
   })
 
+  it('la importación aparece solo con su permiso, aunque se vea todo lo demás', () => {
+    expect(etiquetas(['importacion.ejecutar'])).toEqual(['Inicio', 'Importación'])
+    expect(etiquetas(['identidad.consultar', 'predio.consultar'])).not.toContain('Importación')
+  })
+
   it('sin sesión no muestra ningún acceso', () => {
     expect(visibleNavEntries(null)).toEqual([])
   })

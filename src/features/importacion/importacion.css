@@ -1,0 +1,128 @@
+.importacion-solapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.importacion-solapas a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-4);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.importacion-solapas a[aria-current='page'] {
+  border-bottom-color: var(--color-text);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.importacion-solapas a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+}
+
+.importacion-tarea {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.importacion-tarea h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.importacion-tarea h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.importacion-formulario {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.importacion-columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importacion-conteos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.importacion-conteos div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.importacion-conteos dt {
+  color: var(--color-text-muted);
+}
+
+.importacion-conteos dd {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.importacion-motivos {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.importacion-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.importacion-filtros .button[aria-pressed='true'] {
+  border-color: var(--color-text);
+  font-weight: 600;
+}
+
+.importacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.importacion-celdas {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.importacion-venta {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.importacion-ventas {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

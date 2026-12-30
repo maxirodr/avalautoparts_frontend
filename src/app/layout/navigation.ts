@@ -14,6 +14,7 @@ import {
   RUTA_RECEPCIONES,
 } from '@/features/predio/rutasDePredio'
 import { RUTA_DEPOSITOS, RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
+import { PERMISO_IMPORTACION, RUTA_IMPORTACION } from '@/features/importacion/rutasDeImportacion'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
 export interface NavAccess {
@@ -128,6 +129,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     label: 'Textos de avisos',
     isVisible: con('parametros.editar', 'avisos.consultar'),
   },
+  { to: RUTA_IMPORTACION, label: 'Importación', isVisible: con(PERMISO_IMPORTACION) },
 ]
 
 /** Solo las entradas que el usuario puede usar: nunca se muestra un acceso que lleva a "sin permiso". */
