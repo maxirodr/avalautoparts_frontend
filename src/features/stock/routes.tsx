@@ -54,4 +54,19 @@ export const stockAppRoutes: RouteObject[] = [
       Component: (await import('./depositos/DepositosPage')).DepositosPage,
     }),
   },
+  {
+    path: 'stock/deposito',
+    lazy: async () => {
+      const { DepositoPage } = await import('./deposito/DepositoPage')
+      return {
+        Component: () => (
+          <RequirePermission
+            permission={['stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo']}
+          >
+            <DepositoPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
 ]

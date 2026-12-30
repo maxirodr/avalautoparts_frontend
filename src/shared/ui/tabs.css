@@ -1,0 +1,26 @@
+.tabs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tabs__list {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--touch-gap-min);
+}
+
+.tabs__tab {
+  min-height: var(--touch-target-large);
+}
+
+.tabs__tab[aria-selected='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-ink-text);
+}
+
+.tabs__panel {
+  display: grid;
+  gap: var(--space-4);
+}

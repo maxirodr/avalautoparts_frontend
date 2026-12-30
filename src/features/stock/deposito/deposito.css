@@ -1,0 +1,198 @@
+.piezas-de-deposito {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piezas-de-deposito__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target-large);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.piezas-de-deposito__fila--marcable {
+  cursor: pointer;
+}
+
+.piezas-de-deposito__fila--marcable:focus-visible,
+.piezas-de-deposito__fila--marcable:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.piezas-de-deposito__fila input[type='checkbox'] {
+  flex: none;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  margin: 0;
+}
+
+.pieza-de-deposito {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.pieza-de-deposito__rp,
+.tarjeta__rp {
+  font-size: var(--font-size-lg);
+}
+
+.pieza-de-deposito__identificacion,
+.tarjeta__oblea {
+  font-family: var(--font-family-mono);
+}
+
+.pieza-de-deposito__aviso {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.deposito__acciones {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: var(--color-bg);
+}
+
+.deposito__buscar {
+  display: grid;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.deposito__cuenta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.etiquetar,
+.etiquetar__form,
+.etiquetar__politicas,
+.fotos-de-deposito {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.etiquetar h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.momentos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--touch-gap-min);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.momentos__paso {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.momentos__paso--hecho {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.tarjeta__titulo {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.tarjeta__nombre {
+  font-size: var(--font-size-lg);
+}
+
+.tarjeta__oblea {
+  font-size: var(--font-size-xl);
+}
+
+.cartel {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.cartel--espera {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.cartel--alerta {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.cartel--info {
+  background: var(--color-chip-bg);
+  color: var(--color-chip-text);
+}
+
+.foto-de-deposito {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-target-large);
+}
+
+.foto-de-deposito input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.foto-de-deposito:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.etiquetar__pie {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .deposito__buscar {
+    grid-template-columns: 1fr auto;
+  }
+}
