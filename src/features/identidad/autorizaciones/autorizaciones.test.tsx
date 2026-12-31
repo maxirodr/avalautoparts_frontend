@@ -162,4 +162,23 @@ describe('AutorizacionPage', () => {
     expect(screen.getByText(/Superior Prueba/)).toBeVisible()
     expect(screen.queryByRole('button', { name: /Autorizar/ })).toBeNull()
   })
+
+  it('el pedido que espera sobre una orden de desarme lleva a esa orden', async () => {
+    stubApi({
+      'GET /identidad/autorizaciones/aut-1': ok({
+        ...pedido,
+        accion: 'Corregir el stock por un rechazo',
+        sujeto: { tipo: 'orden_desarme', uuid: 'orden-3' },
+      }),
+    })
+    renderWithProviders(<AutorizacionPage />, {
+      ...opciones,
+      path: '/autorizaciones/:uuid',
+      entry: '/autorizaciones/aut-1',
+    })
+    expect(await screen.findByRole('link', { name: 'Ver la orden de desarme' })).toHaveAttribute(
+      'href',
+      '/ordenes/ver/orden-3',
+    )
+  })
 })

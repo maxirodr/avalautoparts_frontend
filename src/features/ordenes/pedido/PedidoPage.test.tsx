@@ -1,39 +1,10 @@
-import type { Permission } from '@/app/permissions/permission'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
-import { ok, stubApi, type LlamadaApi } from '@/test/stubApi'
-import {
-  capotParaPedir,
-  consultaDePrueba,
-  opcionesDePrueba,
-  ordenDePrueba,
-} from '../ordenesDePrueba'
-import { PedidoPage } from './PedidoPage'
-
-const VENDEDOR: Permission[] = ['ordenes.crear', 'ordenes.consultar', 'ordenes.ver_propias']
-const pedida = (cambios = {}, message = 'Pedido enviado al predio.') => ({
-  'POST /ordenes': () => jsonResponse(201, { data: { ...ordenDePrueba, ...cambios }, message }),
-})
-
-function abrir(
-  respuestas: Record<string, (llamada: LlamadaApi) => Response>,
-  entry = '/ordenes/pedido?caso=caso-1&pieza=pieza-2',
-  permisos = VENDEDOR,
-) {
-  const llamadas = stubApi({ 'GET /ordenes/pedido/opciones': ok(opcionesDePrueba), ...respuestas })
-  const vista = renderWithProviders(<PedidoPage />, {
-    perfil: { ...perfilDePrueba, permisos },
-    path: '/ordenes/pedido',
-    entry,
-    otherRoutes: { '/ordenes/consultas/:consulta': <p>El hilo</p> },
-  })
-  return { llamadas, ...vista }
-}
-const mandado = (llamadas: readonly LlamadaApi[], clave: string) =>
-  llamadas.find((llamada) => llamada.clave === clave)?.body
-const enviar = () =>
-  userEvent.click(screen.getByRole('button', { name: 'Enviar la orden al predio' }))
+import { jsonResponse } from '@/test/renderWithProviders'
+import { ok } from '@/test/stubApi'
+import { consultaDePrueba } from '../ordenesDePrueba'
+import { abrir, enviar, mandado, pedida } from './abrirElPedido'
+import { capotParaPedir, opcionesDePrueba } from './pedidoDePrueba'
 
 it('pide el desarme con la nota, la persona y «cliente esperando», y muestra cómo quedó', async () => {
   const { llamadas } = abrir(pedida({ dirigida_a: opcionesDePrueba.personas[0] }))
@@ -75,28 +46,64 @@ it('pide el desarme con la nota, la persona y «cliente esperando», y muestra c
     dirigida_a_uuid: 'usuario-desarmador',
     consulta_uuid: null,
     motivo_excepcion: null,
+    seguir_igual: false,
   })
   expect(llamadas[0]?.query.get('caso_uuid')).toBe('caso-1')
 })
 
-it('pasado el límite la orden sale normal y lo dice; el front no decide si lo pasó', async () => {
-  abrir(pedida({ cliente_esperando: false }))
+it('pasado el límite la orden sale normal: lo dice el servidor con el pedido de autorización que espera', async () => {
+  const mensaje =
+    'Pedido enviado al predio. Pasaste tu límite de «cliente esperando»: sale como normal hasta que un superior autorice la prioridad.'
+  abrir(
+    pedida(
+      {
+        cliente_esperando: false,
+        autorizaciones_pendientes: [
+          {
+            tipo: 'prioridad_sobre_limite',
+            accion: 'Pasar el límite de «cliente esperando»',
+            uuid: 'autorizacion-9',
+          },
+        ],
+      },
+      mensaje,
+    ),
+  )
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Cliente esperando' }))
   await userEvent.type(
     screen.getByLabelText('Motivo para quien autoriza (opcional)'),
     'Se vuelve hoy a su ciudad',
   )
   await enviar()
-  expect(
-    await screen.findByText(/Salió como normal: la marca «cliente esperando» espera/),
-  ).toBeVisible()
+  const hecho = within(await screen.findByRole('region', { name: 'Pedido cargado' }))
+  expect(hecho.getByText(mensaje)).toBeVisible()
+  expect(hecho.getByText('Pasar el límite de «cliente esperando»')).toBeVisible()
+  expect(hecho.getByRole('link', { name: 'Ver el pedido de autorización' })).toHaveAttribute(
+    'href',
+    '/autorizaciones/autorizacion-9',
+  )
+})
+
+it('la orden que vuelve sin autorizaciones pendientes no avisa nada, aunque se haya pedido con la marca', async () => {
+  abrir(pedida({ cliente_esperando: false }))
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Cliente esperando' }))
+  await enviar()
+  const hecho = within(await screen.findByRole('region', { name: 'Pedido cargado' }))
+  expect(hecho.queryByText(/autorización/)).not.toBeInTheDocument()
 })
 
 it('la pieza con el trámite sin finalizar avisa antes y queda esperando la autorización', async () => {
   const mensaje =
     'Pedido cargado. Espera la autorización del supervisor porque el trámite no está finalizado.'
   const { llamadas } = abrir(
-    pedida({ estado: 'esperando_autorizacion', esperando_autorizacion: true }, mensaje),
+    pedida(
+      {
+        estado: 'esperando_autorizacion',
+        estado_etiqueta: 'Esperando autorización',
+        esperando_autorizacion: true,
+      },
+      mensaje,
+    ),
     '/ordenes/pedido?caso=caso-1&pieza=pieza-4&consulta=consulta-1',
   )
   const sobre = within(await screen.findByRole('group', { name: 'Sobre esta pieza' }))
@@ -172,16 +179,6 @@ it('desde la misma pantalla manda la consulta al buscador y abre el hilo', async
     pieza_uuid: 'pieza-2',
     texto: '¿Tiene la traba?',
   })
-})
-
-it('cada uno ve lo que su permiso le deja: quien solo consulta no envía órdenes, y al revés', async () => {
-  const consulta = abrir({}, undefined, ['ordenes.consultar'])
-  await screen.findByRole('button', { name: 'Consultar al buscador' })
-  expect(screen.queryByRole('button', { name: 'Enviar la orden al predio' })).toBeNull()
-  consulta.unmount()
-  abrir({}, undefined, ['ordenes.crear'])
-  await screen.findByRole('button', { name: 'Enviar la orden al predio' })
-  expect(screen.queryByRole('button', { name: 'Consultar al buscador' })).not.toBeInTheDocument()
 })
 
 it('dice cuando falta elegir la pieza, cuando no hay piezas puestas, cuando falla y sin permiso', async () => {

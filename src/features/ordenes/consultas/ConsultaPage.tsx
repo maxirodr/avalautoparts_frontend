@@ -10,8 +10,8 @@ import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { CLAVE_CONSULTAS, claveDeConsulta, fetchConsulta, type Consulta } from '../api/consultasApi'
 import { CLAVE_TRABAJO } from '../api/ordenesApi'
-import { RUTA_CONSULTAS, RUTA_ORDENES } from '../rutasDeOrdenes'
-import { dondeEsta, ESTADO_DE_LA_CONSULTA, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
+import { RUTA_CONSULTAS, rutaDeOrden } from '../rutasDeOrdenes'
+import { dondeEsta, nombreDeLaPieza, nombreDelVehiculo, TONO_DE_LA_CONSULTA } from '../textos'
 import { AccionesDeLaConsulta } from './AccionesDeLaConsulta'
 import { HiloDeLaConsulta } from './HiloDeLaConsulta'
 import { ResponderConsulta } from './ResponderConsulta'
@@ -47,7 +47,6 @@ export function ConsultaPage() {
     void queryClient.invalidateQueries({ queryKey: CLAVE_TRABAJO })
     setAviso(mensaje)
   }
-  const estado = ESTADO_DE_LA_CONSULTA[data.estado]
   const rp = data.vehiculo?.rp ?? null
 
   return (
@@ -70,10 +69,10 @@ export function ConsultaPage() {
             </h2>
             <ul className="chips">
               <li>
-                <Chip tone={estado.tono}>
+                <Chip tone={TONO_DE_LA_CONSULTA[data.estado]}>
                   {data.minutos_de_respuesta === null
-                    ? estado.texto
-                    : `${estado.texto} · tardó ${data.minutos_de_respuesta} min`}
+                    ? data.estado_etiqueta
+                    : `${data.estado_etiqueta} · tardó ${data.minutos_de_respuesta} min`}
                 </Chip>
               </li>
               {data.pieza.a_confirmar === true ? (
@@ -91,7 +90,8 @@ export function ConsultaPage() {
           <FormMessage tone="success" message={aviso} />
           {data.orden_uuid === null ? null : (
             <p className="ordenes-aviso">
-              Terminó en una orden de desarme. <Link to={RUTA_ORDENES}>Ver las órdenes</Link>
+              Terminó en una orden de desarme.{' '}
+              <Link to={rutaDeOrden(data.orden_uuid)}>Ver la orden</Link>
             </p>
           )}
           {escribe ? (

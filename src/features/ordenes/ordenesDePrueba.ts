@@ -1,6 +1,5 @@
 import type { Consulta } from './api/consultasApi'
 import type { Orden, TrabajoDelDia } from './api/ordenesApi'
-import type { OpcionesDelPedido, PiezaParaPedir } from './api/pedidoApi'
 
 /** Datos ficticios para las pruebas de consultas y órdenes. */
 export const vendedora = { uuid: 'usuario-prueba-1', nombre: 'Vendedora de Prueba' }
@@ -27,6 +26,7 @@ const estereo = {
 export const consultaDePrueba: Consulta = {
   uuid: 'consulta-1',
   estado: 'abierta',
+  estado_etiqueta: 'Esperando respuesta',
   pregunta: 'Un cliente pregunta por el estéreo. ¿Está y en qué estado?',
   pieza: { ...estereo, a_confirmar: true },
   vehiculo,
@@ -53,6 +53,7 @@ export const consultaDePrueba: Consulta = {
 export const consultaRespondida: Consulta = {
   ...consultaDePrueba,
   estado: 'respondida',
+  estado_etiqueta: 'Respondida',
   pieza: { ...estereo, a_confirmar: false },
   buscador: buscadora,
   respondida_at: '2026-12-30T09:28:00-03:00',
@@ -77,6 +78,7 @@ export const consultaRespondida: Consulta = {
 export const ordenDePrueba: Orden = {
   uuid: 'orden-1',
   estado: 'pedida',
+  estado_etiqueta: 'Pedida',
   abierta: true,
   demorada: false,
   area: 'exterior',
@@ -99,6 +101,9 @@ export const ordenDePrueba: Orden = {
   nota: 'La quiere completa, con el aislante.',
   consulta_uuid: null,
   esperando_autorizacion: false,
+  aviso_stock_omitido: false,
+  autorizaciones_pendientes: [],
+  movimiento: null,
   pedida_at: '2026-12-30T09:00:00-03:00',
   en_desarme_at: null,
   lista_at: null,
@@ -111,6 +116,7 @@ export const ordenEnCurso: Orden = {
   ...ordenDePrueba,
   uuid: 'orden-2',
   estado: 'en_desarme',
+  estado_etiqueta: 'En desarme',
   cliente_esperando: false,
   pieza: {
     ...ordenDePrueba.pieza,
@@ -129,6 +135,7 @@ export const ordenRechazada: Orden = {
   ...ordenDePrueba,
   uuid: 'orden-3',
   estado: 'rechazada',
+  estado_etiqueta: 'Rechazada',
   abierta: false,
   cliente_esperando: false,
   asignada_a: desarmador,
@@ -143,6 +150,30 @@ export const ordenRechazada: Orden = {
     ajuste_etiqueta: 'Corrige el stock · espera aprobación',
     autorizacion_uuid: 'autorizacion-1',
   },
+  autorizaciones_pendientes: [
+    {
+      tipo: 'ajuste_stock_rechazo',
+      accion: 'Corregir el stock por un rechazo',
+      uuid: 'autorizacion-1',
+    },
+  ],
+}
+
+/** La que espera que las grúas lleven el vehículo adonde se hace ese desarme. */
+export const ordenEsperandoElAuto: Orden = {
+  ...ordenDePrueba,
+  uuid: 'orden-5',
+  estado: 'esperando_auto',
+  estado_etiqueta: 'Esperando el auto',
+  cliente_esperando: false,
+  movimiento: {
+    uuid: 'movimiento-1',
+    estado: 'tomado',
+    estado_etiqueta: 'Tomado',
+    responsable: { uuid: 'usuario-grua', nombre: 'Gruero de Prueba' },
+    pedido_at: '2026-12-30T09:05:00-03:00',
+    tomado_at: '2026-12-30T09:20:00-03:00',
+  },
 }
 
 export const trabajoDePrueba: TrabajoDelDia = {
@@ -151,51 +182,4 @@ export const trabajoDePrueba: TrabajoDelDia = {
   en_curso: [ordenEnCurso],
   cliente_esperando: 1,
   terminadas_hoy: 3,
-}
-
-export const capotParaPedir: PiezaParaPedir = {
-  uuid: 'pieza-2',
-  catalogo_uuid: 'catalogo-2',
-  codigo: '0120',
-  descripcion: 'Capot',
-  condicion_entrega: 'SIN LA TRABA',
-  area: 'exterior',
-  area_etiqueta: 'Desarme de exterior',
-  se_desarma_ahi: true,
-  a_confirmar: false,
-  con_documentacion: false,
-  necesita_autorizacion: false,
-  ya_pedida: false,
-  pedible: true,
-  motivo_no_pedible: null,
-}
-
-export const motorParaPedir: PiezaParaPedir = {
-  ...capotParaPedir,
-  uuid: 'pieza-4',
-  catalogo_uuid: 'catalogo-4',
-  codigo: '0200',
-  descripcion: 'Motor semiarmado',
-  condicion_entrega: 'SIN DESPIEZAR',
-  area: 'interior',
-  area_etiqueta: 'Desarme de interior',
-  se_desarma_ahi: false,
-  a_confirmar: true,
-  con_documentacion: true,
-  necesita_autorizacion: true,
-}
-
-export const opcionesDePrueba: OpcionesDelPedido = {
-  vehiculo: { caso_uuid: 'caso-1', rp: 99001, marca: 'Volkswagen', modelo: 'Amarok', anio: 2016 },
-  donde_esta: 'Parque Industrial · D-2',
-  ubicacion: 'Parque Industrial',
-  bloqueo: null,
-  piezas: [capotParaPedir, motorParaPedir],
-  cliente_esperando: { usadas: 2, limite: 3 },
-  sucursales_retiro: [
-    { uuid: 'suc-centro', nombre: 'Centro' },
-    { uuid: 'suc-ruta', nombre: 'Ruta' },
-  ],
-  sucursal_retiro_uuid: 'suc-centro',
-  personas: [desarmador],
 }

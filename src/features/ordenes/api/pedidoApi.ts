@@ -4,6 +4,32 @@ import { queryString } from '@/shared/api/queryString'
 import { personaSchema, vehiculoSchema } from './comun'
 import { ordenSchema } from './ordenesApi'
 
+/** Una pieza igual o equivalente que ya está en un depósito. */
+const piezaEnDepositoSchema = z.object({
+  uuid: z.string(),
+  rp: z.number().nullable(),
+  oblea: z.string().nullable(),
+  vehiculo: z.object({
+    marca: z.string().nullable(),
+    modelo: z.string().nullable(),
+    version: z.string().nullable(),
+    anio: z.number().nullable(),
+  }),
+  /** Dónde está, en palabras. */
+  donde: z.string(),
+  /** True: es de otro modelo o año y sirve por un código de equivalencia. */
+  equivalente: z.boolean(),
+  codigo_equivalencia: z.string().nullable(),
+})
+export type PiezaEnDeposito = z.infer<typeof piezaEnDepositoSchema>
+
+const stockExistenteSchema = z.object({
+  cantidad: z.number(),
+  /** Hasta cinco. */
+  piezas: z.array(piezaEnDepositoSchema),
+})
+export type StockExistente = z.infer<typeof stockExistenteSchema>
+
 const piezaParaPedirSchema = z.object({
   uuid: z.string(),
   catalogo_uuid: z.string().nullable(),
@@ -19,9 +45,13 @@ const piezaParaPedirSchema = z.object({
   /** El trámite no está finalizado: el pedido espera la autorización del supervisor. */
   necesita_autorizacion: z.boolean(),
   ya_pedida: z.boolean(),
+  /** El rechazo de una orden la dejó esperando la aprobación de un superior. */
+  ajuste_pendiente: z.boolean(),
   /** Si hoy no se puede pedir, el servidor dice por qué (ya tiene una orden, espera un ajuste de stock). */
-  pedible: z.boolean().default(true),
-  motivo_no_pedible: z.string().nullable().default(null),
+  pedible: z.boolean(),
+  motivo_no_pedible: z.string().nullable(),
+  /** Ya hay una igual o equivalente en un depósito: avisa, no bloquea. */
+  stock_existente: stockExistenteSchema.nullable(),
 })
 export type PiezaParaPedir = z.infer<typeof piezaParaPedirSchema>
 
@@ -33,6 +63,8 @@ const opcionesSchema = z.object({
   ubicacion: z.string().nullable(),
   /** Por qué ese vehículo no se puede desarmar, en palabras del servidor. */
   bloqueo: z.string().nullable(),
+  /** Qué puede hacer esta persona con las piezas de la lista. */
+  puede: z.object({ consultar: z.boolean(), pedir: z.boolean() }),
   piezas: z.array(piezaParaPedirSchema),
   cliente_esperando: z.object({ usadas: z.number(), limite: z.number() }),
   sucursales_retiro: z.array(lugarSchema),
@@ -59,6 +91,8 @@ export interface NuevoPedido {
   dirigida_a_uuid: string | null
   consulta_uuid: string | null
   motivo_excepcion: string | null
+  /** Pedirla aunque ya haya una igual o equivalente en el depósito. */
+  seguir_igual: boolean
 }
 
 export const pedirDesarme = (pedido: NuevoPedido) =>

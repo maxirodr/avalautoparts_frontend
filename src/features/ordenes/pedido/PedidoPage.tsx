@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
+import { useCanAny } from '@/app/permissions/PermissionsContext'
 import { RUTA_STOCK } from '@/features/stock/rutasDeStock'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Screen } from '@/shared/ui/Screen'
@@ -22,7 +22,6 @@ import '../ordenes.css'
 interface Hecho {
   orden: Orden
   mensaje: string | null
-  pidioUrgente: boolean
 }
 
 /** Pedir una orden de desarme o consultar al buscador (C.5), siempre desde una pieza de un vehículo. */
@@ -31,7 +30,6 @@ export function PedidoPage() {
   const caso = parametros.get('caso') ?? ''
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const consultaPermitida = useCan('ordenes.consultar')
   const veSusOrdenes = useCanAny(PERMISOS_DEL_TABLERO)
   const [hecho, setHecho] = useState<Hecho | null>(null)
   const [aConsultar, setAConsultar] = useState<string | null>(null)
@@ -64,8 +62,12 @@ export function PedidoPage() {
 
   return (
     <Screen
-      title="Pedir una orden de desarme"
-      lead="Del mostrador al predio, sin pasos en el medio"
+      title={data.puede.pedir ? 'Pedir una orden de desarme' : 'Consultar al buscador'}
+      lead={
+        data.puede.pedir
+          ? 'Del mostrador al predio, sin pasos en el medio'
+          : 'La pregunta le llega al buscador del lugar donde está el vehículo'
+      }
     >
       <section className="ordenes-tarjeta" aria-label="Vehículo">
         {data.vehiculo.rp === null ? null : <p className="ordenes-rp">RP {data.vehiculo.rp}</p>}
@@ -80,7 +82,7 @@ export function PedidoPage() {
       ) : data.piezas.length === 0 ? (
         <EmptyState
           title="Este vehículo no tiene piezas puestas para pedir"
-          description="Solo se pide el desarme de lo que sigue en el vehículo."
+          description="Solo se consulta o se pide el desarme de lo que sigue en el vehículo."
           action={<Link to={RUTA_STOCK}>Volver a la consulta de stock</Link>}
         />
       ) : (
@@ -88,13 +90,14 @@ export function PedidoPage() {
           opciones={data}
           piezaInicial={parametros.get('pieza') ?? ''}
           consulta={parametros.get('consulta')}
-          onPedido={(orden, mensaje, pidioUrgente) => {
+          onPedido={(orden, mensaje) => {
             void queryClient.invalidateQueries({ queryKey: CLAVE_ORDENES })
             void queryClient.invalidateQueries({ queryKey: CLAVE_CONSULTAS })
             void queryClient.invalidateQueries({ queryKey: claveDeOpciones(caso) })
-            setHecho({ orden, mensaje, pidioUrgente })
+            setHecho({ orden, mensaje })
           }}
-          onConsultar={consultaPermitida ? setAConsultar : undefined}
+          onConsultar={setAConsultar}
+          onAvisoDeStock={() => void opciones.refetch()}
         />
       )}
       {piezaAConsultar === undefined ? null : piezaAConsultar.catalogo_uuid === null ? (

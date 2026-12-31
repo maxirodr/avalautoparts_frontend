@@ -17,10 +17,10 @@ import {
 import { rutaDeConsulta } from '../rutasDeOrdenes'
 import {
   dondeEsta,
-  ESTADO_DE_LA_CONSULTA,
   haceCuanto,
   nombreDeLaPieza,
   nombreDelVehiculo,
+  TONO_DE_LA_CONSULTA,
 } from '../textos'
 import '../ordenes.css'
 
@@ -82,7 +82,6 @@ export function ConsultasPage() {
 
 function ConsultaEnLista({ consulta }: { consulta: Consulta }) {
   const { vehiculo } = consulta
-  const estado = ESTADO_DE_LA_CONSULTA[consulta.estado]
   const pieza = nombreDeLaPieza(consulta.pieza)
   return (
     <li aria-label={pieza}>
@@ -92,7 +91,7 @@ function ConsultaEnLista({ consulta }: { consulta: Consulta }) {
             <strong className="ordenes-rp ordenes-rp--chico">RP {vehiculo.rp}</strong>
           )}
           <strong>{pieza}</strong>
-          <Chip tone={estado.tono}>{estado.texto}</Chip>
+          <Chip tone={TONO_DE_LA_CONSULTA[consulta.estado]}>{consulta.estado_etiqueta}</Chip>
         </span>
         {vehiculo === null ? null : (
           <span className="ordenes-donde">

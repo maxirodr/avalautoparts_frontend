@@ -1,6 +1,8 @@
+import { Link } from 'react-router'
 import type { Column } from '@/shared/table/DataTable'
 import type { Orden } from '../api/ordenesApi'
 import { EstadoDeLaOrden } from './EstadoDeLaOrden'
+import { rutaDeOrden } from '../rutasDeOrdenes'
 import { dondeEsta, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
 
 function quienLaTiene({ asignada_a, dirigida_a }: Orden): string {
@@ -21,7 +23,14 @@ export function columnasDelTablero(veTodas: boolean): readonly Column<Orden>[] {
         </>
       ),
     },
-    { header: 'Pieza pedida', cell: ({ pieza }) => nombreDeLaPieza(pieza) },
+    {
+      header: 'Pieza pedida',
+      cell: ({ uuid, pieza }) => (
+        <Link className="ordenes-enlace" to={rutaDeOrden(uuid)}>
+          {nombreDeLaPieza(pieza)}
+        </Link>
+      ),
+    },
     { header: 'Equipo', cell: ({ area_etiqueta }) => area_etiqueta },
     { header: 'Estado', cell: (orden) => <EstadoDeLaOrden orden={orden} /> },
     { header: 'Quién la tiene', cell: quienLaTiene },

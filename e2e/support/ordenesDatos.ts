@@ -1,4 +1,5 @@
 import { perfilVendedor, type PerfilE2E } from './fixtures'
+import { conSuPalabra } from './palabras'
 
 /** Datos inventados de consultas y órdenes de desarme: nunca datos reales del cliente. */
 export const VENDEDORA = { uuid: 'e2e-usuario-vendedor', nombre: 'Vendedora Prueba' }
@@ -44,9 +45,19 @@ interface Persona {
 }
 type PiezaSimulada = (typeof PIEZAS)[keyof typeof PIEZAS]
 
+export interface PedidoALasGruas {
+  uuid: string
+  estado: string
+  estado_etiqueta: string
+  responsable: Persona | null
+  pedido_at: string
+  tomado_at: string | null
+}
+
 export interface OrdenSimulada {
   uuid: string
   estado: string
+  readonly estado_etiqueta: string
   abierta: boolean
   demorada: boolean
   area: string
@@ -63,6 +74,9 @@ export interface OrdenSimulada {
   nota: unknown
   consulta_uuid: unknown
   esperando_autorizacion: boolean
+  aviso_stock_omitido: boolean
+  autorizaciones_pendientes: { tipo: string; accion: string; uuid: string }[]
+  movimiento: PedidoALasGruas | null
   pedida_at: string
   en_desarme_at: string | null
   lista_at: string | null
@@ -74,9 +88,9 @@ export interface OrdenSimulada {
 export function orden(
   uuid: string,
   cual: keyof typeof PIEZAS,
-  cambios: Partial<OrdenSimulada> = {},
+  cambios: Partial<Omit<OrdenSimulada, 'estado_etiqueta'>> = {},
 ): OrdenSimulada {
-  return {
+  return conSuPalabra({
     uuid,
     estado: 'pedida',
     abierta: true,
@@ -95,6 +109,9 @@ export function orden(
     nota: null,
     consulta_uuid: null,
     esperando_autorizacion: false,
+    aviso_stock_omitido: false,
+    autorizaciones_pendientes: [],
+    movimiento: null,
     pedida_at: new Date(Date.now() - 40 * 60_000).toISOString(),
     en_desarme_at: null,
     lista_at: null,
@@ -102,7 +119,7 @@ export function orden(
     rechazada_at: null,
     rechazo: null,
     ...cambios,
-  }
+  })
 }
 
 type MensajeSimulado = ReturnType<typeof mensaje>
@@ -110,6 +127,7 @@ type MensajeSimulado = ReturnType<typeof mensaje>
 export interface ConsultaSimulada {
   uuid: string
   estado: string
+  readonly estado_etiqueta: string
   pregunta: string
   pieza: PiezaSimulada & { a_confirmar: boolean | null }
   vehiculo: typeof VEHICULO
@@ -124,9 +142,12 @@ export interface ConsultaSimulada {
   mensajes: MensajeSimulado[]
 }
 
-export function consulta(uuid: string, cambios: Partial<ConsultaSimulada> = {}): ConsultaSimulada {
+export function consulta(
+  uuid: string,
+  cambios: Partial<Omit<ConsultaSimulada, 'estado_etiqueta'>> = {},
+): ConsultaSimulada {
   const pregunta = '¿El capot tiene la traba? El cliente la quiere completa.'
-  return {
+  return conSuPalabra({
     uuid,
     estado: 'abierta',
     pregunta,
@@ -142,7 +163,7 @@ export function consulta(uuid: string, cambios: Partial<ConsultaSimulada> = {}):
     orden_uuid: null,
     mensajes: [mensaje('mensaje-1', VENDEDORA, false, pregunta)],
     ...cambios,
-  }
+  })
 }
 
 export function mensaje(

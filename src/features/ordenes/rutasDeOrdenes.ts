@@ -4,6 +4,9 @@ export const RUTA_ORDENES = '/ordenes'
 export const RUTA_TRABAJO = `${RUTA_ORDENES}/trabajo`
 export const RUTA_CONSULTAS = `${RUTA_ORDENES}/consultas`
 export const rutaDeConsulta = (uuid: string) => `${RUTA_CONSULTAS}/${uuid}`
+export const RUTA_MOVIMIENTOS_DE_VEHICULOS = `${RUTA_ORDENES}/movimientos`
+export const RUTA_MAS_DESARMADOS = `${RUTA_ORDENES}/mas-desarmados`
+export const rutaDeOrden = (uuid: string) => `${RUTA_ORDENES}/ver/${uuid}`
 export const RUTA_PEDIDO = `${RUTA_ORDENES}/pedido`
 
 interface DeDondeSale {

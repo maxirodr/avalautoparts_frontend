@@ -12,7 +12,16 @@ const DEL_VENDEDOR = ['stock.consultar', 'ordenes.crear', 'ordenes.ver_propias']
 async function abrir(page: Page, mundo: Mundo = {}, donde = PEDIDO, permisos = DEL_VENDEDOR) {
   const mandados: Mandados = []
   const sesion = perfilCon(VENDEDORA, permisos)
-  await simularApi(page, { sesion, alEntrar: sesion, extra: ordenesSimuladas(mandados, mundo) })
+  // Lo que puede cada uno lo contesta el servidor, según sus casilleros.
+  const puede = {
+    consultar: permisos.includes('ordenes.consultar'),
+    pedir: permisos.includes('ordenes.crear'),
+  }
+  await simularApi(page, {
+    sesion,
+    alEntrar: sesion,
+    extra: ordenesSimuladas(mandados, { puede, ...mundo }),
+  })
   await page.goto(donde)
   return mandados
 }
@@ -53,7 +62,7 @@ test(
     await expect(hecho.getByText('Pedido enviado al predio.')).toBeVisible()
     await expect(hecho.getByText('Cliente esperando')).toBeVisible()
     await expect(hecho.getByText('Desarme de exterior · para Desarmador Prueba')).toBeVisible()
-    await expect(hecho.getByText(/Salió como normal/)).toHaveCount(0)
+    await expect(hecho.getByText(/autorización/)).toHaveCount(0)
     expect(mandados).toEqual([
       {
         clave: 'POST /ordenes',
@@ -66,6 +75,7 @@ test(
           dirigida_a_uuid: 'e2e-usuario-desarmador',
           consulta_uuid: null,
           motivo_excepcion: null,
+          seguir_igual: false,
         },
       },
     ])
@@ -86,12 +96,14 @@ test(
     await enviarLaOrden(page).click()
 
     const hecho = page.getByRole('region', { name: 'Pedido cargado' })
-    await expect(hecho.getByText('Pedido enviado al predio.')).toBeVisible()
     await expect(
-      hecho.getByText(
-        'Salió como normal: la marca «cliente esperando» espera la autorización de un superior.',
-      ),
+      hecho.getByText(/Pasaste tu límite de «cliente esperando»: sale como normal/),
     ).toBeVisible()
+    // Lo que espera lo dice el servidor, con el pedido de autorización para abrirlo.
+    await expect(hecho.getByText('Pasar el límite de «cliente esperando»')).toBeVisible()
+    await expect(
+      hecho.getByRole('link', { name: 'Ver el pedido de autorización' }),
+    ).toHaveAttribute('href', /\/autorizaciones\/autorizacion-prioridad$/)
     await expect(hecho.getByText('Cliente esperando', { exact: true })).toHaveCount(0)
     expect(mandados.map(({ body }) => body)).toMatchObject([
       { cliente_esperando: true, motivo_excepcion: 'Viene de otra ciudad' },
@@ -121,6 +133,15 @@ test(
       ),
     ).toBeVisible()
     await expect(hecho.getByText('Esperando autorización')).toBeVisible()
+    await expect(hecho.getByText('Desarmar con el trámite sin finalizar')).toBeVisible()
+    // La orden sola muestra lo que espera y lleva a su pedido de autorización.
+    await hecho.getByRole('link', { name: 'Ver esta orden' }).click()
+    await expect(page.getByRole('heading', { name: 'Motor semiarmado' })).toBeVisible()
+    await expect(
+      page
+        .getByRole('region', { name: 'Autorizaciones que espera' })
+        .getByRole('link', { name: 'Ver el pedido de autorización' }),
+    ).toHaveAttribute('href', /\/autorizaciones\/autorizacion-tramite$/)
     expect(mandados.map(({ body }) => body)).toMatchObject([
       { pieza_uuid: 'pieza-motor', motivo_excepcion: 'El cliente ya la señó' },
     ])

@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
 import type { Permission } from '@/app/permissions/permission'
 import {
+  PERMISOS_DE_LA_ORDEN,
   PERMISOS_DEL_PEDIDO,
   PERMISOS_DEL_TABLERO,
   PERMISOS_DEL_TRABAJO,
@@ -20,6 +21,13 @@ export const ordenesAppRoutes: RouteObject[] = [
     lazy: async () => {
       const { TableroPage } = await import('./tablero/TableroPage')
       return { Component: con(PERMISOS_DEL_TABLERO, <TableroPage />) }
+    },
+  },
+  {
+    path: 'ordenes/ver/:orden',
+    lazy: async () => {
+      const { OrdenPage } = await import('./orden/OrdenPage')
+      return { Component: con(PERMISOS_DE_LA_ORDEN, <OrdenPage />) }
     },
   },
   {

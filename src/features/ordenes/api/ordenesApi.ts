@@ -29,9 +29,29 @@ const rechazoSchema = z.object({
   autorizacion_uuid: z.string().nullable(),
 })
 
+/** El pedido a las grúas del que depende la orden que espera el auto. */
+const movimientoDeLaOrdenSchema = z.object({
+  uuid: z.string(),
+  estado: z.string(),
+  estado_etiqueta: z.string(),
+  responsable: personaSchema.nullable(),
+  pedido_at: z.string(),
+  tomado_at: z.string().nullable(),
+})
+
+/** Un pedido de autorización que espera sobre la orden: qué se pidió y con qué uuid se abre. */
+const autorizacionPendienteSchema = z.object({
+  tipo: z.string(),
+  accion: z.string(),
+  uuid: z.string(),
+})
+export type AutorizacionPendiente = z.infer<typeof autorizacionPendienteSchema>
+
 export const ordenSchema = z.object({
   uuid: z.string(),
   estado: estadoSchema,
+  /** La palabra del cliente para ese estado. */
+  estado_etiqueta: z.string(),
   abierta: z.boolean(),
   /** Ya esperó más de lo que el cliente configuró. */
   demorada: z.boolean(),
@@ -49,6 +69,10 @@ export const ordenSchema = z.object({
   nota: z.string().nullable(),
   consulta_uuid: z.string().nullable(),
   esperando_autorizacion: z.boolean(),
+  /** Se pidió con el aviso de stock existente a la vista. */
+  aviso_stock_omitido: z.boolean(),
+  autorizaciones_pendientes: z.array(autorizacionPendienteSchema),
+  movimiento: movimientoDeLaOrdenSchema.nullable(),
   pedida_at: z.string(),
   en_desarme_at: z.string().nullable(),
   lista_at: z.string().nullable(),
@@ -70,7 +94,11 @@ export type TrabajoDelDia = z.infer<typeof trabajoSchema>
 const BASE = '/ordenes'
 export const CLAVE_ORDENES = ['ordenes', 'ordenes'] as const
 export const CLAVE_TRABAJO = ['ordenes', 'trabajo'] as const
+export const claveDeOrden = (uuid: string) => [...CLAVE_ORDENES, 'una', uuid] as const
 const una = (uuid: string, accion: string) => `${BASE}/${encodeURIComponent(uuid)}/${accion}`
+
+export const fetchOrden = (uuid: string) =>
+  apiRequest(`${BASE}/${encodeURIComponent(uuid)}`, { schema: ordenSchema })
 
 export const fetchTrabajoDelDia = () =>
   apiRequest(`${BASE}/trabajo-del-dia`, { schema: trabajoSchema })

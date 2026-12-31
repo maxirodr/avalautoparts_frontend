@@ -3,13 +3,20 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi, type LlamadaApi } from '@/test/stubApi'
-import { desarmador, ordenDePrueba, ordenEnCurso, ordenRechazada } from '../ordenesDePrueba'
+import {
+  desarmador,
+  ordenDePrueba,
+  ordenEnCurso,
+  ordenEsperandoElAuto,
+  ordenRechazada,
+} from '../ordenesDePrueba'
 import { TableroPage } from './TableroPage'
 
 const lista = {
   ...ordenEnCurso,
   uuid: 'orden-4',
   estado: 'lista',
+  estado_etiqueta: 'Lista',
   abierta: false,
   llego_a_sucursal_at: '2026-12-30T12:00:00-03:00',
 }
@@ -70,6 +77,36 @@ it('las demoradas y las cerradas se piden al servidor; el rechazo muestra motivo
     'estado=abiertas&demoradas=1&page=1',
     'estado=cerradas&page=1',
   ])
+})
+
+it('las palabras de cada estado son las del servidor, y la que espera dice qué espera', async () => {
+  const esperaAutorizacion = {
+    ...ordenDePrueba,
+    uuid: 'orden-6',
+    estado: 'esperando_autorizacion',
+    estado_etiqueta: 'Frenada hasta que autoricen',
+    esperando_autorizacion: true,
+    vehiculo: { ...ordenDePrueba.vehiculo, rp: 99006 },
+    autorizaciones_pendientes: [
+      { tipo: 'desarme_tramite_sin_finalizar', accion: 'Desarmar sin el trámite', uuid: 'aut-6' },
+    ],
+  }
+  abrir(
+    { 'GET /ordenes': pagina([esperaAutorizacion, ordenEsperandoElAuto]) },
+    'ordenes.ver_propias',
+  )
+  await screen.findByRole('table', { name: 'Órdenes' })
+  const frenada = fila(/RP 99006/)
+  expect(frenada.getByText('Frenada hasta que autoricen')).toBeInTheDocument()
+  expect(frenada.getByText('Espera autorización: Desarmar sin el trámite')).toBeInTheDocument()
+  const esperaElAuto = fila(/Esperando el auto/)
+  expect(
+    esperaElAuto.getByText(/^Pedido a las grúas: Tomado · lo lleva Gruero de Prueba · hace /),
+  ).toBeInTheDocument()
+  expect(esperaElAuto.getByRole('link', { name: 'Capot' })).toHaveAttribute(
+    'href',
+    '/ordenes/ver/orden-5',
+  )
 })
 
 it('el supervisor ve las de todos y reasigna una orden a otra persona o al equipo', async () => {

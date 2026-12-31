@@ -3,19 +3,20 @@ import type { EstadoDeOrden } from './api/ordenesApi'
 
 type Tono = 'info' | 'success' | 'warning' | 'danger' | 'muted'
 
-export const ESTADO_DE_LA_ORDEN: Record<EstadoDeOrden, { texto: string; tono: Tono }> = {
-  esperando_autorizacion: { texto: 'Esperando autorización', tono: 'warning' },
-  pedida: { texto: 'Pedida', tono: 'muted' },
-  esperando_auto: { texto: 'Esperando el auto', tono: 'warning' },
-  en_desarme: { texto: 'En desarme', tono: 'warning' },
-  lista: { texto: 'Lista', tono: 'success' },
-  rechazada: { texto: 'Rechazada', tono: 'danger' },
+/** El color de cada estado; la palabra la manda el servidor (`estado_etiqueta`). */
+export const TONO_DE_LA_ORDEN: Record<EstadoDeOrden, Tono> = {
+  esperando_autorizacion: 'warning',
+  pedida: 'muted',
+  esperando_auto: 'warning',
+  en_desarme: 'warning',
+  lista: 'success',
+  rechazada: 'danger',
 }
 
-export const ESTADO_DE_LA_CONSULTA: Record<EstadoDeConsulta, { texto: string; tono: Tono }> = {
-  abierta: { texto: 'Esperando respuesta', tono: 'warning' },
-  respondida: { texto: 'Respondida', tono: 'success' },
-  cerrada: { texto: 'Cerrada', tono: 'muted' },
+export const TONO_DE_LA_CONSULTA: Record<EstadoDeConsulta, Tono> = {
+  abierta: 'warning',
+  respondida: 'success',
+  cerrada: 'muted',
 }
 
 const MINUTO_MS = 60_000

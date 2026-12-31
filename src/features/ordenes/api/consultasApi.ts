@@ -19,6 +19,8 @@ export type Mensaje = z.infer<typeof mensajeSchema>
 export const consultaSchema = z.object({
   uuid: z.string(),
   estado: estadoSchema,
+  /** La palabra del cliente para ese estado. */
+  estado_etiqueta: z.string(),
   /** El primer mensaje del vendedor. */
   pregunta: z.string().nullable(),
   pieza: z.object({

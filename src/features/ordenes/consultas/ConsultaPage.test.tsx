@@ -71,6 +71,7 @@ it('el vendedor la da por cerrada, y cerrada ya no se escribe', async () => {
   const cerrada = {
     ...consultaRespondida,
     estado: 'cerrada',
+    estado_etiqueta: 'Cerrada',
     cerrada_at: '2026-12-30T10:00:00-03:00',
   }
   const { llamadas } = abrir(

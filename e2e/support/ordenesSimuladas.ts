@@ -1,30 +1,25 @@
 import type { Route } from '@playwright/test'
 import { FICHA } from './faltantesSimulados'
 import { responder } from './mockApi'
-import {
-  campo,
-  campos,
-  DESARMADOR,
-  formulario,
-  orden,
-  PIEZAS,
-  VEHICULO,
-  type OrdenSimulada,
-} from './ordenesDatos'
+import { campo, DESARMADOR, formulario, PIEZAS, VEHICULO, type OrdenSimulada } from './ordenesDatos'
+import { LIMITE, pedidoSimulado } from './pedidoSimulado'
 import { dato, lista } from './respuestas'
 
 type Mandados = { clave: string; body: unknown }[]
 type Manejador = (route: Route, body: unknown) => Promise<void>
 
-interface Mundo {
+export interface Mundo {
   ordenes?: OrdenSimulada[]
   /** Marcas de «cliente esperando» que el vendedor ya tiene usadas, de un límite de 3. */
   usadas?: number
   /** Por qué el vehículo no se puede desarmar. */
   bloqueo?: string | null
+  /** Qué le deja hacer el servidor a quien abre el pedido. */
+  puede?: { consultar: boolean; pedir: boolean }
+  /** Lo que ya hay en el depósito igual o equivalente al capot. */
+  stockDelCapot?: Record<string, unknown> | null
 }
 
-const LIMITE = 3
 const MOTIVOS: Record<string, [etiqueta: string, corrige: boolean]> = {
   rota: ['La pieza estaba rota', true],
   no_era: ['No era la pieza pedida', false],
@@ -40,6 +35,10 @@ const paraPedir = (cual: keyof typeof PIEZAS, cambios: Record<string, unknown> =
   con_documentacion: false,
   necesita_autorizacion: false,
   ya_pedida: false,
+  ajuste_pendiente: false,
+  pedible: true,
+  motivo_no_pedible: null,
+  stock_existente: null,
   ...cambios,
 })
 
@@ -49,7 +48,6 @@ const paraPedir = (cual: keyof typeof PIEZAS, cambios: Record<string, unknown> =
  */
 export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<string, Manejador> {
   const ordenes = mundo.ordenes ?? []
-  let usadas = mundo.usadas ?? 0
   const { vehiculo: delVehiculo, ...ficha } = FICHA
   const manejadores: Record<string, Manejador> = {
     'GET /stock/piezas/pieza-1': dato({
@@ -65,8 +63,9 @@ export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<
         donde_esta,
         ubicacion: 'Parque Industrial',
         bloqueo: mundo.bloqueo ?? null,
+        puede: mundo.puede ?? { consultar: true, pedir: true },
         piezas: [
-          paraPedir('capot'),
+          paraPedir('capot', { stock_existente: mundo.stockDelCapot ?? null }),
           paraPedir('motor', {
             area: 'interior',
             area_etiqueta: 'Desarme de interior',
@@ -74,7 +73,7 @@ export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<
             necesita_autorizacion: true,
           }),
         ],
-        cliente_esperando: { usadas, limite: LIMITE },
+        cliente_esperando: { usadas: mundo.usadas ?? 0, limite: LIMITE },
         sucursales_retiro: [
           { uuid: 'suc-centro', nombre: 'Centro' },
           { uuid: 'suc-ruta', nombre: 'Ruta' },
@@ -83,30 +82,7 @@ export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<
         personas: [DESARMADOR],
       })(route)
     },
-    'POST /ordenes': (route, body) => {
-      const { uuid, ...pedido } = campos(body)
-      mandados.push({ clave: 'POST /ordenes', body: pedido })
-      const espera = pedido.pieza_uuid === PIEZAS.motor.uuid
-      const urgente = pedido.cliente_esperando === true && usadas < LIMITE
-      if (urgente) usadas += 1
-      const nueva = orden(String(uuid), espera ? 'motor' : 'capot', {
-        estado: espera ? 'esperando_autorizacion' : 'pedida',
-        esperando_autorizacion: espera,
-        cliente_esperando: urgente,
-        nota: pedido.nota,
-        cliente_nombre: pedido.cliente_nombre,
-        consulta_uuid: pedido.consulta_uuid,
-        dirigida_a: pedido.dirigida_a_uuid === DESARMADOR.uuid ? DESARMADOR : null,
-        pedida_at: new Date().toISOString(),
-      })
-      ordenes.push(nueva)
-      return responder(route, 201, {
-        data: nueva,
-        message: espera
-          ? 'Pedido cargado. Espera la autorización del supervisor porque el trámite no está finalizado.'
-          : 'Pedido enviado al predio.',
-      })
-    },
+    'POST /ordenes': pedidoSimulado(mandados, ordenes, mundo),
     'GET /ordenes/trabajo-del-dia': (route) => {
       const abiertas = ordenes.filter((o) => o.estado === 'pedida' || o.estado === 'en_desarme')
       return dato({
@@ -127,8 +103,17 @@ export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<
       )(route)
     },
     'GET /ordenes/personas-que-desarman': dato([DESARMADOR]),
+    // La orden recién pedida nace con un uuid del equipo.
+    'GET /ordenes/:uuid': (route) => {
+      const uuid = new URL(route.request().url()).pathname.split('/').pop()
+      const una = ordenes.find((o) => o.uuid === uuid)
+      return una === undefined
+        ? responder(route, 404, { message: 'No encontramos esa orden.' })
+        : dato(una)(route)
+    },
   }
   for (const una of ordenes) {
+    manejadores[`GET /ordenes/${una.uuid}`] = (route) => dato(una)(route)
     const pasar = (
       accion: string,
       cambio: (body: unknown) => [Record<string, unknown>, string],
