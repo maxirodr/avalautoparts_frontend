@@ -79,6 +79,12 @@
   color: var(--color-text-muted);
 }
 
+.alta-de-pieza__resultado {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
 .etiquetar,
 .etiquetar__form,
 .etiquetar__politicas,

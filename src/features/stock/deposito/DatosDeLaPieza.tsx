@@ -1,7 +1,20 @@
 import type { PiezaDeDeposito } from './depositoApi'
 
-/** Nombre, RP y vehículo, y con qué se la identifica: lo que se lee de un vistazo en el depósito. */
-export function DatosDeLaPieza({ pieza }: { pieza: PiezaDeDeposito }) {
+/** Lo que alcanza para reconocer una pieza en una lista: sirve para el depósito y para un remito. */
+export type PiezaALaVista = Pick<
+  PiezaDeDeposito,
+  | 'uuid'
+  | 'nombre'
+  | 'rp'
+  | 'vehiculo'
+  | 'con_documentacion'
+  | 'identificacion'
+  | 'donde'
+  | 'solo_venta_directa'
+>
+
+/** Nombre, RP y vehículo, con qué se la identifica y dónde está: lo que se lee de un vistazo. */
+export function DatosDeLaPieza({ pieza }: { pieza: PiezaALaVista }) {
   return (
     <span className="pieza-de-deposito">
       <strong>{pieza.nombre}</strong>
@@ -16,7 +29,7 @@ export function DatosDeLaPieza({ pieza }: { pieza: PiezaDeDeposito }) {
           ? pieza.identificacion
           : `${pieza.identificacion} · sin documentación`}
       </span>
-      {pieza.donde === null ? null : <span>{pieza.donde}</span>}
+      <span>{pieza.donde}</span>
       {pieza.solo_venta_directa ? (
         <span className="pieza-de-deposito__aviso">Solo para venta directa</span>
       ) : null}

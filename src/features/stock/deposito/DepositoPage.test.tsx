@@ -118,9 +118,17 @@ it('dice cuando no hay nada, cuando ningún lugar guarda autopartes y cuando fal
   expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
 })
 
-it('dar de alta una pieza todavía no se ofrece: espera al servidor', async () => {
+it('dar de alta una pieza se ofrece a quien recibe y ubica, y a nadie más', async () => {
   stubApi(base)
-  renderWithProviders(<DepositoPage />, { perfil: con('stock.deposito', 'stock.pegar_oblea') })
-  await screen.findByRole('list', { name: 'Piezas sueltas' })
+  const { unmount } = renderWithProviders(<DepositoPage />, { perfil: con('stock.deposito') })
+  await userEvent.click(await screen.findByRole('button', { name: 'Dar de alta una pieza' }))
+  expect(screen.getByRole('dialog', { name: 'Dar de alta una pieza' })).toBeInTheDocument()
+  unmount()
+
+  stubApi(base)
+  renderWithProviders(<DepositoPage />, {
+    perfil: con('stock.pegar_oblea', 'stock.consultar_todo'),
+  })
+  await screen.findByText('No quedan piezas por ubicar en Centro')
   expect(screen.queryByRole('button', { name: /alta/i })).not.toBeInTheDocument()
 })

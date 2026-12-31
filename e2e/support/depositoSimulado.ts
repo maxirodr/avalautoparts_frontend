@@ -19,7 +19,7 @@ function pieza(uuid: string, nombre: string, oblea: string, recibida = false) {
     oblea: { numero: oblea, pegada: false, perdida: false, se_puede_pegar: true },
     situacion: 'desarmada',
     recibida,
-    donde: recibida ? 'Centro' : null,
+    donde: recibida ? 'Centro' : 'Ruta',
     estado_conservacion: null,
     observacion: null,
     solo_venta_directa: false,

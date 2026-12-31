@@ -1,18 +1,19 @@
-import type { PiezaDeDeposito } from './depositoApi'
-import { DatosDeLaPieza } from './DatosDeLaPieza'
+import { DatosDeLaPieza, type PiezaALaVista } from './DatosDeLaPieza'
 
-interface PiezasParaMarcarProps {
+interface PiezasParaMarcarProps<TPieza extends PiezaALaVista> {
   label: string
-  piezas: readonly PiezaDeDeposito[]
+  piezas: readonly TPieza[]
   marcadas: ReadonlySet<string>
   /** Sin él, la lista solo se mira. */
   onMarcar?: ((uuid: string, marcada: boolean) => void) | undefined
   /** Las que ya no se pueden marcar (ya recibidas, por ejemplo), con el porqué. */
-  yaEsta?: (pieza: PiezaDeDeposito) => string | null
+  yaEsta?: (pieza: TPieza) => string | null
 }
 
 /** Una pieza por renglón, con su casillero grande para marcarla con guantes. */
-export function PiezasParaMarcar(props: PiezasParaMarcarProps) {
+export function PiezasParaMarcar<TPieza extends PiezaALaVista>(
+  props: PiezasParaMarcarProps<TPieza>,
+) {
   const { label, piezas, marcadas, onMarcar, yaEsta = () => null } = props
   return (
     <ul className="piezas-de-deposito" aria-label={label}>

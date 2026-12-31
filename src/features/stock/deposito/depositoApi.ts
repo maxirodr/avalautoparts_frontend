@@ -26,7 +26,8 @@ export const piezaDeDepositoSchema = z.object({
     .nullable(),
   situacion: z.string(),
   recibida: z.boolean(),
-  donde: z.string().nullable(),
+  /** Siempre en palabras: «Ruta · Estante 7», el nombre del lugar o «En el vehículo». */
+  donde: z.string(),
   estado_conservacion: z.string().nullable(),
   observacion: z.string().nullable(),
   solo_venta_directa: z.boolean(),
@@ -43,10 +44,19 @@ const loteSchema = z.object({
 const opcionesDeAltaSchema = z.object({
   caso_uuid: z.string(),
   rp: z.number(),
-  vehiculo: z.string().nullable(),
+  vehiculo: z.string(),
   piezas: z.array(
-    z.object({ uuid: z.string(), nombre: z.string(), con_documentacion: z.boolean() }),
+    z.object({
+      uuid: z.string(),
+      nombre: z.string(),
+      codigo: z.string().nullable(),
+      /** Si administración la pidió con documentación para ese vehículo. */
+      con_documentacion: z.boolean(),
+      /** Cuántas de esa pieza ya tiene el vehículo en el stock. */
+      en_stock: z.number(),
+    }),
   ),
+  estados: z.array(z.object({ valor: z.string(), etiqueta: z.string() })),
 })
 export type OpcionesDeAlta = z.infer<typeof opcionesDeAltaSchema>
 
@@ -112,9 +122,9 @@ export const fetchOpcionesDeAlta = (rp: number) =>
 
 export interface NuevaPieza {
   uuid: string
-  caso: string
+  rp: number
   pieza_catalogo: string
-  estado_conservacion: Conservacion | null
+  estado_conservacion: string
   observacion: string | null
   estanteria: string | null
 }
@@ -125,7 +135,11 @@ export const darDeAltaPieza = (deposito: string, pieza: NuevaPieza) =>
     body: pieza,
     schema: z.object({
       uuid: z.string(),
-      identificacion: z.string(),
+      nombre: z.string(),
+      rp: z.number().nullable(),
       con_documentacion: z.boolean(),
+      identificacion: z.string(),
+      situacion: z.string(),
+      donde: z.string(),
     }),
   })
