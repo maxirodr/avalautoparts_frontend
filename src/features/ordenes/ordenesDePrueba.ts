@@ -166,6 +166,8 @@ export const capotParaPedir: PiezaParaPedir = {
   con_documentacion: false,
   necesita_autorizacion: false,
   ya_pedida: false,
+  pedible: true,
+  motivo_no_pedible: null,
 }
 
 export const motorParaPedir: PiezaParaPedir = {

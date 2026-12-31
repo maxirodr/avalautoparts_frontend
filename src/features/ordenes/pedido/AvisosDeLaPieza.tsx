@@ -15,9 +15,14 @@ export function AvisosDeLaPieza({ pieza }: { pieza: PiezaParaPedir }) {
           <strong>{pieza.condicion_entrega}</strong>
         </p>
       )}
+      <FormMessage message={pieza.motivo_no_pedible} />
       <FormMessage
         tone="info"
-        message={pieza.ya_pedida ? 'Esta pieza ya tiene una orden de desarme abierta.' : undefined}
+        message={
+          pieza.ya_pedida && pieza.motivo_no_pedible === null
+            ? 'Esta pieza ya tiene una orden de desarme abierta.'
+            : undefined
+        }
       />
       <FormMessage
         tone="info"

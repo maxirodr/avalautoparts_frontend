@@ -3,7 +3,12 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, stubApi, type LlamadaApi } from '@/test/stubApi'
-import { consultaDePrueba, opcionesDePrueba, ordenDePrueba } from '../ordenesDePrueba'
+import {
+  capotParaPedir,
+  consultaDePrueba,
+  opcionesDePrueba,
+  ordenDePrueba,
+} from '../ordenesDePrueba'
 import { PedidoPage } from './PedidoPage'
 
 const VENDEDOR: Permission[] = ['ordenes.crear', 'ordenes.consultar', 'ordenes.ver_propias']
@@ -115,6 +120,20 @@ it('el vehículo bloqueado muestra el motivo del servidor y no deja enviar', asy
   abrir({ 'GET /ordenes/pedido/opciones': ok({ ...opcionesDePrueba, bloqueo }) })
   expect(await screen.findByRole('alert')).toHaveTextContent(bloqueo)
   expect(screen.getByRole('button', { name: 'Enviar la orden al predio' })).toBeDisabled()
+})
+
+it('la pieza que hoy no se puede pedir muestra el motivo del servidor y no deja enviar', async () => {
+  const motivo = 'Esta pieza tiene un ajuste de stock esperando la aprobación de un superior.'
+  const capot = { ...capotParaPedir, pedible: false, motivo_no_pedible: motivo }
+  abrir(
+    { 'GET /ordenes/pedido/opciones': ok({ ...opcionesDePrueba, piezas: [capot] }) },
+    '/ordenes/pedido?caso=caso-1',
+  )
+  const enviarla = await screen.findByRole('button', { name: 'Enviar la orden al predio' })
+  expect(enviarla).toBeEnabled()
+  await userEvent.selectOptions(screen.getByLabelText('Pieza que se pide'), 'Capot')
+  expect(screen.getByRole('alert')).toHaveTextContent(motivo)
+  expect(enviarla).toBeDisabled()
 })
 
 it('sin pieza no sale, y el rechazo del servidor se dice con su motivo', async () => {

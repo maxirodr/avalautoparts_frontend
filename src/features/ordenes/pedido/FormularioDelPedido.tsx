@@ -45,7 +45,7 @@ export function FormularioDelPedido(props: FormularioDelPedidoProps) {
   const { errors } = form.formState
   const elegida = opciones.piezas.find((pieza) => pieza.uuid === form.watch('pieza_uuid'))
   const urgente = form.watch('cliente_esperando')
-  const bloqueado = opciones.bloqueo !== null
+  const bloqueado = opciones.bloqueo !== null || elegida?.pedible === false
   const pedir = useMutation({
     mutationFn: (datos: DatosDelPedido) =>
       pedirDesarme({

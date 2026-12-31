@@ -19,6 +19,9 @@ const piezaParaPedirSchema = z.object({
   /** El trámite no está finalizado: el pedido espera la autorización del supervisor. */
   necesita_autorizacion: z.boolean(),
   ya_pedida: z.boolean(),
+  /** Si hoy no se puede pedir, el servidor dice por qué (ya tiene una orden, espera un ajuste de stock). */
+  pedible: z.boolean().default(true),
+  motivo_no_pedible: z.string().nullable().default(null),
 })
 export type PiezaParaPedir = z.infer<typeof piezaParaPedirSchema>
 
