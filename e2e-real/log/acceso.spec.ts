@@ -20,7 +20,10 @@ probarAccesoDelRol(ROLES.log, {
     'Piezas sugeridas',
     'Depósito',
     'Movimientos',
+    'Equivalencias',
     'Estanterías',
+    'Pedidos a las grúas',
+    'Los más desarmados',
     'Obleas para pegar',
   ],
   sinPermiso: [
@@ -32,8 +35,9 @@ probarAccesoDelRol(ROLES.log, {
       'stock/depositos',
       'stock/deposito',
       'stock/movimientos',
+      'stock/equivalencias',
     ),
     ...SIN_TRAMITES,
-    ...ordenesSalvo(),
+    ...ordenesSalvo('ordenes/movimientos', 'ordenes/mas-desarmados'),
   ],
 })

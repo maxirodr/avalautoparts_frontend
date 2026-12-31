@@ -71,21 +71,37 @@ Rama `feat/e2-ordenes-ui` (sale de `feat/e2-stock-deposito-ui`). Contrato: rama 
 - [x] Vitest (39 pruebas nuevas) y Playwright con la API simulada (`e2e/ordenes-*.spec.ts`, 18 pruebas × escritorio y celular).
 - [x] `e2e-real`: menús y accesos esperados de Predio, Buscador (abre en «Mi trabajo de hoy»), Vendedor y Supervisión; las rutas de órdenes entre las que los demás no abren. **Sin correr** (pide backend y base).
 
+## Hecho, segunda tanda (31-dic, contra `feat/e2-integracion` del backend)
+
+- [x] **Contrato de Órdenes**: el pedido usa `puede.consultar` / `puede.pedir` (quien solo consulta lanza la consulta); `autorizaciones_pendientes` reemplaza lo que se deducía; las palabras de estados y motivos son las del servidor; la orden muestra lo que espera y su pedido a las grúas; pantalla de una orden sola (`/ordenes/ver/:orden`) y enlace desde la autorización (`sujeto`). H-VEN-06, 07, 10, 24, 25, H-SUP-07, 08, 10.
+- [x] **Aviso de stock existente** en el pedido (`stock_existente`, `seguir_igual`, 422 tratado como aviso). H-VEN-08.
+- [x] **Códigos de equivalencia** (`/stock/equivalencias`): lista, búsqueda, alta, edición, baja y rango de años con `stock.equivalencias`; solo lectura para quien consulta; menú «Equivalencias». Equivalentes de otros modelos en el mostrador. H-VEN-05, 08.
+- [x] **Pedidos a las grúas** (`/ordenes/movimientos`): por hacer y cerrados, estado, responsable y «Lo tomo». H-LOG-12.
+- [x] **Vehículo partido** (`/stock/vehiculos/:caso`): tres grupos, partir, ubicar cada parte, cambiar una pieza de grupo; solapa «Vehículos partidos» del depósito; `grupo` y `donde: "estructura"` en ficha y mostrador; una entrada por parte en el sector del predio. H-LOG-07.
+- [x] **Planilla del buscador**: sale sola de `GET importacion/tipos`; prueba y avisos en palabras. H-SIS-16.
+- [x] **Los más desarmados** (`/ordenes/mas-desarmados`), solo lectura. H-SUP-17.
+- [x] `e2e-real`: menús esperados de Vendedor, Buscador, Depósito y Supervisión con las entradas nuevas, y las rutas nuevas entre las que los demás no abren. **Sin correr.**
+
 ## Pendiente
 
+- [ ] **Compactación** y la **pantalla de logística completa**: fuera de esta tanda a propósito (en construcción en el backend).
+- [ ] El pedido no muestra en qué parte del vehículo partido está cada pieza (`parte`, `donde_esta` por pieza en `pedido/opciones`), ni el tablero la `parte` de la orden.
+- [ ] La lista de pedidos a las grúas no deja registrar que el vehículo llegó: se cierra sola cuando lo ubican desde «Cambiar de lugar». No hay endpoint para cancelarla.
+- [ ] La puerta (`e2e-real/puertas`) no tiene escenarios de equivalencias, vehículo partido, pedidos a las grúas ni más desarmados.
 - [ ] `e2e:real` y la puerta de Órdenes (`e2e-real/puertas/ordenes*`): no se escribieron los escenarios ni se corrió nada contra el backend real.
 - [ ] **Aprobar / rechazar el ajuste desde el control de faltantes**: la fila que espera aprobación ya muestra «Aprobar el ajuste o rechazarlo» y lleva al pedido de autorización cuando el servidor manda `autorizacion_uuid` y `puede_resolver_ajuste: true` (Vitest y `e2e/faltantes.spec.ts`). Los dos campos se tomaron del backend todavía sin commitear: confirmar los nombres cuando se publique; si no llegan, la fila queda como antes.
-- [ ] H-SUP-07, 08 y 10 (autorizar la prioridad, el desarme con trámite sin finalizar y el ajuste de stock) se resuelven en la bandeja de autorizaciones que ya existe; no tienen pantalla ni prueba propia en este módulo. El pedido de autorización no enlaza a la orden (no hay pantalla de una orden sola).
 - [ ] No hay cola sin conexión para «La hago» / «Lista» / «Rechazar», ni borrador automático en el pedido (es corto). Decidir si hace falta en el predio.
 
 ## Diferencias con los bocetos, el documento y el backend
 
 - La consulta y el pedido salen de la ficha de una pieza cargada. El boceto 53 permite consultar por una pieza que no está en el stock: no hay cómo elegir el vehículo ni la pieza del catálogo desde el mostrador.
-- `GET ordenes/pedido/opciones` pide `ordenes.crear`: quien tuviera solo `ordenes.consultar` no puede lanzar una consulta (de ahí sale la pieza del catálogo). En la matriz inicial el Vendedor tiene los dos.
-- Las palabras de los estados de la orden y de la consulta, y los motivos de rechazo, están escritos en el front (`textos.ts`, `RechazarOrdenDialog.tsx`): el servidor no los manda en estas respuestas.
+- Las opciones de motivo del diálogo de rechazo y los nombres de las solapas (consultas, tablero, pedidos a las grúas) siguen escritos en el front: `GET etiquetas-estado` pide `parametros.editar` o `identidad.consultar`, que quien rechaza no tiene. Lo ya rechazado se muestra con `motivo_etiqueta` del servidor.
 - Boceto 52: filtros laterales con cantidades (estado, equipo, prioridad), totales de cabecera y «Exportar a Excel»: el servidor no da cantidades ni exportación. El tablero tiene tres solapas: abiertas, demoradas, listas y rechazadas.
 - Boceto 53: cantidades por estado y «buscador que la recibe»: el servidor no los manda (la consulta le llega al buscador del lugar, sin persona hasta que alguien responde).
-- Boceto 51: «esta pieza ya está en el depósito», cliente y vehículo como listas: el cliente es texto libre y el vehículo viene elegido desde la ficha.
-- La respuesta de `POST ordenes` no dice si se pidió la autorización de la prioridad: la pantalla lo deduce de que se pidió «cliente esperando» y la orden volvió sin la marca.
+- Boceto 51: cliente y vehículo como listas: el cliente es texto libre y el vehículo viene elegido desde la ficha.
 - Boceto 54: el aviso «corrige el stock» por motivo es regla del servidor; el diálogo avisa en general y, ya rechazada, muestra lo que el servidor contesta (`ajuste_etiqueta`).
 - El rechazo es un diálogo sobre «Mi trabajo de hoy», no una pantalla aparte: un paso menos con guantes.
+- Equivalentes en el mostrador: el servidor pide pieza, modelo y año exactos; con una búsqueda más amplia (solo la pieza, o por RP) no hay equivalentes que mostrar y la pantalla lo dice.
+- Vehículo partido: el documento habla de ubicar la cabina «en el depósito»; el servidor acepta sector del predio o lugar del depósito para cualquiera de las dos partes, y así quedó. No hay cómo deshacer una partición.
+- La pantalla de equivalencias no tiene boceto: se armó como las demás tablas de configuración (Estanterías).
+- Los más desarmados: el documento la ubica «dentro del tablero»; quedó como pantalla propia porque sus permisos (`ordenes.ver_todas` o `casos.logistica`) no son los del tablero.

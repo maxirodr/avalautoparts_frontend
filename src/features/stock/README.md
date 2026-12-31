@@ -84,3 +84,35 @@ Tres pantallas: la lista de remitos internos, armar uno (`/stock/movimientos/nue
 - «Registrar un faltante» está en la ficha de la pieza (`RegistrarFaltante`), pensado para el celular: motivo obligatorio y foto opcional. No mueve la pieza. Quien registra no ve el control.
 - Los días del resumen los manda el servidor (`dias`): son un parámetro del cliente.
 - Pruebas: `faltantes/*.test.tsx` y `e2e/faltantes.spec.ts` (`e2e/support/faltantesSimulados.ts`).
+
+## Códigos de equivalencia (`equivalencias/`, `/stock/equivalencias`)
+
+| Qué hace                                  | Ruta del servidor                                             | Permiso                                                           |
+| ----------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Ver y buscar los códigos                  | `GET stock/equivalencias`, `GET stock/equivalencias/opciones` | `stock.consultar`, `stock.consultar_todo` o `stock.equivalencias` |
+| Agregar, editar y eliminar                | `POST` / `PUT` / `DELETE stock/equivalencias[/{uuid}]`        | `stock.equivalencias`                                             |
+| Equivalentes de otros modelos (mostrador) | `GET stock/mostrador/equivalentes`                            | `stock.consultar`                                                 |
+
+- Un código junta la pieza del catálogo con los modelos y el rango de años a los que les sirve. Al editar se manda la lista entera de modelos.
+- Quien solo consulta ve la misma pantalla sin «Agregar», «Editar» ni «Eliminar».
+- El front valida la forma (código hasta 20, años de cuatro números); código repetido, rango invertido o modelo repetido los rechaza el servidor y su motivo queda en el campo.
+- En el mostrador, las equivalentes se piden solo cuando la búsqueda tiene pieza, modelo y año: es una consulta más por búsqueda. Sin alguno de los tres, se dice qué falta.
+- Pruebas: `equivalencias/*.test.tsx`, `pages/MostradorPage.test.tsx` y `e2e/equivalencias.spec.ts`.
+
+## Vehículo partido (`partido/`, `/stock/vehiculos/:caso`)
+
+| Qué hace                            | Ruta del servidor                               | Permiso                                                      |
+| ----------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| Ver las piezas en sus tres grupos   | `GET stock/vehiculos/{caso}/piezas`             | `stock.consultar`, `stock.deposito` o `stock.consultar_todo` |
+| Ver las partes guardadas (depósito) | `GET stock/estructuras`                         | `stock.deposito` o `stock.consultar_todo`                    |
+| Partir el vehículo                  | `POST stock/vehiculos/{caso}/particion`         | `stock.deposito`                                             |
+| Ubicar una parte                    | `POST stock/estructuras/{estructura}/ubicacion` | `stock.deposito`                                             |
+| Cambiar una pieza de grupo          | `PUT stock/piezas/{pieza}/grupo`                | `stock.deposito`                                             |
+
+- Se llega desde el lote del vehículo (Depósito → «Lote de un vehículo»), desde la ficha de una pieza y desde la solapa «Vehículos partidos» del depósito, que muestra una entrada por parte guardada.
+- Al partir se tildan las piezas puestas que quedan en la cabina; el resto queda en el chasis. La cabina se ofrece solo si el servidor dice `lleva_cabina`.
+- Cada parte se ubica en un sector del predio (`GET predio/lugares-libres`) o en un lugar del depósito (`GET stock/depositos`). Quien no ve el predio la guarda igual en el depósito.
+- La ficha y el mostrador muestran el grupo («En el chasis», «En la cabina») y tratan `donde: "estructura"` como pieza que sigue en el vehículo: se puede consultar y pedir su desarme.
+- En el predio, la lista de vehículos de un sector trae una entrada por parte (`parte`).
+- Compactar una parte o venderla como corte **no** está en esta pantalla.
+- Pruebas: `partido/*.test.tsx`, `deposito/DepositoPage.test.tsx` y `e2e/vehiculo-partido.spec.ts` (`e2e/support/partidoSimulado.ts`).

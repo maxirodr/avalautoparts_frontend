@@ -37,13 +37,21 @@ const PREDIO_Y_STOCK = [
   'stock/deposito',
   'stock/movimientos',
   'stock/faltantes',
+  'stock/equivalencias',
 ] as const
 
 /** Las pantallas de Predio y Stock, menos las que ese rol sí usa. */
 export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
   PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
 
-const ORDENES = ['ordenes', 'ordenes/trabajo', 'ordenes/consultas', 'ordenes/pedido'] as const
+const ORDENES = [
+  'ordenes',
+  'ordenes/trabajo',
+  'ordenes/consultas',
+  'ordenes/pedido',
+  'ordenes/movimientos',
+  'ordenes/mas-desarmados',
+] as const
 
 /** Las pantallas de las órdenes de desarme, menos las que ese rol sí usa. */
 export const ordenesSalvo = (...propias: (typeof ORDENES)[number][]): string[] =>

@@ -22,4 +22,5 @@ La herramienta de importación (§10, H-SIS-15): se sube el Excel y el sistema l
 - **Nada se carga al subir**: la subida deja la vista previa; solo «Confirmar la importación» carga, y pregunta antes porque no se vuelve atrás. Lo mismo descartar una venta y fijar el RP.
 - **Motivos en palabras**: `textos.ts` traduce los códigos conocidos (y los que nombran una columna, `falta_*`, `invalido_*`…); el detalle de cada fila es el del servidor.
 - Las salteadas no son errores: son filas más viejas que «Traer desde».
+- Los tipos de planilla no están escritos en el front: salen de `GET importacion/tipos`. La «Planilla del buscador» (`planilla_buscador`) entró sin tocar la pantalla; no pide lugar ni fecha. Solo se sumaron sus avisos a `textos.ts` (`ya_revisada`, `piezas_sin_cargar`).
 - No hay borrador automático: la subida es un formulario corto con un archivo.
