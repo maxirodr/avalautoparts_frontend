@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Chip } from '@/shared/ui/Chip'
 import type { Orden } from '../api/ordenesApi'
-import { dondeEsta, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
+import { dondeDeLaOrden, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
 
 interface OrdenParaHacerProps {
   orden: Orden
@@ -50,7 +50,7 @@ export function OrdenParaHacer({ orden, esParaMi, children }: OrdenParaHacerProp
           {rp === null ? null : <strong className="ordenes-rp">RP {rp}</strong>}
           <strong className="trabajo-orden__pieza">{pieza}</strong>
         </p>
-        <p className="trabajo-orden__donde">{dondeEsta(vehiculo, orden.ubicacion)}</p>
+        <p className="trabajo-orden__donde">{dondeDeLaOrden(orden)}</p>
         {vehiculo === null ? null : <p className="ordenes-donde">{nombreDelVehiculo(vehiculo)}</p>}
         {orden.pieza.condicion_entrega === null ? null : (
           <p className="trabajo-orden__condicion">Se entrega: {orden.pieza.condicion_entrega}</p>

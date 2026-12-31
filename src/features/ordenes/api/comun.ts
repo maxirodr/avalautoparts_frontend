@@ -21,6 +21,10 @@ export const vehiculoSchema = z.object({
 })
 export type Vehiculo = z.infer<typeof vehiculoSchema>
 
+/** Del vehículo partido, en qué parte está la pieza. Null: el vehículo está entero o la pieza está suelta. */
+export const parteSchema = z.enum(['chasis', 'cabina']).nullable()
+export type Parte = z.infer<typeof parteSchema>
+
 /** La pieza del catálogo, con la condición con la que se entrega («SIN LA TRABA»). */
 export const piezaPedida = {
   /** Null: la pieza no estaba cargada en el stock. */

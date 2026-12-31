@@ -1,5 +1,6 @@
 import { FormMessage } from '@/shared/ui/FormMessage'
 import type { PiezaParaPedir } from '../api/pedidoApi'
+import { enQueParte } from '../textos'
 
 /** Lo que el servidor dice de la pieza elegida, antes de mandarla: adónde va y qué la puede frenar. */
 export function AvisosDeLaPieza({ pieza }: { pieza: PiezaParaPedir }) {
@@ -9,6 +10,15 @@ export function AvisosDeLaPieza({ pieza }: { pieza: PiezaParaPedir }) {
         <span className="ordenes-etiqueta">Equipo que la recibe (lo define el sistema)</span>{' '}
         <strong>{pieza.area_etiqueta}</strong>
       </p>
+      {pieza.parte === null ? null : (
+        <p>
+          <span className="ordenes-etiqueta">Dónde está la pieza</span>{' '}
+          <strong>
+            {enQueParte(pieza.parte)}
+            {pieza.donde_esta === null ? null : ` · ${pieza.donde_esta}`}
+          </strong>
+        </p>
+      )}
       {pieza.condicion_entrega === null ? null : (
         <p>
           <span className="ordenes-etiqueta">Cómo se entrega</span>{' '}

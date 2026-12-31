@@ -65,6 +65,7 @@ export interface OrdenSimulada {
   cliente_esperando: boolean
   pieza: PiezaSimulada
   vehiculo: typeof VEHICULO
+  parte: 'chasis' | 'cabina' | null
   ubicacion: string
   sucursal_retiro: string | null
   vendedor: Persona
@@ -100,6 +101,7 @@ export function orden(
     cliente_esperando: false,
     pieza: PIEZAS[cual],
     vehiculo: VEHICULO,
+    parte: null,
     ubicacion: 'Parque Industrial',
     sucursal_retiro: 'Centro',
     vendedor: VENDEDORA,

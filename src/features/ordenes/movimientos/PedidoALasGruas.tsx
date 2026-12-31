@@ -38,6 +38,7 @@ export function PedidoALasGruas({ pedido, tomando, onTomar }: PedidoALasGruasPro
         )}
         <Chip tone={TONO[pedido.estado]}>{pedido.estado_etiqueta}</Chip>
         {pedido.cliente_esperando ? <Chip tone="danger">Cliente esperando</Chip> : null}
+        {pedido.mandado_a_desarmar ? <Chip>Mandado al desarme de interior</Chip> : null}
       </span>
       <dl className="ordenes-datos">
         <div>

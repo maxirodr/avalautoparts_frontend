@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { apiPage, apiRequest } from '@/shared/api/httpClient'
 import { queryString } from '@/shared/api/queryString'
-import { personaSchema, vehiculoSchema } from './comun'
+import { parteSchema, personaSchema, vehiculoSchema } from './comun'
 
 const estadoSchema = z.enum(['pendiente', 'tomado', 'cumplido', 'cancelado'])
 export type EstadoDeMovimiento = z.infer<typeof estadoSchema>
@@ -14,7 +14,9 @@ const movimientoSchema = z.object({
   abierto: z.boolean(),
   vehiculo: vehiculoSchema.nullable(),
   /** Del vehículo partido, qué parte hay que mover. Null: el vehículo entero. */
-  parte: z.enum(['chasis', 'cabina']).nullable(),
+  parte: parteSchema,
+  /** Lo pidió quien organiza los movimientos, para terminar de desarmarlo en el interior. */
+  mandado_a_desarmar: z.boolean(),
   /** De dónde hay que sacarlo. */
   origen: z.string().nullable(),
   destino: z.object({

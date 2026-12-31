@@ -18,6 +18,10 @@ export interface Mundo {
   puede?: { consultar: boolean; pedir: boolean }
   /** Lo que ya hay en el depósito igual o equivalente al capot. */
   stockDelCapot?: Record<string, unknown> | null
+  /** El vehículo está partido y el capot sigue puesto en la cabina. */
+  capotEnLaCabina?: boolean
+  /** Entre que se abrió el pedido y se mandó, marcaron el vehículo listo para compactar. */
+  paraCompactar?: boolean
 }
 
 const MOTIVOS: Record<string, [etiqueta: string, corrige: boolean]> = {
@@ -30,6 +34,8 @@ const paraPedir = (cual: keyof typeof PIEZAS, cambios: Record<string, unknown> =
   ...PIEZAS[cual],
   area: 'exterior',
   area_etiqueta: 'Desarme de exterior',
+  parte: null,
+  donde_esta: 'Parque Industrial · D-2',
   se_desarma_ahi: true,
   a_confirmar: false,
   con_documentacion: false,
@@ -65,7 +71,12 @@ export function ordenesSimuladas(mandados: Mandados, mundo: Mundo = {}): Record<
         bloqueo: mundo.bloqueo ?? null,
         puede: mundo.puede ?? { consultar: true, pedir: true },
         piezas: [
-          paraPedir('capot', { stock_existente: mundo.stockDelCapot ?? null }),
+          paraPedir('capot', {
+            stock_existente: mundo.stockDelCapot ?? null,
+            ...(mundo.capotEnLaCabina === true
+              ? { parte: 'cabina', donde_esta: 'Centro · Al fondo' }
+              : {}),
+          }),
           paraPedir('motor', {
             area: 'interior',
             area_etiqueta: 'Desarme de interior',

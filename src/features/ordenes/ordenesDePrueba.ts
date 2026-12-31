@@ -92,6 +92,7 @@ export const ordenDePrueba: Orden = {
     condicion_entrega: 'SIN LA TRABA',
   },
   vehiculo,
+  parte: null,
   ubicacion: 'Parque Industrial',
   sucursal_retiro: 'Centro',
   vendedor: vendedora,

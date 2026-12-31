@@ -10,6 +10,8 @@ export const capotParaPedir: PiezaParaPedir = {
   condicion_entrega: 'SIN LA TRABA',
   area: 'exterior',
   area_etiqueta: 'Desarme de exterior',
+  parte: null,
+  donde_esta: 'Parque Industrial · D-2',
   se_desarma_ahi: true,
   a_confirmar: false,
   con_documentacion: false,

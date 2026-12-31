@@ -2,7 +2,14 @@ import { z } from 'zod'
 import { apiPage, apiRequest } from '@/shared/api/httpClient'
 import { queryString } from '@/shared/api/queryString'
 import { consultaSchema } from './consultasApi'
-import { fotoSchema, personaSchema, piezaPedida, sumarFoto, vehiculoSchema } from './comun'
+import {
+  fotoSchema,
+  parteSchema,
+  personaSchema,
+  piezaPedida,
+  sumarFoto,
+  vehiculoSchema,
+} from './comun'
 
 const estadoSchema = z.enum([
   'esperando_autorizacion',
@@ -59,7 +66,9 @@ export const ordenSchema = z.object({
   area_etiqueta: z.string(),
   cliente_esperando: z.boolean(),
   pieza: z.object(piezaPedida),
+  /** Con el vehículo partido, `donde_esta` es el lugar de esa parte. */
   vehiculo: vehiculoSchema.nullable(),
+  parte: parteSchema,
   ubicacion: z.string().nullable(),
   sucursal_retiro: z.string().nullable(),
   vendedor: personaSchema.nullable(),

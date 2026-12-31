@@ -10,7 +10,7 @@ import { SelectField } from '@/shared/ui/SelectField'
 import { TextAreaField } from '@/shared/ui/TextAreaField'
 import type { Orden } from '../api/ordenesApi'
 import { pedirDesarme, type OpcionesDelPedido } from '../api/pedidoApi'
-import { nombreDeLaPieza } from '../textos'
+import { enQueParte, nombreDeLaPieza } from '../textos'
 import { AvisosDeLaPieza } from './AvisosDeLaPieza'
 import { CamposDeLaOrden } from './CamposDeLaOrden'
 import { ClienteEsperando } from './ClienteEsperando'
@@ -101,7 +101,9 @@ export function FormularioDelPedido(props: FormularioDelPedidoProps) {
           placeholder="Elegí la pieza"
           options={opciones.piezas.map((pieza) => ({
             value: pieza.uuid,
-            label: nombreDeLaPieza(pieza),
+            label: [nombreDeLaPieza(pieza), enQueParte(pieza.parte)]
+              .filter((dato) => dato !== null)
+              .join(' · '),
           }))}
           error={errors.pieza_uuid?.message}
           {...form.register('pieza_uuid')}

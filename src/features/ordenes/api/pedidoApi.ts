@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { apiRequest } from '@/shared/api/httpClient'
 import { queryString } from '@/shared/api/queryString'
-import { personaSchema, vehiculoSchema } from './comun'
+import { parteSchema, personaSchema, vehiculoSchema } from './comun'
 import { ordenSchema } from './ordenesApi'
 
 /** Una pieza igual o equivalente que ya está en un depósito. */
@@ -38,6 +38,9 @@ const piezaParaPedirSchema = z.object({
   condicion_entrega: z.string().nullable(),
   area: z.enum(['exterior', 'interior']),
   area_etiqueta: z.string(),
+  /** Con el vehículo partido, la parte que la tiene puesta y dónde está esa parte. */
+  parte: parteSchema,
+  donde_esta: z.string().nullable(),
   /** Donde está hoy el vehículo se hace ese desarme; si no, la orden espera el auto. */
   se_desarma_ahi: z.boolean(),
   a_confirmar: z.boolean(),

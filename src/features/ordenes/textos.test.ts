@@ -1,4 +1,4 @@
-import { dondeEsta, haceCuanto, nombreDelVehiculo } from './textos'
+import { dondeDeLaOrden, dondeEsta, haceCuanto, nombreDelVehiculo } from './textos'
 
 const ahora = new Date('2026-12-30T12:00:00-03:00')
 
@@ -17,4 +17,15 @@ it('arma el vehículo con lo que se sabe y dice dónde está', () => {
   expect(dondeEsta({ donde_esta: 'La Loma · C-3' }, 'La Loma')).toBe('La Loma · C-3')
   expect(dondeEsta({ donde_esta: null }, 'La Loma')).toBe('La Loma')
   expect(dondeEsta(null, null)).toBe('Sin lugar todavía')
+})
+
+it('con el vehículo partido dice en qué parte está la pieza antes del lugar', () => {
+  const vehiculo = { donde_esta: 'Centro · Al fondo' }
+  expect(dondeDeLaOrden({ vehiculo, ubicacion: 'Centro', parte: 'cabina' })).toBe(
+    'En la cabina · Centro · Al fondo',
+  )
+  expect(dondeDeLaOrden({ vehiculo, ubicacion: 'Centro', parte: 'chasis' })).toBe(
+    'En el chasis · Centro · Al fondo',
+  )
+  expect(dondeDeLaOrden({ vehiculo, ubicacion: 'Centro', parte: null })).toBe('Centro · Al fondo')
 })

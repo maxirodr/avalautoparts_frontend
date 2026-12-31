@@ -19,6 +19,7 @@ export const movimientoDePrueba: Movimiento = {
   abierto: true,
   vehiculo: VEHICULO,
   parte: null,
+  mandado_a_desarmar: false,
   origen: 'Predio Ruta',
   destino: {
     area: 'exterior',

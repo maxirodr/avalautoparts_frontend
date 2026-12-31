@@ -14,7 +14,7 @@ import {
 } from '../permisosDeOrdenes'
 import { RUTA_MOVIMIENTOS_DE_VEHICULOS, RUTA_ORDENES, rutaDeConsulta } from '../rutasDeOrdenes'
 import { EstadoDeLaOrden } from '../tablero/EstadoDeLaOrden'
-import { dondeEsta, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
+import { dondeDeLaOrden, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
 import '../ordenes.css'
 
 /** Una orden de desarme sola: a donde lleva el pedido de autorización que espera sobre ella. */
@@ -47,7 +47,7 @@ export function OrdenPage() {
       <section className="ordenes-tarjeta" aria-label="Vehículo">
         {rp === null ? null : <p className="ordenes-rp">RP {rp}</p>}
         {data.vehiculo === null ? null : <p>{nombreDelVehiculo(data.vehiculo)}</p>}
-        <p className="ordenes-donde">Dónde está: {dondeEsta(data.vehiculo, data.ubicacion)}</p>
+        <p className="ordenes-donde">Dónde está: {dondeDeLaOrden(data)}</p>
       </section>
       <section className="ordenes-tarjeta" aria-label="Estado de la orden">
         <EstadoDeLaOrden orden={data} />

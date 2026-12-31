@@ -18,6 +18,13 @@ export function pedidoSimulado(
   return (route: Route, body: unknown) => {
     const { uuid, ...pedido } = campos(body)
     mandados.push({ clave: 'POST /ordenes', body: pedido })
+    if (mundo.paraCompactar === true) {
+      return responder(route, 422, {
+        message:
+          'Ese vehículo ya está marcado listo para compactar: salió de la lista de los que se desarman.',
+        errors: { regla: 'vehiculo_para_compactar' },
+      })
+    }
     const espera = pedido.pieza_uuid === PIEZAS.motor.uuid
     const yaHay = !espera && (mundo.stockDelCapot ?? null) !== null
     if (yaHay && pedido.seguir_igual !== true) {

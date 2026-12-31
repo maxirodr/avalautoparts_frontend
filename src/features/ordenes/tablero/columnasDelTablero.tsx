@@ -3,7 +3,7 @@ import type { Column } from '@/shared/table/DataTable'
 import type { Orden } from '../api/ordenesApi'
 import { EstadoDeLaOrden } from './EstadoDeLaOrden'
 import { rutaDeOrden } from '../rutasDeOrdenes'
-import { dondeEsta, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
+import { dondeDeLaOrden, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
 
 function quienLaTiene({ asignada_a, dirigida_a }: Orden): string {
   if (asignada_a !== null) return asignada_a.nombre
@@ -15,11 +15,11 @@ export function columnasDelTablero(veTodas: boolean): readonly Column<Orden>[] {
   const columnas: Column<Orden>[] = [
     {
       header: 'Vehículo',
-      cell: ({ vehiculo, ubicacion }) => (
+      cell: (orden) => (
         <>
-          {vehiculo === null || vehiculo.rp === null ? null : <strong>RP {vehiculo.rp}</strong>}{' '}
-          {vehiculo === null ? null : <span>{nombreDelVehiculo(vehiculo)}</span>}
-          <span className="ordenes-donde tablero__donde">{dondeEsta(vehiculo, ubicacion)}</span>
+          {orden.vehiculo?.rp == null ? null : <strong>RP {orden.vehiculo.rp}</strong>}{' '}
+          {orden.vehiculo === null ? null : <span>{nombreDelVehiculo(orden.vehiculo)}</span>}
+          <span className="ordenes-donde tablero__donde">{dondeDeLaOrden(orden)}</span>
         </>
       ),
     },

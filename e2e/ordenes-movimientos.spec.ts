@@ -21,6 +21,7 @@ const PEDIDO = {
     donde_esta: 'Zona A · Sector 3',
   },
   parte: null,
+  mandado_a_desarmar: false,
   origen: 'Predio Ruta',
   destino: {
     area: 'exterior',

@@ -1,4 +1,5 @@
 import type { EstadoDeConsulta } from './api/consultasApi'
+import type { Parte } from './api/comun'
 import type { EstadoDeOrden } from './api/ordenesApi'
 
 type Tono = 'info' | 'success' | 'warning' | 'danger' | 'muted'
@@ -47,3 +48,17 @@ export const dondeEsta = (
   vehiculo: { donde_esta: string | null } | null,
   ubicacion: string | null,
 ): string => vehiculo?.donde_esta ?? ubicacion ?? 'Sin lugar todavía'
+
+/** «En el chasis» o «En la cabina»: en qué parte del vehículo partido está la pieza. Entero, nada. */
+export const enQueParte = (parte: Parte): string | null =>
+  parte === null ? null : parte === 'chasis' ? 'En el chasis' : 'En la cabina'
+
+/** Dónde ir a buscar la pieza: con el vehículo partido, la parte que la tiene y el lugar de esa parte. */
+export const dondeDeLaOrden = (orden: {
+  vehiculo: { donde_esta: string | null } | null
+  ubicacion: string | null
+  parte: Parte
+}): string =>
+  [enQueParte(orden.parte), dondeEsta(orden.vehiculo, orden.ubicacion)]
+    .filter((dato) => dato !== null)
+    .join(' · ')
