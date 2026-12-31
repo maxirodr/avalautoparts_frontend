@@ -35,6 +35,8 @@ const PREDIO_Y_STOCK = [
   'stock/piezas-sugeridas',
   'stock/depositos',
   'stock/deposito',
+  'stock/movimientos',
+  'stock/faltantes',
 ] as const
 
 /** Las pantallas de Predio y Stock, menos las que ese rol sí usa. */

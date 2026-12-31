@@ -19,6 +19,8 @@ test(
       'stock',
       'stock/piezas-sugeridas',
       'stock/depositos',
+      'stock/movimientos',
+      'stock/faltantes',
     ]
     for (const ruta of ['', ...SIN_PERMISO, ...predioYStock, 'autorizaciones']) {
       await page.goto(`./${ruta}`)

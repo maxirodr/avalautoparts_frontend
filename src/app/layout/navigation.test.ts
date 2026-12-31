@@ -53,6 +53,7 @@ describe('visibleNavEntries', () => {
       'Piezas sugeridas',
       'Depósito',
       'Movimientos',
+      'Faltantes',
       'Depósitos',
     ])
   })
@@ -72,6 +73,12 @@ describe('visibleNavEntries', () => {
     const abren: Permission[] = ['stock.mover', 'stock.recibir_movimiento', 'stock.consultar_todo']
     for (const permiso of abren) expect(etiquetas([permiso])).toContain('Movimientos')
     expect(etiquetas(['stock.consultar', 'stock.deposito'])).not.toContain('Movimientos')
+  })
+
+  it('el control de faltantes lo abre quien resuelve y quien solo mira; quien registra lo hace desde la ficha', () => {
+    expect(etiquetas(['stock.resolver_faltante'])).toEqual(['Inicio', 'Faltantes'])
+    expect(etiquetas(['stock.consultar_todo'])).toContain('Faltantes')
+    expect(etiquetas(['stock.registrar_faltante', 'stock.consultar'])).not.toContain('Faltantes')
   })
 
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {

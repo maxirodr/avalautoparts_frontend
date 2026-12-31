@@ -18,6 +18,7 @@ probarAccesoDelRol(ROLES.sup, {
     'Zonas y sectores',
     'Recepciones del día',
     'Stock',
+    'Faltantes',
     'Depósitos',
     'Trámites',
     'Obleas',
@@ -29,6 +30,13 @@ probarAccesoDelRol(ROLES.sup, {
     'horarios-de-acceso',
     'textos-de-los-avisos',
     'catalogo-de-piezas',
-    ...predioYStockSalvo('predio', 'predio/zonas', 'recepciones', 'stock', 'stock/depositos'),
+    ...predioYStockSalvo(
+      'predio',
+      'predio/zonas',
+      'recepciones',
+      'stock',
+      'stock/depositos',
+      'stock/faltantes',
+    ),
   ],
 })

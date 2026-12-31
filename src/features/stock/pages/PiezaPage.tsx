@@ -1,10 +1,12 @@
 import { useParams } from 'react-router'
+import { useCan } from '@/app/permissions/PermissionsContext'
 import { Chip } from '@/shared/ui/Chip'
 import { Screen } from '@/shared/ui/Screen'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import type { FichaDePieza } from '../api/stockApi'
 import { FotoDeLaPieza } from '../components/FotoDeLaPieza'
+import { RegistrarFaltante } from '../faltantes/RegistrarFaltante'
 import { HistoriaDeLaPieza } from '../components/HistoriaDeLaPieza'
 import { CONSERVACION, HABILITACION, nombreDelVehiculo, SITUACION } from '../mostrador/etiquetas'
 import { useFicha } from '../mostrador/useMostrador'
@@ -14,6 +16,7 @@ import './pieza.css'
 export function PiezaPage() {
   const { pieza = '' } = useParams()
   const ficha = useFicha(pieza)
+  const registra = useCan('stock.registrar_faltante')
   if (ficha.isPending) return <LoadingState />
   if (ficha.isError) {
     return <QueryProblem error={ficha.error} onRetry={() => void ficha.refetch()} />
@@ -23,6 +26,7 @@ export function PiezaPage() {
       <div className="ficha">
         <FotoDeLaPieza ficha={ficha.data} />
         <DatosDeLaPieza ficha={ficha.data} />
+        {registra ? <RegistrarFaltante pieza={ficha.data.uuid} /> : null}
         <HistoriaDeLaPieza historia={ficha.data.historia} />
       </div>
     </Screen>
