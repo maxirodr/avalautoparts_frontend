@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Chip } from '@/shared/ui/Chip'
 import { Dialog } from '@/shared/ui/Dialog'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
@@ -25,8 +26,11 @@ export function VehiculosDelSectorDialog({ sector, onClose }: VehiculosDelSector
       {vehiculos.data?.length === 0 ? <p>No hay ningún vehículo en este sector.</p> : null}
       <ul className="ocupacion__lista">
         {vehiculos.data?.map((vehiculo) => (
-          <li key={vehiculo.uuid}>
+          <li key={`${vehiculo.uuid}-${vehiculo.parte ?? 'entero'}`}>
             <strong>{rpDe(vehiculo)}</strong>
+            {vehiculo.parte === null ? null : (
+              <Chip tone="muted">{vehiculo.parte === 'chasis' ? 'Chasis' : 'Cabina'}</Chip>
+            )}
             <span>{queVehiculoEs(vehiculo)}</span>
           </li>
         ))}

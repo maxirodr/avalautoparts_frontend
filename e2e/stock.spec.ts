@@ -16,6 +16,7 @@ const pieza = {
     combustible: 'Diésel',
   },
   donde: 'vehiculo',
+  grupo: 'suelta',
   ubicacion: 'Parque Industrial · D-2',
   situacion: 'puesta',
   confirmacion: 'sugerida',

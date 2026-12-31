@@ -3,6 +3,7 @@ import { RequirePermission } from '@/app/guards/RequirePermission'
 import { equivalenciasRoutes } from './equivalencias/routes'
 import { faltantesRoutes } from './faltantes/routes'
 import { movimientosRoutes } from './movimientos/routes'
+import { PERMISOS_QUE_VEN_EL_VEHICULO } from './partido/textos'
 
 /** Las pantallas del stock, cargadas a demanda. */
 export const stockAppRoutes: RouteObject[] = [
@@ -67,6 +68,19 @@ export const stockAppRoutes: RouteObject[] = [
             permission={['stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo']}
           >
             <DepositoPage />
+          </RequirePermission>
+        ),
+      }
+    },
+  },
+  {
+    path: 'stock/vehiculos/:caso',
+    lazy: async () => {
+      const { VehiculoPartidoPage } = await import('./partido/VehiculoPartidoPage')
+      return {
+        Component: () => (
+          <RequirePermission permission={PERMISOS_QUE_VEN_EL_VEHICULO}>
+            <VehiculoPartidoPage />
           </RequirePermission>
         ),
       }

@@ -7,6 +7,7 @@ import { Tabs, type Tab } from '@/shared/ui/Tabs'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
+import { Partidos } from '../partido/Partidos'
 import { AltaDePiezaDialog } from './AltaDePiezaDialog'
 import { LoteDelVehiculo } from './LoteDelVehiculo'
 import { PorUbicar } from './PorUbicar'
@@ -14,12 +15,13 @@ import { Sueltas } from './Sueltas'
 import { useDepositoDeTrabajo } from './useDepositoDeTrabajo'
 import './deposito.css'
 
-type Parte = 'sueltas' | 'lote' | 'por-ubicar'
+type Parte = 'sueltas' | 'lote' | 'por-ubicar' | 'partidos'
 
 const PARTES: readonly Tab<Parte>[] = [
   { value: 'sueltas', label: 'Sueltas' },
   { value: 'lote', label: 'Lote de un vehículo' },
   { value: 'por-ubicar', label: 'Por ubicar' },
+  { value: 'partidos', label: 'Vehículos partidos' },
 ]
 const SOLO_PEGADO: readonly Tab<Parte>[] = PARTES.filter(({ value }) => value === 'por-ubicar')
 
@@ -95,6 +97,7 @@ export function DepositoPage() {
           {parte === 'por-ubicar' ? (
             <PorUbicar key={deposito.uuid} deposito={deposito} ubica={ubica} pega={pega} />
           ) : null}
+          {parte === 'partidos' ? <Partidos /> : null}
         </Tabs>
       )}
     </Screen>

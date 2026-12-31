@@ -1,6 +1,6 @@
 import { Chip } from '@/shared/ui/Chip'
 import type { Pieza } from '../api/stockApi'
-import { CONSERVACION, SITUACION } from './etiquetas'
+import { CONSERVACION, GRUPO, SITUACION, sigueEnElVehiculo } from './etiquetas'
 
 /** De un vistazo: dónde está, si ya se puede vender y si alguien la vio de verdad. */
 export function EstadoDeLaPieza({ pieza }: { pieza: Pieza }) {
@@ -8,9 +8,14 @@ export function EstadoDeLaPieza({ pieza }: { pieza: Pieza }) {
     <ul className="chips">
       <li>
         <Chip tone={pieza.situacion === 'en_estanteria' ? 'success' : 'muted'}>
-          {SITUACION[pieza.situacion]}
+          {sigueEnElVehiculo(pieza) ? SITUACION.puesta : SITUACION[pieza.situacion]}
         </Chip>
       </li>
+      {GRUPO[pieza.grupo] === null ? null : (
+        <li>
+          <Chip tone="muted">{GRUPO[pieza.grupo]}</Chip>
+        </li>
+      )}
       {pieza.confirmacion === 'sugerida' ? (
         <li>
           <Chip tone="warning">A confirmar</Chip>

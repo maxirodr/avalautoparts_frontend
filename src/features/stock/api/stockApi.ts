@@ -35,6 +35,10 @@ const comun = {
   oblea: z.string().nullable(),
   /** El código con el que figuraba en la planilla vieja. */
   codigo_historico: z.string().nullable(),
+  /** Vehículo partido: en qué grupo está la pieza. */
+  grupo: z.enum(['suelta', 'chasis', 'cabina']),
+  /** Dónde está; `estructura` = sigue puesta en una parte del vehículo partido. */
+  donde: z.string(),
   ubicacion: z.string().nullable(),
   situacion: situacionSchema,
   confirmacion: confirmacionSchema,

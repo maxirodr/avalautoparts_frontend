@@ -1,5 +1,7 @@
 export const RUTA_STOCK = '/stock'
 export const rutaDePieza = (uuid: string) => `${RUTA_STOCK}/piezas/${uuid}`
+/** Las piezas de un vehículo en sus grupos; desde ahí se lo parte. */
+export const rutaDeVehiculo = (caso: string) => `${RUTA_STOCK}/vehiculos/${caso}`
 export const RUTA_SUGERIDAS = `${RUTA_STOCK}/piezas-sugeridas`
 export const rutaDeSugeridas = (caso: string) => `${RUTA_SUGERIDAS}/${caso}`
 export const RUTA_DEPOSITOS = `${RUTA_STOCK}/depositos`

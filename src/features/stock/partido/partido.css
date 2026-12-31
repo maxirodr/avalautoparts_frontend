@@ -1,0 +1,54 @@
+.partido__partes,
+.partido__piezas {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partido__partes {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.partido__parte,
+.partido__piezas > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.partido__parte > span,
+.partido__piezas > li > .partido__nota {
+  flex: 1 1 12rem;
+}
+
+.partido__grupo {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.partido__grupo h2,
+.partido__grupo p,
+.partido__entero {
+  margin: 0;
+}
+
+.partido__cuenta,
+.partido__nota {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.partido__pieza {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  font-weight: 600;
+}

@@ -38,7 +38,11 @@ async function abrir(page: Page, ruta: string, permisos: string[]) {
     alEntrar: perfil,
     extra: {
       'GET /predio/ocupacion': leer(ocupacion),
-      'GET /predio/sectores/s-1/vehiculos': leer([{ ...vehiculo }]),
+      // Un vehículo entero y otro partido, del que en este sector está solo el chasis.
+      'GET /predio/sectores/s-1/vehiculos': leer([
+        { ...vehiculo, parte: null },
+        { ...vehiculo, uuid: 'caso-2', rp: 99002, parte: 'chasis' },
+      ]),
       'GET /predio/ubicaciones': leer([
         {
           uuid: 'predio-1',
@@ -62,13 +66,22 @@ async function abrir(page: Page, ruta: string, permisos: string[]) {
   return guardados
 }
 
-test('quien planifica ve cuánto hay en cada sector y qué vehículos son', async ({ page }) => {
-  await abrir(page, './predio', ['predio.planificar'])
-  await expect(page.getByText('75 %', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: /^D-1/ }).click()
-  await expect(page.getByRole('dialog').getByText('RP 99001')).toBeVisible()
-  await expect(page.locator('body')).toHaveJSProperty('scrollLeft', 0)
-})
+test(
+  'quien planifica ve cuánto hay en cada sector y qué vehículos son, con una entrada por parte del partido',
+  { tag: ['@E2-STK-06', '@H-LOG-07'] },
+  async ({ page }) => {
+    await abrir(page, './predio', ['predio.planificar'])
+    await expect(page.getByText('75 %', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: /^D-1/ }).click()
+    const entradas = page.getByRole('dialog').getByRole('listitem')
+    await expect(entradas).toHaveCount(2)
+    await expect(entradas.nth(0)).toContainText('RP 99001')
+    await expect(entradas.nth(0)).not.toContainText('Chasis')
+    await expect(entradas.nth(1)).toContainText('RP 99002')
+    await expect(entradas.nth(1)).toContainText('Chasis')
+    await expect(page.locator('body')).toHaveJSProperty('scrollLeft', 0)
+  },
+)
 
 test('quien organiza el predio cambia el tope de un sector', async ({ page }) => {
   const guardados = await abrir(page, './predio/zonas', ['predio.configurar'])

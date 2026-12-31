@@ -10,6 +10,17 @@ export const SITUACION: Record<Situacion, string> = {
   dada_de_baja: 'Dada de baja',
 }
 
+/** La pieza que sigue en el vehículo, entero o partido: todavía hay que desarmarla. */
+export const sigueEnElVehiculo = ({ situacion, donde }: { situacion: Situacion; donde: string }) =>
+  situacion === 'puesta' || donde === 'estructura'
+
+/** En qué parte del vehículo partido está puesta; la suelta no lleva aclaración. */
+export const GRUPO: Record<'suelta' | 'chasis' | 'cabina', string | null> = {
+  suelta: null,
+  chasis: 'En el chasis',
+  cabina: 'En la cabina',
+}
+
 export const CONSERVACION: Record<Conservacion, string> = {
   muy_bueno: 'Muy bueno',
   bueno: 'Bueno',

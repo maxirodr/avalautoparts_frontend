@@ -10,7 +10,16 @@ import type { FichaDePieza } from '../api/stockApi'
 import { FotoDeLaPieza } from '../components/FotoDeLaPieza'
 import { RegistrarFaltante } from '../faltantes/RegistrarFaltante'
 import { HistoriaDeLaPieza } from '../components/HistoriaDeLaPieza'
-import { CONSERVACION, HABILITACION, nombreDelVehiculo, SITUACION } from '../mostrador/etiquetas'
+import {
+  CONSERVACION,
+  GRUPO,
+  HABILITACION,
+  nombreDelVehiculo,
+  SITUACION,
+  sigueEnElVehiculo,
+} from '../mostrador/etiquetas'
+import { PERMISOS_QUE_VEN_EL_VEHICULO } from '../partido/textos'
+import { rutaDeVehiculo } from '../rutasDeStock'
 import { useFicha } from '../mostrador/useMostrador'
 import './pieza.css'
 
@@ -20,24 +29,32 @@ export function PiezaPage() {
   const ficha = useFicha(pieza)
   const registra = useCan('stock.registrar_faltante')
   const pideAlPredio = useCanAny(PERMISOS_DEL_PEDIDO)
+  const veElVehiculo = useCanAny(PERMISOS_QUE_VEN_EL_VEHICULO)
   if (ficha.isPending) return <LoadingState />
   if (ficha.isError) {
     return <QueryProblem error={ficha.error} onRetry={() => void ficha.refetch()} />
   }
-  const { vehiculo, situacion } = ficha.data
+  const { vehiculo } = ficha.data
   return (
     <Screen title={ficha.data.nombre} lead="Ficha de la pieza">
       <div className="ficha">
         <FotoDeLaPieza ficha={ficha.data} />
         <DatosDeLaPieza ficha={ficha.data} />
         {/* Sigue en el vehículo: se le pregunta al buscador o se manda a desarmar. */}
-        {pideAlPredio && vehiculo !== null && situacion === 'puesta' ? (
+        {pideAlPredio && vehiculo !== null && sigueEnElVehiculo(ficha.data) ? (
           <p>
             <Link
               className="button-link button-link--primary"
               to={rutaDePedido({ caso: vehiculo.uuid, pieza: ficha.data.uuid })}
             >
               Consultar al buscador o pedir el desarme
+            </Link>
+          </p>
+        ) : null}
+        {veElVehiculo && vehiculo !== null ? (
+          <p>
+            <Link className="button-link" to={rutaDeVehiculo(vehiculo.uuid)}>
+              Ver todas las piezas de este vehículo
             </Link>
           </p>
         ) : null}
@@ -58,8 +75,13 @@ function DatosDeLaPieza({ ficha }: { ficha: FichaDePieza }) {
     <section aria-label="Datos de la pieza">
       <ul className="chips">
         <li>
-          <Chip>{SITUACION[ficha.situacion]}</Chip>
+          <Chip>{sigueEnElVehiculo(ficha) ? SITUACION.puesta : SITUACION[ficha.situacion]}</Chip>
         </li>
+        {GRUPO[ficha.grupo] === null ? null : (
+          <li>
+            <Chip tone="muted">{GRUPO[ficha.grupo]}</Chip>
+          </li>
+        )}
         <li>
           <Chip tone={TONO_DE_HABILITACION[habilitacion]}>{HABILITACION[habilitacion]}</Chip>
         </li>

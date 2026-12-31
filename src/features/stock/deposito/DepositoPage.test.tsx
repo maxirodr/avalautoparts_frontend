@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { jsonResponse, perfilDePrueba, renderWithProviders } from '@/test/renderWithProviders'
 import { ok, pagina, stubApi, type LlamadaApi } from '@/test/stubApi'
+import { cabinaDePrueba, chasisDePrueba } from '../partido/partidoDePrueba'
 import { depositoDePrueba, otraPiezaDePrueba, piezaDePrueba } from './depositoDePrueba'
 import { DepositoPage } from './DepositoPage'
 
@@ -50,6 +51,10 @@ it('busca el lote de un vehículo por su RP y recibe de una vez lo que falta', a
   await userEvent.type(screen.getByLabelText('RP del vehículo'), '99001')
   await userEvent.click(screen.getByRole('button', { name: 'Buscar el lote' }))
   const lote = within(await screen.findByRole('list', { name: 'Lote del RP 99001' }))
+  // Desde el lote se llega a las piezas del vehículo, que es donde se lo parte.
+  expect(
+    screen.getByRole('link', { name: 'Ver las piezas del vehículo y sus partes' }),
+  ).toHaveAttribute('href', '/stock/vehiculos/caso-1')
   expect(within(lote.getByRole('listitem', { name: 'Capot' })).getByText('Recibida')).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Recibir el lote' }))
   expect(await screen.findByText('Pieza recibida.')).toBeInTheDocument()
@@ -131,4 +136,34 @@ it('dar de alta una pieza se ofrece a quien recibe y ubica, y a nadie más', asy
   })
   await screen.findByText('No quedan piezas por ubicar en Centro')
   expect(screen.queryByRole('button', { name: /alta/i })).not.toBeInTheDocument()
+})
+
+it('los vehículos partidos se ven como una entrada por parte guardada, con su lugar', async () => {
+  const llamadas = stubApi({
+    ...base,
+    'GET /stock/estructuras': pagina([chasisDePrueba, cabinaDePrueba]),
+  })
+  renderWithProviders(<DepositoPage />, { perfil: con('stock.deposito') })
+  await userEvent.click(await screen.findByRole('tab', { name: 'Vehículos partidos' }))
+  const partes = within(await screen.findByRole('list', { name: 'Partes guardadas' }))
+  const chasis = within(partes.getByRole('listitem', { name: 'Chasis · RP 99001' }))
+  expect(chasis.getByRole('link', { name: 'Chasis · RP 99001' })).toHaveAttribute(
+    'href',
+    '/stock/vehiculos/caso-1',
+  )
+  expect(chasis.getByText('Volkswagen Amarok 2016 · Sin ubicar')).toBeInTheDocument()
+  expect(chasis.getByText('1 pieza puesta')).toBeInTheDocument()
+  expect(
+    within(partes.getByRole('listitem', { name: 'Cabina · RP 99001' })).getByText(
+      'Volkswagen Amarok 2016 · Zona B · Sector 1',
+    ),
+  ).toBeInTheDocument()
+  expect(llamadas.some(({ clave }) => clave === 'GET /stock/estructuras')).toBe(true)
+})
+
+it('si no hay ningún vehículo partido, dice cómo se parte uno', async () => {
+  stubApi({ ...base, 'GET /stock/estructuras': pagina([]) })
+  renderWithProviders(<DepositoPage />, { perfil: con('stock.consultar_todo') })
+  await userEvent.click(await screen.findByRole('tab', { name: 'Vehículos partidos' }))
+  expect(await screen.findByText('No hay vehículos partidos')).toBeInTheDocument()
 })

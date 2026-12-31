@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ValidationError } from '@/shared/api/apiErrors'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
@@ -7,6 +8,7 @@ import { TextField } from '@/shared/ui/TextField'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
+import { rutaDeVehiculo } from '../rutasDeStock'
 import { fetchLote } from './depositoApi'
 import { PiezasParaMarcar } from './PiezasParaMarcar'
 import { CLAVE_DEPOSITO, useRecibir } from './useRecibir'
@@ -67,6 +69,13 @@ export function LoteDelVehiculo({ deposito, puedeRecibir }: LoteDelVehiculoProps
       {lote.isError && !(lote.error instanceof ValidationError) ? (
         <QueryProblem error={lote.error} onRetry={() => void lote.refetch()} />
       ) : null}
+      {lote.data === undefined ? null : (
+        <p>
+          <Link className="button-link" to={rutaDeVehiculo(lote.data.caso_uuid)}>
+            Ver las piezas del vehículo y sus partes
+          </Link>
+        </p>
+      )}
       {lote.data?.piezas.length === 0 ? (
         <EmptyState
           title={`El RP ${String(lote.data.rp)} no tiene piezas por recibir`}

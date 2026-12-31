@@ -49,6 +49,8 @@ const vehiculoParadoSchema = z.object({
   marca: z.string().nullable(),
   modelo: z.string().nullable(),
   anio: z.number().nullable(),
+  /** Del vehículo partido, qué parte está en el sector. Null: el vehículo entero. */
+  parte: z.enum(['chasis', 'cabina']).nullable(),
 })
 
 export const recepcionDelDiaSchema = z.object({

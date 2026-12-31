@@ -67,6 +67,8 @@ export const FICHA = {
     anio: 2016,
     combustible: 'Diésel',
   },
+  grupo: 'suelta',
+  donde: 'estanteria',
   ubicacion: 'Centro · Estante 7',
   situacion: 'en_estanteria',
   confirmacion: 'confirmada',

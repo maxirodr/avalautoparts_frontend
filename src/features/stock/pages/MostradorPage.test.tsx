@@ -90,6 +90,24 @@ it('sin el modelo o el año no pide equivalentes y dice qué falta; si no hay ni
   ).toBeInTheDocument()
 })
 
+it('la pieza que sigue puesta en una parte del vehículo partido se muestra en el vehículo y dice en cuál', async () => {
+  abrir(
+    [
+      {
+        ...piezaDePrueba,
+        grupo: 'chasis',
+        donde: 'estructura',
+        ubicacion: 'Chasis · Zona A · Sector 3',
+      },
+    ],
+    '/?pieza_catalogo_id=1',
+  )
+  const tabla = within(await screen.findByRole('table', { name: 'Piezas' }))
+  expect(tabla.getByText('En el chasis')).toBeInTheDocument()
+  expect(tabla.getByText('En el vehículo')).toBeInTheDocument()
+  expect(tabla.getByText('Chasis · Zona A · Sector 3')).toBeInTheDocument()
+})
+
 it('no pide nada hasta que se busca algo', async () => {
   const { ultima } = abrir()
   await screen.findByLabelText('¿Qué buscan?')

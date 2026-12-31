@@ -41,6 +41,16 @@ it('al abrir un sector dice qué vehículos hay parados ahí', async () => {
         marca: 'Volkswagen',
         modelo: null,
         anio: null,
+        parte: null,
+      },
+      {
+        uuid: 'caso-2',
+        rp: 99002,
+        dominio: null,
+        marca: 'Marca Inventada',
+        modelo: null,
+        anio: 2015,
+        parte: 'cabina',
       },
     ]),
   })
@@ -49,6 +59,12 @@ it('al abrir un sector dice qué vehículos hay parados ahí', async () => {
   const dialogo = within(screen.getByRole('dialog', { name: 'Parque Industrial · D-1' }))
   expect(await dialogo.findByText('RP 99001')).toBeInTheDocument()
   expect(dialogo.getByText('ZZ999ZZ · Volkswagen')).toBeInTheDocument()
+  // Del vehículo partido, cada parte ocupa su lugar: se dice cuál es.
+  const partes = dialogo.getAllByRole('listitem')
+  expect(partes).toHaveLength(2)
+  expect(partes[1]).toHaveTextContent('RP 99002')
+  expect(partes[1]).toHaveTextContent('Cabina')
+  expect(partes[0]).not.toHaveTextContent(/Chasis|Cabina/)
 })
 
 it('dice dónde está un vehículo sin ir a buscarlo', async () => {
