@@ -51,3 +51,41 @@ Rama `feat/e2-stock-deposito-ui`. Contrato: rama `feat/e2-stock-deposito` del ba
 - [ ] «Registrar un faltante» necesita señal: no entra en la cola sin conexión del predio. Decidir si hace falta.
 - [ ] El faltante se registra solo desde la ficha de la pieza: a la ficha se llega con `stock.consultar` o `stock.deposito`. Quien tuviera solo `stock.registrar_faltante` no tendría por dónde.
 - [ ] El remito se imprime recién cuando tiene número; el boceto ofrece imprimirlo en preparación.
+
+---
+
+# Línea F (front) — Entrega 2 · Órdenes de desarme
+
+Rama `feat/e2-ordenes-ui` (sale de `feat/e2-stock-deposito-ui`). Contrato: rama `feat/e2-ordenes` del backend (`app/Modules/Ordenes/Http/routes.php` y la tabla de `tasks/todo.md` «Línea F»).
+
+## Hecho
+
+- [x] **Consulta al buscador** (`/ordenes/consultas`, `/ordenes/consultas/:consulta`): sale desde la ficha de la pieza, hilo vendedor ↔ buscador con foto y «tardó N min»; el vendedor la cierra o pasa al pedido de desarme (queda atado a la consulta); el buscador responde y confirma ahí la pieza sugerida. H-VEN-06, H-BUS-02, 03, 05, 08.
+- [x] **Pedido de desarme** (`/ordenes/pedido`): equipo que la recibe y condición de entrega a la vista, nota, persona puntual, sucursal de retiro, «cliente esperando» con «N de M» y el aviso de que pasarlo pide autorización, trámite sin finalizar → espera autorización, bloqueo del vehículo y pieza no pedible con el motivo del servidor. H-VEN-07, 09, 24, 25.
+- [x] **Mi trabajo de hoy** (`/ordenes/trabajo`): la misma pantalla para buscador y desarmador, pensada para el celular: RP, lugar, prioridad, condición de entrega, nota; «La hago», «Lista», «Rechazar»; consultas por responder arriba. H-BUS-01, 04, H-PRE-11, 12, 13, 15, 17.
+- [x] **Rechazo con motivo**: motivo obligatorio, comentario si es «otro», foto opcional; después muestra cómo quedó el ajuste de stock según el servidor. H-PRE-14, 16, H-BUS-09.
+- [x] **Tablero** (`/ordenes`): cada vendedor las suyas, supervisión todas (con quién la pidió), hace cuánto, demoradas y reasignar. H-VEN-10, H-SUP-14.
+- [x] Menú («Mi trabajo de hoy», «Consultas al buscador», «Órdenes de desarme») y accesos del inicio (`trabajo_del_dia`, `consultas_buscador`, `ordenes_desarme`), cada uno con su permiso.
+- [x] La pantalla de configuración de estanterías pasa a llamarse «Estanterías» en el menú y en el título (decisión del lead); «Depósito» queda para la pantalla de trabajo.
+- [x] Carga, vacío, error y sin permiso en las cinco pantallas; táctil de 48 px; sin desborde horizontal en el celular.
+- [x] Vitest (38 pruebas nuevas) y Playwright con la API simulada (`e2e/ordenes-*.spec.ts`, 18 pruebas × escritorio y celular).
+- [x] `e2e-real`: menús y accesos esperados de Predio, Buscador (abre en «Mi trabajo de hoy»), Vendedor y Supervisión; las rutas de órdenes entre las que los demás no abren. **Sin correr** (pide backend y base).
+
+## Pendiente
+
+- [ ] `e2e:real` y la puerta de Órdenes (`e2e-real/puertas/ordenes*`): no se escribieron los escenarios ni se corrió nada contra el backend real.
+- [ ] **Aprobar / rechazar el ajuste desde el control de faltantes**: se espera que el faltante traiga `autorizacion_uuid` y si quien mira puede resolverlo; al cierre de esta tanda el backend todavía no lo manda. Hoy se resuelve desde la bandeja de autorizaciones.
+- [ ] H-SUP-07, 08 y 10 (autorizar la prioridad, el desarme con trámite sin finalizar y el ajuste de stock) se resuelven en la bandeja de autorizaciones que ya existe; no tienen pantalla ni prueba propia en este módulo. El pedido de autorización no enlaza a la orden (no hay pantalla de una orden sola).
+- [ ] No hay cola sin conexión para «La hago» / «Lista» / «Rechazar», ni borrador automático en el pedido (es corto). Decidir si hace falta en el predio.
+
+## Diferencias con los bocetos, el documento y el backend
+
+- La consulta y el pedido salen de la ficha de una pieza cargada. El boceto 53 permite consultar por una pieza que no está en el stock: no hay cómo elegir el vehículo ni la pieza del catálogo desde el mostrador.
+- `GET ordenes/pedido/opciones` pide `ordenes.crear`: quien tuviera solo `ordenes.consultar` no puede lanzar una consulta (de ahí sale la pieza del catálogo). En la matriz inicial el Vendedor tiene los dos.
+- Las palabras de los estados de la orden y de la consulta, y los motivos de rechazo, están escritos en el front (`textos.ts`, `RechazarOrdenDialog.tsx`): el servidor no los manda en estas respuestas.
+- Boceto 52: filtros laterales con cantidades (estado, equipo, prioridad), totales de cabecera y «Exportar a Excel»: el servidor no da cantidades ni exportación. El tablero tiene tres solapas: abiertas, demoradas, listas y rechazadas.
+- Boceto 53: cantidades por estado y «buscador que la recibe»: el servidor no los manda (la consulta le llega al buscador del lugar, sin persona hasta que alguien responde).
+- Boceto 51: «esta pieza ya está en el depósito», cliente y vehículo como listas: el cliente es texto libre y el vehículo viene elegido desde la ficha.
+- La respuesta de `POST ordenes` no dice si se pidió la autorización de la prioridad: la pantalla lo deduce de que se pidió «cliente esperando» y la orden volvió sin la marca.
+- Boceto 54: el aviso «corrige el stock» por motivo es regla del servidor; el diálogo avisa en general y, ya rechazada, muestra lo que el servidor contesta (`ajuste_etiqueta`).
+- El rechazo es un diálogo sobre «Mi trabajo de hoy», no una pantalla aparte: un paso menos con guantes.
