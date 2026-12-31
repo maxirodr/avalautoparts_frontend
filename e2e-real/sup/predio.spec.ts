@@ -83,7 +83,7 @@ test(
     await page.getByRole('button', { name: 'Guardar' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
-    await enElMenu(page, 'Depósitos').click()
+    await enElMenu(page, 'Estanterías').click()
     await page.getByRole('button', { name: 'Agregar estantería en Garrafas' }).click()
     await page.getByLabel('Nombre').fill('Estantería 1')
     await page.getByLabel(/^Cuántas piezas entran/).fill('30')

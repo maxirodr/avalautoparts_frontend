@@ -40,7 +40,7 @@ export function DepositosPage() {
   })
 
   return (
-    <Screen title="Depósitos" lead="Las estanterías de cada depósito y cuánto lugar les queda.">
+    <Screen title="Estanterías" lead="Las estanterías de cada depósito y cuánto lugar les queda.">
       {depositos.isPending ? <LoadingState /> : null}
       {depositos.isError ? (
         <QueryProblem error={depositos.error} onRetry={() => void depositos.refetch()} />

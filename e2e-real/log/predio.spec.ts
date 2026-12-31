@@ -34,15 +34,15 @@ test('el que todavía no llegó no se puede cambiar de lugar', async ({ page }) 
 
 test('ve los depósitos, sin poder cambiarlos', async ({ page }) => {
   await entrar(page, ROLES.log)
-  await enElMenu(page, 'Depósitos').click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Depósitos' })).toBeVisible()
+  await enElMenu(page, 'Estanterías').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Estanterías' })).toBeVisible()
   await expect(page.getByText('Ninguna ubicación guarda autopartes')).toBeVisible()
   await expect(page.getByRole('button', { name: /estantería/ })).toHaveCount(0)
 })
 
 test('no ve precios en ninguna pantalla', { tag: '@H-LOG-18' }, async ({ page }) => {
   await entrar(page, ROLES.log)
-  for (const lugar of ['Cambiar de lugar', 'Depósitos']) {
+  for (const lugar of ['Cambiar de lugar', 'Estanterías']) {
     await enElMenu(page, lugar).click()
     await expect(page.getByRole('heading', { level: 1, name: lugar })).toBeVisible()
     await expect(page.getByRole('main').getByText(/precio|\$/i)).toHaveCount(0)

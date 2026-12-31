@@ -20,7 +20,7 @@ const confirmar = (control: EnPantalla['control'], antes?: EnPantalla['antes']):
   ...(antes === undefined ? {} : { antes }),
 })
 
-const DEPOSITOS = { camino: 'stock/depositos', entrada: 'Depósitos' }
+const DEPOSITOS = { camino: 'stock/depositos', entrada: 'Estanterías' }
 
 /** Dónde se hace cada acción de Stock en el sistema, y con qué. */
 export const pantallas: Pantallas = {
