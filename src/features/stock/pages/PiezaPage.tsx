@@ -1,5 +1,7 @@
-import { useParams } from 'react-router'
-import { useCan } from '@/app/permissions/PermissionsContext'
+import { Link, useParams } from 'react-router'
+import { useCan, useCanAny } from '@/app/permissions/PermissionsContext'
+import { PERMISOS_DEL_PEDIDO } from '@/features/ordenes/permisosDeOrdenes'
+import { rutaDePedido } from '@/features/ordenes/rutasDeOrdenes'
 import { Chip } from '@/shared/ui/Chip'
 import { Screen } from '@/shared/ui/Screen'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
@@ -17,15 +19,28 @@ export function PiezaPage() {
   const { pieza = '' } = useParams()
   const ficha = useFicha(pieza)
   const registra = useCan('stock.registrar_faltante')
+  const pideAlPredio = useCanAny(PERMISOS_DEL_PEDIDO)
   if (ficha.isPending) return <LoadingState />
   if (ficha.isError) {
     return <QueryProblem error={ficha.error} onRetry={() => void ficha.refetch()} />
   }
+  const { vehiculo, situacion } = ficha.data
   return (
     <Screen title={ficha.data.nombre} lead="Ficha de la pieza">
       <div className="ficha">
         <FotoDeLaPieza ficha={ficha.data} />
         <DatosDeLaPieza ficha={ficha.data} />
+        {/* Sigue en el vehículo: se le pregunta al buscador o se manda a desarmar. */}
+        {pideAlPredio && vehiculo !== null && situacion === 'puesta' ? (
+          <p>
+            <Link
+              className="button-link button-link--primary"
+              to={rutaDePedido({ caso: vehiculo.uuid, pieza: ficha.data.uuid })}
+            >
+              Consultar al buscador o pedir el desarme
+            </Link>
+          </p>
+        ) : null}
         {registra ? <RegistrarFaltante pieza={ficha.data.uuid} /> : null}
         <HistoriaDeLaPieza historia={ficha.data.historia} />
       </div>

@@ -9,6 +9,7 @@ import { identidadAppRoutes, identidadPublicRoutes } from '@/features/identidad/
 import { InicioPage } from '@/features/identidad/inicio/InicioPage'
 import { importacionAppRoutes } from '@/features/importacion/routes'
 import { RequireSession } from '@/features/identidad/session/RequireSession'
+import { ordenesAppRoutes } from '@/features/ordenes/routes'
 import { predioAppRoutes } from '@/features/predio/routes'
 import { stockAppRoutes } from '@/features/stock/routes'
 import { tramitesAppRoutes } from '@/features/tramites/routes'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter(
             ...enviosAppRoutes,
             ...predioAppRoutes,
             ...stockAppRoutes,
+            ...ordenesAppRoutes,
             ...identidadAppRoutes,
             ...importacionAppRoutes,
             ...tramitesAppRoutes,

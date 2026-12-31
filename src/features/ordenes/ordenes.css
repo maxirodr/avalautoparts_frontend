@@ -1,0 +1,340 @@
+.ordenes-lista {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ordenes-tarjeta,
+.consulta__vehiculo,
+.trabajo-orden {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ordenes-tarjeta p,
+.consulta p,
+.trabajo-orden p,
+.ordenes-urgente p,
+.ordenes-avisos p,
+.pedido__pie p {
+  margin: 0;
+}
+
+.ordenes-tarjeta--enlace {
+  min-height: var(--touch-target-large);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ordenes-tarjeta--enlace:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ordenes-tarjeta__titulo,
+.trabajo-orden__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.ordenes-rp {
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ordenes-rp--chico {
+  font-size: var(--font-size-lg);
+}
+
+.ordenes-donde,
+.ordenes-etiqueta {
+  color: var(--color-text-muted);
+}
+
+.ordenes-etiqueta {
+  font-size: var(--font-size-sm);
+}
+
+.ordenes-aviso,
+.trabajo-orden__condicion {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.ordenes-datos {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ordenes-datos dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ordenes-datos dd {
+  margin: 0;
+}
+
+.ordenes-form,
+.ordenes-avisos {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ordenes-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-target-large);
+}
+
+.ordenes-foto input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ordenes-foto:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* La consulta al buscador */
+.consulta {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.consulta__hilo {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.consulta__cabecera {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.consulta__cabecera h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.consulta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hilo {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hilo__mensaje {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 44rem;
+  margin-left: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-chip-bg);
+}
+
+.hilo__mensaje--buscador {
+  margin-right: var(--space-5);
+  margin-left: 0;
+  background: var(--color-surface);
+}
+
+.hilo__quien time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.hilo__texto {
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.hilo__foto {
+  display: block;
+  width: min(100%, 16rem);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+}
+
+/* El pedido de desarme */
+.pedido,
+.pedido__campos,
+.pedido__costado,
+.pedido__pie {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.ordenes-urgente {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ordenes-urgente__cuenta strong {
+  font-size: var(--font-size-display);
+  line-height: 1;
+}
+
+.ordenes-urgente__cuenta span {
+  color: var(--color-text-muted);
+}
+
+/* Mi trabajo de hoy: en el celular, con guantes */
+.trabajo__resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.trabajo__resumen > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.trabajo__resumen dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.trabajo__resumen dd {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.trabajo__titulo {
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-lg);
+}
+
+.trabajo-orden {
+  border-left: var(--space-2) solid var(--color-border-strong);
+}
+
+.trabajo-orden--urgente {
+  border-left-color: var(--color-danger);
+}
+
+.trabajo-orden__pieza,
+.trabajo-orden__donde {
+  font-size: var(--font-size-lg);
+}
+
+.trabajo-orden__condicion {
+  font-weight: 600;
+}
+
+.trabajo-orden__acciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* El rechazo con motivo */
+.rechazo__motivos {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rechazo__motivo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target-large);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+.rechazo__motivo:has(input:checked) {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-text);
+}
+
+.rechazo__motivo input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
+
+/* El tablero */
+.tablero__estado {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.tablero__donde {
+  display: block;
+  font-weight: 400;
+}
+
+@media (min-width: 60rem) {
+  .consulta {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .pedido {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .pedido__pie {
+    grid-column: 1 / -1;
+  }
+}
