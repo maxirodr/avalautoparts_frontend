@@ -20,6 +20,8 @@ test('sin señal la app abre, busca, recibe, y al volver la señal se envía sol
   await page.getByRole('button', { name: 'Buscar' }).click()
   await expect(page.getByRole('button', { name: /D-2/ })).toBeVisible()
   await page.getByRole('button', { name: 'Dejar este vehículo y buscar otro' }).click()
+  // Dejarlo borra lo cargado en el equipo antes de volver a la búsqueda: recién ahí se corta la señal.
+  await expect(page.getByLabel('Patente del vehículo que llega')).toBeVisible()
 
   predio.haySenal = false
   await context.setOffline(true)
