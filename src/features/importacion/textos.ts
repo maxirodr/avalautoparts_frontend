@@ -51,6 +51,9 @@ const MOTIVOS: Readonly<Record<string, string>> = {
     'El vehículo quedó ubicado sin piezas sugeridas: falta si es auto, camioneta o camión',
   oblea_de_otra_pieza: 'La oblea ya es de otra pieza: no se carga, lo decide el cliente',
   dominio_invalido: 'El dominio no es válido',
+  ya_revisada: 'Una persona ya había revisado esa pieza con otro resultado: no se cambió',
+  piezas_sin_cargar:
+    'La planilla trae más unidades de las que el vehículo tiene cargadas: las que faltan se dan de alta desde el depósito',
   venta_no_cruza: 'La venta no coincide con ninguna pieza: quedó para resolver',
   venta_mas_de_una: 'La venta coincide con más de una pieza: quedó para resolver',
   venta_no_disponible: 'La pieza de la venta ya no está disponible: quedó para resolver',

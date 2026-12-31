@@ -7,6 +7,7 @@ import {
   corrida,
   sinElPermiso,
   sistema,
+  tipoBuscador,
   tipoCasos,
   tipoPosiciones,
 } from '../importacionDePrueba'
@@ -43,6 +44,37 @@ it('la planilla de posiciones se sube con su predio y abre la vista previa', asy
     tipo: 'posiciones_sector',
     archivo: 'posiciones.csv',
     ubicacion: 'lugar-loma',
+  })
+})
+
+it('la planilla del buscador se ofrece con las demás y se sube igual, sin predio ni fecha', async () => {
+  const llamadas = stubApi({
+    'GET /importacion/tipos': ok([tipoPosiciones, tipoBuscador]),
+    'POST /importacion/corridas': ok({
+      ...corrida,
+      tipo: 'planilla_buscador',
+      tipo_nombre: 'Planilla del buscador',
+    }),
+  })
+  montar()
+  await userEvent.selectOptions(
+    await screen.findByLabelText('Qué planilla es'),
+    'Planilla del buscador',
+  )
+  expect(screen.getByText('rp · obligatoria')).toBeInTheDocument()
+  expect(screen.getByText('pieza · obligatoria')).toBeInTheDocument()
+  expect(screen.getByText('conservacion')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Predio')).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Traer desde')).not.toBeInTheDocument()
+  await userEvent.upload(
+    screen.getByLabelText('Archivo'),
+    new File(['RP;Pieza;Esta\n990001;Capot;si\n'], 'buscador.csv', { type: 'text/csv' }),
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Subir y ver la vista previa' }))
+  expect(await screen.findByText('Vista previa abierta')).toBeInTheDocument()
+  expect(llamadas.find(({ clave }) => clave === 'POST /importacion/corridas')?.body).toEqual({
+    tipo: 'planilla_buscador',
+    archivo: 'buscador.csv',
   })
 })
 

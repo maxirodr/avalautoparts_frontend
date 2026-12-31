@@ -40,6 +40,24 @@ export const tipoCasos = {
   admite_desde: true,
 }
 
+/** La planilla que llena el buscador en el predio: sin predio ni fecha. */
+export const tipoBuscador = {
+  tipo: 'planilla_buscador',
+  nombre: 'Planilla del buscador',
+  columnas: [
+    { nombre: 'rp', obligatoria: true },
+    { nombre: 'pieza', obligatoria: true },
+    { nombre: 'esta', obligatoria: false },
+    { nombre: 'cantidad', obligatoria: false },
+    { nombre: 'conservacion', obligatoria: false },
+    { nombre: 'observacion', obligatoria: false },
+    { nombre: 'dominio', obligatoria: false },
+  ],
+  lugar: null,
+  lugares: [],
+  admite_desde: false,
+}
+
 export const corrida = {
   uuid: 'corrida-1',
   tipo: 'posiciones_sector',
