@@ -54,6 +54,12 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['ordenes.crear'])).toEqual(['Inicio'])
   })
 
+  it('las equivalencias las ve quien consulta el stock y quien las arma', () => {
+    expect(etiquetas(['stock.consultar'])).toEqual(['Inicio', 'Stock', 'Equivalencias'])
+    expect(etiquetas(['stock.equivalencias'])).toEqual(['Inicio', 'Equivalencias'])
+    expect(etiquetas(['stock.deposito'])).not.toContain('Equivalencias')
+  })
+
   it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
     expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
     expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Depósito', 'Obleas para pegar'])
@@ -77,6 +83,7 @@ describe('visibleNavEntries', () => {
       'Depósito',
       'Movimientos',
       'Faltantes',
+      'Equivalencias',
       'Estanterías',
     ])
   })

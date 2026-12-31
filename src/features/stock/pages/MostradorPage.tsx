@@ -5,6 +5,7 @@ import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { BuscadorDelMostrador } from '../mostrador/BuscadorDelMostrador'
+import { EquivalentesDelMostrador } from '../mostrador/EquivalentesDelMostrador'
 import { FiltrosDelMostrador } from '../mostrador/FiltrosDelMostrador'
 import { ResultadosDelMostrador } from '../mostrador/ResultadosDelMostrador'
 import { useBusquedaEnLaDireccion, useMostrador, useOpciones } from '../mostrador/useMostrador'
@@ -58,6 +59,7 @@ export function MostradorPage() {
               irA(filtros, nueva)
             }}
           />
+          <EquivalentesDelMostrador key={JSON.stringify(filtros)} filtros={filtros} />
         </>
       ) : null}
     </Screen>

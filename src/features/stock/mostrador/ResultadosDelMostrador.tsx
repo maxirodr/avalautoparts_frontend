@@ -42,6 +42,11 @@ const COLUMNAS: readonly Column<Pieza>[] = [
   },
 ]
 
-export function ResultadosDelMostrador({ piezas }: { piezas: readonly Pieza[] }) {
-  return <DataTable label="Piezas" columns={COLUMNAS} rows={piezas} rowKey={({ uuid }) => uuid} />
+interface ResultadosDelMostradorProps {
+  piezas: readonly Pieza[]
+  label?: string
+}
+
+export function ResultadosDelMostrador({ piezas, label = 'Piezas' }: ResultadosDelMostradorProps) {
+  return <DataTable label={label} columns={COLUMNAS} rows={piezas} rowKey={({ uuid }) => uuid} />
 }

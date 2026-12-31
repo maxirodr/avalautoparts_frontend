@@ -7,15 +7,29 @@ import { fichaDePrueba, opcionesDePrueba, piezaDePrueba } from '../mostrador/sto
 import { MostradorPage } from './MostradorPage'
 import { PiezaPage } from './PiezaPage'
 
-function abrir(piezas: Pieza[] = [piezaDePrueba], entry = '/') {
+const equivalente: Pieza = {
+  ...piezaDePrueba,
+  uuid: 'pieza-equivalente',
+  rp: 99050,
+  vehiculo: { ...piezaDePrueba.vehiculo, modelo: 'Saveiro', anio: 2014 },
+  ubicacion: 'Centro · Estante 7',
+  situacion: 'en_estanteria',
+  confirmacion: 'confirmada',
+  pendiente_de_habilitacion: false,
+}
+
+function abrir(piezas: Pieza[] = [piezaDePrueba], entry = '/', equivalentes: Pieza[] = []) {
   const llamadas = stubApi({
     'GET /stock/mostrador/opciones': ok(opcionesDePrueba),
     'GET /stock/mostrador': pagina(piezas),
+    'GET /stock/mostrador/equivalentes': pagina(equivalentes),
   })
   const vista = renderWithProviders(<MostradorPage />, { perfil: perfilDePrueba, entry })
   return {
     ...vista,
     ultima: () => llamadas.findLast(({ clave }) => clave === 'GET /stock/mostrador'),
+    equivalentes: () =>
+      llamadas.filter(({ clave }) => clave === 'GET /stock/mostrador/equivalentes'),
   }
 }
 const buscar = async (texto: string) => {
@@ -42,6 +56,38 @@ it('responde «¿lo tenés?» escribiendo de corrido: qué es, de qué vehículo
   })
   // Al volver de la ficha la búsqueda sigue: está en la dirección.
   expect(router.state.location.search).toContain('modelo_id=22')
+})
+
+it('con la pieza, el modelo y el año muestra además las equivalentes de otros modelos', async () => {
+  const vista = abrir([piezaDePrueba], '/', [equivalente])
+  await buscar('puerta delantera izquierda amarok 2016')
+  const seccion = within(
+    await screen.findByRole('region', { name: 'Equivalentes de otros modelos' }),
+  )
+  const tabla = within(await seccion.findByRole('table', { name: 'Piezas equivalentes' }))
+  expect(tabla.getByText('RP 99050')).toBeInTheDocument()
+  expect(tabla.getByText(/Volkswagen Saveiro 2014/)).toBeInTheDocument()
+  expect(tabla.getByText('Centro · Estante 7')).toBeInTheDocument()
+  expect(seccion.getByRole('link', { name: 'Ver los códigos de equivalencia' })).toHaveAttribute(
+    'href',
+    '/stock/equivalencias',
+  )
+  expect(vista.equivalentes().map(({ query }) => `${query}`)).toEqual([
+    'pieza_catalogo_id=1&modelo_id=22&anio=2016&page=1',
+  ])
+})
+
+it('sin el modelo o el año no pide equivalentes y dice qué falta; si no hay ninguna, lo dice', async () => {
+  const vista = abrir([piezaDePrueba], '/?pieza_catalogo_id=1')
+  expect(
+    await screen.findByText(/Para ver las equivalentes de otros modelos, buscá con la pieza/),
+  ).toBeInTheDocument()
+  expect(vista.equivalentes()).toEqual([])
+  vista.unmount()
+  abrir([piezaDePrueba], '/?pieza_catalogo_id=1&modelo_id=22&anio=2016')
+  expect(
+    await screen.findByText('No hay equivalentes de otros modelos en el stock.'),
+  ).toBeInTheDocument()
 })
 
 it('no pide nada hasta que se busca algo', async () => {
@@ -85,6 +131,7 @@ it('una atención típica hace un pedido por búsqueda: escribir no pide nada, y
   const llamadas = stubApi({
     'GET /stock/mostrador/opciones': ok(opcionesDePrueba),
     'GET /stock/mostrador': pagina([piezaDePrueba]),
+    'GET /stock/mostrador/equivalentes': pagina([]),
     'GET /stock/piezas/pieza-1': ok(fichaDePrueba),
   })
   renderWithProviders(<MostradorPage />, {
@@ -105,9 +152,11 @@ it('una atención típica hace un pedido por búsqueda: escribir no pide nada, y
   await screen.findByText('AB00000001')
 
   expect(cuantas('GET /stock/mostrador')).toBe(2)
+  // Con pieza, modelo y año, cada búsqueda suma una sola consulta más: la de las equivalentes.
+  expect(cuantas('GET /stock/mostrador/equivalentes')).toBe(2)
   expect(cuantas('GET /stock/mostrador/opciones')).toBe(1)
   expect(cuantas('GET /stock/piezas/pieza-1')).toBe(1)
-  expect(llamadas).toHaveLength(4)
+  expect(llamadas).toHaveLength(6)
 })
 
 it('una búsqueda nueva corta la anterior que todavía no volvió', async () => {

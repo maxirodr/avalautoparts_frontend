@@ -58,3 +58,27 @@
     margin-top: 0;
   }
 }
+
+.equivalentes {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.equivalentes h2,
+.equivalentes p,
+.equivalentes__pista {
+  margin: 0;
+}
+
+.equivalentes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+}
+
+.equivalentes__pista {
+  color: var(--color-text-muted);
+}

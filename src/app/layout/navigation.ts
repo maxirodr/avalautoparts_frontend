@@ -16,11 +16,13 @@ import {
 import {
   RUTA_DEPOSITO,
   RUTA_DEPOSITOS,
+  RUTA_EQUIVALENCIAS,
   RUTA_FALTANTES,
   RUTA_MOVIMIENTOS,
   RUTA_STOCK,
   RUTA_SUGERIDAS,
 } from '@/features/stock/rutasDeStock'
+import { PERMISOS_QUE_VEN_EQUIVALENCIAS } from '@/features/stock/equivalencias/permisosDeEquivalencias'
 import { PERMISOS_QUE_VEN_FALTANTES } from '@/features/stock/faltantes/permisosDeFaltantes'
 import { PERMISOS_QUE_VEN_REMITOS } from '@/features/stock/movimientos/permisosDeRemitos'
 import {
@@ -95,6 +97,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   { to: RUTA_MOVIMIENTOS, label: 'Movimientos', isVisible: con(...PERMISOS_QUE_VEN_REMITOS) },
   { to: RUTA_FALTANTES, label: 'Faltantes', isVisible: con(...PERMISOS_QUE_VEN_FALTANTES) },
+  {
+    to: RUTA_EQUIVALENCIAS,
+    label: 'Equivalencias',
+    isVisible: con(...PERMISOS_QUE_VEN_EQUIVALENCIAS),
+  },
   {
     to: RUTA_DEPOSITOS,
     label: 'Estanterías',
