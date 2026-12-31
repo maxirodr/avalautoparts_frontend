@@ -43,6 +43,12 @@ const PREDIO_Y_STOCK = [
 export const predioYStockSalvo = (...propias: (typeof PREDIO_Y_STOCK)[number][]): string[] =>
   PREDIO_Y_STOCK.filter((ruta) => !propias.includes(ruta))
 
+const ORDENES = ['ordenes', 'ordenes/trabajo', 'ordenes/consultas', 'ordenes/pedido'] as const
+
+/** Las pantallas de las órdenes de desarme, menos las que ese rol sí usa. */
+export const ordenesSalvo = (...propias: (typeof ORDENES)[number][]): string[] =>
+  ORDENES.filter((ruta) => !propias.includes(ruta))
+
 /** Las bajas y las obleas: son de administración, y supervisión las mira. */
 export const SIN_TRAMITES = ['tramites', 'tramites/por-definir', 'obleas', 'catalogo-de-piezas']
 

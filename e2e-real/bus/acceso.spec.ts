@@ -1,10 +1,19 @@
-import { probarAccesoDelRol, SIN_PERMISO, predioYStockSalvo } from '../support/accesoDelRol'
+import {
+  ordenesSalvo,
+  probarAccesoDelRol,
+  SIN_PERMISO,
+  predioYStockSalvo,
+} from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.bus, {
-  abre: 'Consulta de stock',
-  accesos: ['Consulta de stock', 'Piezas sugeridas'],
-  menu: ['Inicio', 'Stock', 'Piezas sugeridas'],
-  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock', 'stock/piezas-sugeridas')],
+  abre: 'Mi trabajo de hoy',
+  accesos: ['Mi trabajo de hoy', 'Consulta de stock', 'Piezas sugeridas'],
+  menu: ['Inicio', 'Stock', 'Piezas sugeridas', 'Mi trabajo de hoy', 'Consultas al buscador'],
+  sinPermiso: [
+    ...SIN_PERMISO,
+    ...predioYStockSalvo('stock', 'stock/piezas-sugeridas'),
+    ...ordenesSalvo('ordenes/trabajo', 'ordenes/consultas'),
+  ],
   historias: { entra: 'H-BUS-10' },
 })

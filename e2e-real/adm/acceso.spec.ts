@@ -1,4 +1,9 @@
-import { probarAccesoDelRol, SIN_PERMISO, predioYStockSalvo } from '../support/accesoDelRol'
+import {
+  ordenesSalvo,
+  probarAccesoDelRol,
+  SIN_PERMISO,
+  predioYStockSalvo,
+} from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 
 probarAccesoDelRol(ROLES.adm, {
@@ -16,6 +21,11 @@ probarAccesoDelRol(ROLES.adm, {
     'Obleas',
     'Catálogo',
   ],
-  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('recepciones'), 'tramites/pedir-urgente'],
+  sinPermiso: [
+    ...SIN_PERMISO,
+    ...predioYStockSalvo('recepciones'),
+    'tramites/pedir-urgente',
+    ...ordenesSalvo(),
+  ],
   historias: { noLlega: 'H-ADM-37' },
 })

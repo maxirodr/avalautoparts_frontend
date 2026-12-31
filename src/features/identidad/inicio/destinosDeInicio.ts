@@ -15,6 +15,7 @@ import {
 } from '../session/navegacionDeSesion'
 import { RUTA_OCUPACION, RUTA_RECEPCION } from '@/features/predio/rutasDePredio'
 import { RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
+import { RUTA_CONSULTAS, RUTA_ORDENES, RUTA_TRABAJO } from '@/features/ordenes/rutasDeOrdenes'
 import type { Inicio } from './inicioApi'
 
 /**
@@ -28,6 +29,9 @@ const DESTINOS: ReadonlyMap<string, string> = new Map([
   ['ocupacion', RUTA_OCUPACION],
   ['consulta_stock', RUTA_STOCK],
   ['piezas_sugeridas', RUTA_SUGERIDAS],
+  ['trabajo_del_dia', RUTA_TRABAJO],
+  ['consultas_buscador', RUTA_CONSULTAS],
+  ['ordenes_desarme', RUTA_ORDENES],
   ['usuarios', RUTA_USUARIOS],
   ['permisos', RUTA_PERMISOS],
   ['actividad', RUTA_ACTIVIDAD],

@@ -23,6 +23,12 @@ import {
 } from '@/features/stock/rutasDeStock'
 import { PERMISOS_QUE_VEN_FALTANTES } from '@/features/stock/faltantes/permisosDeFaltantes'
 import { PERMISOS_QUE_VEN_REMITOS } from '@/features/stock/movimientos/permisosDeRemitos'
+import {
+  PERMISOS_DEL_TABLERO,
+  PERMISOS_DEL_TRABAJO,
+  PERMISOS_QUE_VEN_CONSULTAS,
+} from '@/features/ordenes/permisosDeOrdenes'
+import { RUTA_CONSULTAS, RUTA_ORDENES, RUTA_TRABAJO } from '@/features/ordenes/rutasDeOrdenes'
 import { PERMISO_IMPORTACION, RUTA_IMPORTACION } from '@/features/importacion/rutasDeImportacion'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
@@ -91,9 +97,16 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { to: RUTA_FALTANTES, label: 'Faltantes', isVisible: con(...PERMISOS_QUE_VEN_FALTANTES) },
   {
     to: RUTA_DEPOSITOS,
-    label: 'Depósitos',
+    label: 'Estanterías',
     isVisible: con('stock.configurar_deposito', 'stock.deposito', 'stock.consultar_todo'),
   },
+  { to: RUTA_TRABAJO, label: 'Mi trabajo de hoy', isVisible: con(...PERMISOS_DEL_TRABAJO) },
+  {
+    to: RUTA_CONSULTAS,
+    label: 'Consultas al buscador',
+    isVisible: con(...PERMISOS_QUE_VEN_CONSULTAS),
+  },
+  { to: RUTA_ORDENES, label: 'Órdenes de desarme', isVisible: con(...PERMISOS_DEL_TABLERO) },
   { to: '/tramites', label: 'Trámites', isVisible: con(...PERMISOS_QUE_VEN_TRAMITES) },
   {
     to: '/tramites/pedir-urgente',

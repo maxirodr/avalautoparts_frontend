@@ -31,6 +31,29 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['ventas.crear'])).not.toContain('Permisos')
   })
 
+  it('las órdenes de desarme: cada pantalla con el permiso de su tarea', () => {
+    expect(etiquetas(['ordenes.trabajar', 'ordenes.rechazar'])).toEqual([
+      'Inicio',
+      'Mi trabajo de hoy',
+    ])
+    expect(etiquetas(['ordenes.responder_consulta'])).toEqual([
+      'Inicio',
+      'Mi trabajo de hoy',
+      'Consultas al buscador',
+    ])
+    expect(etiquetas(['ordenes.consultar', 'ordenes.crear', 'ordenes.ver_propias'])).toEqual([
+      'Inicio',
+      'Consultas al buscador',
+      'Órdenes de desarme',
+    ])
+    expect(etiquetas(['ordenes.ver_todas', 'ordenes.reasignar'])).toEqual([
+      'Inicio',
+      'Consultas al buscador',
+      'Órdenes de desarme',
+    ])
+    expect(etiquetas(['ordenes.crear'])).toEqual(['Inicio'])
+  })
+
   it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
     expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
     expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Depósito', 'Obleas para pegar'])
@@ -54,13 +77,13 @@ describe('visibleNavEntries', () => {
       'Depósito',
       'Movimientos',
       'Faltantes',
-      'Depósitos',
+      'Estanterías',
     ])
   })
 
   it('los depósitos los ve quien arma las estanterías y quien trabaja ahí', () => {
-    expect(etiquetas(['stock.configurar_deposito'])).toEqual(['Inicio', 'Depósitos'])
-    expect(etiquetas(['stock.deposito'])).toEqual(['Inicio', 'Depósito', 'Depósitos'])
+    expect(etiquetas(['stock.configurar_deposito'])).toEqual(['Inicio', 'Estanterías'])
+    expect(etiquetas(['stock.deposito'])).toEqual(['Inicio', 'Depósito', 'Estanterías'])
   })
 
   it('el depósito lo abre quien recibe y ubica, quien pega obleas y quien solo mira', () => {

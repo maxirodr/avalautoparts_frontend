@@ -1,4 +1,5 @@
 import {
+  ordenesSalvo,
   probarAccesoDelRol,
   SIN_PERMISO,
   SIN_TRAMITES,
@@ -7,13 +8,24 @@ import {
 import { ROLES } from '../support/roles'
 import { entrar, expect, test } from '../support/test'
 
-// H-VEN-01, la parte de la E1 (DH-35): consultas, órdenes y señas vuelven con E2 y E3.
+// H-VEN-01: con la E2 suma las consultas al buscador y las órdenes; las señas vuelven con la E3.
 probarAccesoDelRol(ROLES.ven, {
   historias: { entra: 'H-VEN-01' },
   abre: 'Consulta de stock',
-  accesos: ['Consulta de stock', 'Pedir un trámite urgente'],
-  menu: ['Inicio', 'Stock', 'Pedir urgente'],
-  sinPermiso: [...SIN_PERMISO, ...predioYStockSalvo('stock'), ...SIN_TRAMITES, 'obleas/para-pegar'],
+  accesos: [
+    'Consulta de stock',
+    'Consultas al buscador',
+    'Órdenes de desarme',
+    'Pedir un trámite urgente',
+  ],
+  menu: ['Inicio', 'Stock', 'Consultas al buscador', 'Órdenes de desarme', 'Pedir urgente'],
+  sinPermiso: [
+    ...SIN_PERMISO,
+    ...predioYStockSalvo('stock'),
+    ...SIN_TRAMITES,
+    'obleas/para-pegar',
+    ...ordenesSalvo('ordenes', 'ordenes/consultas', 'ordenes/pedido'),
+  ],
 })
 
 test('con la contraseña equivocada muestra el mensaje del servidor y no entra', async ({

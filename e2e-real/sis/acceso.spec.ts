@@ -1,4 +1,4 @@
-import { probarAccesoDelRol, predioYStockSalvo } from '../support/accesoDelRol'
+import { ordenesSalvo, probarAccesoDelRol, predioYStockSalvo } from '../support/accesoDelRol'
 import { ROLES } from '../support/roles'
 import { cerrarSesion, enElMenu, entrar, expect, test } from '../support/test'
 
@@ -17,7 +17,7 @@ probarAccesoDelRol(ROLES.sis, {
     'Textos de avisos',
     'Importación',
   ],
-  sinPermiso: [...predioYStockSalvo()],
+  sinPermiso: [...predioYStockSalvo(), ...ordenesSalvo()],
 })
 
 test('abre el panel con la matriz real y cambia de sucursal sin volver a entrar', async ({

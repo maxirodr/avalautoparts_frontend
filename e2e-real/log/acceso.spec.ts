@@ -1,4 +1,5 @@
 import {
+  ordenesSalvo,
   probarAccesoDelRol,
   SIN_PERMISO,
   SIN_TRAMITES,
@@ -19,7 +20,7 @@ probarAccesoDelRol(ROLES.log, {
     'Piezas sugeridas',
     'Depósito',
     'Movimientos',
-    'Depósitos',
+    'Estanterías',
     'Obleas para pegar',
   ],
   sinPermiso: [
@@ -33,5 +34,6 @@ probarAccesoDelRol(ROLES.log, {
       'stock/movimientos',
     ),
     ...SIN_TRAMITES,
+    ...ordenesSalvo(),
   ],
 })
