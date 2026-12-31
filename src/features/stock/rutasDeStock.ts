@@ -5,5 +5,6 @@ export const rutaDeSugeridas = (caso: string) => `${RUTA_SUGERIDAS}/${caso}`
 export const RUTA_DEPOSITOS = `${RUTA_STOCK}/depositos`
 export const RUTA_DEPOSITO = `${RUTA_STOCK}/deposito`
 export const RUTA_MOVIMIENTOS = `${RUTA_STOCK}/movimientos`
+export const RUTA_REMITO_NUEVO = `${RUTA_MOVIMIENTOS}/nuevo`
 export const rutaDeRemito = (uuid: string) => `${RUTA_MOVIMIENTOS}/${uuid}`
 export const RUTA_FALTANTES = `${RUTA_STOCK}/faltantes`

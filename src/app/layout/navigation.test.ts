@@ -52,6 +52,7 @@ describe('visibleNavEntries', () => {
       'Recepciones del día',
       'Piezas sugeridas',
       'Depósito',
+      'Movimientos',
       'Depósitos',
     ])
   })
@@ -65,6 +66,12 @@ describe('visibleNavEntries', () => {
     const abren: Permission[] = ['stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo']
     for (const permiso of abren) expect(etiquetas([permiso])).toContain('Depósito')
     expect(etiquetas(['stock.consultar', 'stock.configurar_deposito'])).not.toContain('Depósito')
+  })
+
+  it('los movimientos entre sucursales los abre quien mueve, quien recibe en destino y quien solo mira', () => {
+    const abren: Permission[] = ['stock.mover', 'stock.recibir_movimiento', 'stock.consultar_todo']
+    for (const permiso of abren) expect(etiquetas([permiso])).toContain('Movimientos')
+    expect(etiquetas(['stock.consultar', 'stock.deposito'])).not.toContain('Movimientos')
   })
 
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {

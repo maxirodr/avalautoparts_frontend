@@ -16,9 +16,11 @@ import {
 import {
   RUTA_DEPOSITO,
   RUTA_DEPOSITOS,
+  RUTA_MOVIMIENTOS,
   RUTA_STOCK,
   RUTA_SUGERIDAS,
 } from '@/features/stock/rutasDeStock'
+import { PERMISOS_QUE_VEN_REMITOS } from '@/features/stock/movimientos/permisosDeRemitos'
 import { PERMISO_IMPORTACION, RUTA_IMPORTACION } from '@/features/importacion/rutasDeImportacion'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
@@ -83,6 +85,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     label: 'Depósito',
     isVisible: con('stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo'),
   },
+  { to: RUTA_MOVIMIENTOS, label: 'Movimientos', isVisible: con(...PERMISOS_QUE_VEN_REMITOS) },
   {
     to: RUTA_DEPOSITOS,
     label: 'Depósitos',

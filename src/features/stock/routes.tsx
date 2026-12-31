@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
+import { movimientosRoutes } from './movimientos/routes'
 
 /** Las pantallas del stock, cargadas a demanda. */
 export const stockAppRoutes: RouteObject[] = [
@@ -69,4 +70,5 @@ export const stockAppRoutes: RouteObject[] = [
       }
     },
   },
+  ...movimientosRoutes,
 ]
