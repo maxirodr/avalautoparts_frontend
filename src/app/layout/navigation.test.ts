@@ -65,6 +65,17 @@ describe('visibleNavEntries', () => {
     expect(etiquetas(['stock.deposito'])).not.toContain('Equivalencias')
   })
 
+  it('la compactación la ve quien marca, quien autoriza y quien registra que se lo llevaron', () => {
+    expect(etiquetas(['stock.compactar'])).toEqual(['Inicio', 'Compactación'])
+    expect(etiquetas(['stock.autorizar_compactacion'])).toEqual(['Inicio', 'Compactación'])
+    expect(etiquetas(['predio.cambiar_ubicacion'])).toEqual([
+      'Inicio',
+      'Cambiar de lugar',
+      'Compactación',
+    ])
+    expect(etiquetas(['stock.deposito'])).not.toContain('Compactación')
+  })
+
   it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
     expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
     expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Depósito', 'Obleas para pegar'])

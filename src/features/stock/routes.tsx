@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { RequirePermission } from '@/app/guards/RequirePermission'
+import { compactacionRoutes } from './compactacion/routes'
 import { equivalenciasRoutes } from './equivalencias/routes'
 import { faltantesRoutes } from './faltantes/routes'
 import { movimientosRoutes } from './movimientos/routes'
@@ -89,4 +90,5 @@ export const stockAppRoutes: RouteObject[] = [
   ...movimientosRoutes,
   ...faltantesRoutes,
   ...equivalenciasRoutes,
+  ...compactacionRoutes,
 ]

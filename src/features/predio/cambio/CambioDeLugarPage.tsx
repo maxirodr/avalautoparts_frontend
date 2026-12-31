@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { CompactarDesdeElPatio } from '@/features/stock/compactacion/CompactarDesdeElPatio'
 import { useDraftOwner } from '@/shared/forms/draftRef'
 import { descartarEnvio, encolar } from '@/shared/offline/cola'
 import { nuevoUuid } from '@/shared/offline/uuid'
@@ -68,6 +69,11 @@ export function CambioDeLugarPage() {
               <strong>{nombreDelVehiculo(vehiculo)}</strong>
               <span>{`Ahora está en ${vehiculo.ubicacion ?? ''}`}</span>
               <Button onClick={empezarDeNuevo}>Buscar otro vehículo</Button>
+              <CompactarDesdeElPatio
+                caso={vehiculo.uuid}
+                nombre={nombreDelVehiculo(vehiculo)}
+                dondeEsta={vehiculo.ubicacion}
+              />
             </section>
           )}
           <ElegirSector

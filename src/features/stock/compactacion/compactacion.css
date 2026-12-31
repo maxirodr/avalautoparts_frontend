@@ -1,0 +1,121 @@
+.compactacion__lista,
+.compactacion__piezas,
+.compactacion__pendientes ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compactacion__lista {
+  gap: var(--space-3);
+}
+
+.compactacion__tarjeta {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.compactacion__tarjeta p,
+.compactacion__tarjeta h2,
+.compactacion__tarjeta h3,
+.compactacion__resumen p,
+.compactacion__pendientes p,
+.compactacion__grupo h2,
+.compactacion__directo p {
+  margin: 0;
+}
+
+.compactacion__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.compactacion__rp {
+  font-size: var(--font-size-xl);
+  line-height: 1;
+}
+
+.compactacion__nota {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.compactacion__cuentas,
+.compactacion__controles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.compactacion__controles {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.compactacion__cuentas dt,
+.compactacion__controles dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.compactacion__cuentas dd,
+.compactacion__controles dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.compactacion__pendientes {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-warning);
+  background: var(--color-surface-muted);
+}
+
+.compactacion__estado,
+.compactacion__resumen,
+.compactacion__grupo,
+.compactacion__directo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.compactacion__estado {
+  justify-items: start;
+}
+
+.compactacion__grupo {
+  margin-top: var(--space-4);
+}
+
+.compactacion__piezas > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.compactacion__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.compactacion__acciones:empty {
+  display: none;
+}

@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SyntheticEvent } from 'react'
+import { CompactarDesdeElPatio } from '@/features/stock/compactacion/CompactarDesdeElPatio'
 import { Button } from '@/shared/ui/Button'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { TextField } from '@/shared/ui/TextField'
@@ -49,6 +50,13 @@ export function DondeEsta() {
             <span>
               {`${queVehiculoEs(vehiculo)} · ${vehiculo.ubicacion ?? 'todavía no llegó al predio'}`}
             </span>
+            {vehiculo.en_predio ? (
+              <CompactarDesdeElPatio
+                caso={vehiculo.uuid}
+                nombre={rpDe(vehiculo)}
+                dondeEsta={vehiculo.ubicacion}
+              />
+            ) : null}
           </li>
         ))}
       </ul>
