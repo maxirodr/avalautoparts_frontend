@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { cuando } from '@/shared/format/cuando'
+import { columnasDeLogistica } from '@/features/ordenes/logistica/columnasDeLogistica'
+import { useDecideSobreVehiculos } from '@/features/ordenes/logistica/useDecideSobreVehiculos'
+import { MasDesarmadosResumen } from '@/features/ordenes/logistica/MasDesarmadosResumen'
+import { NoSePudoCargar } from '@/features/ordenes/logistica/NoSePudoCargar'
+import { useLogisticaDeOrdenes } from '@/features/ordenes/logistica/useLogisticaDeOrdenes'
 import { DataTable, type Column } from '@/shared/table/DataTable'
 import { Button } from '@/shared/ui/Button'
-import { Chip } from '@/shared/ui/Chip'
 import { FormMessage } from '@/shared/ui/FormMessage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
@@ -10,14 +13,15 @@ import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { TextField } from '@/shared/ui/TextField'
 import { useDebounced } from '@/shared/ui/useDebounced'
-import type { Posicion, VehiculoParado } from '../api/trasladosApi'
+import type { VehiculoParado } from '../api/trasladosApi'
 import { vehiculoEnUnRenglon } from '../componentes/nombreDelVehiculo'
+import { COLUMNAS_DE_VEHICULOS } from './columnasDeVehiculos'
 import { ArmarBateaDialog } from './ArmarBateaDialog'
 import { EmitirTrasladoDialog } from './EmitirTrasladoDialog'
 import { LugarField } from './LugarField'
 import { useEmiteTraslados } from './permisosDeTraslados'
 import { LugaresLibres } from './LugaresLibres'
-import { useNombreDelLugar, useVehiculosEnLogistica } from './useTraslados'
+import { useVehiculosEnLogistica } from './useTraslados'
 
 /** Dónde está cada vehículo; de acá sale el traslado de uno, o la batea con varios. */
 export function VehiculosTab() {
@@ -28,6 +32,9 @@ export function VehiculosTab() {
   const [abierto, setAbierto] = useState<VehiculoParado | 'batea' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const vehiculos = useVehiculosEnLogistica({ ...filtros, buscar: useDebounced(texto.trim()) })
+  // Lo que suman las órdenes es secundario: si no carga, los vehículos se siguen viendo.
+  const deOrdenes = useLogisticaDeOrdenes(vehiculos.data?.items.map(({ uuid }) => uuid) ?? [])
+  const decide = useDecideSobreVehiculos()
 
   if (vehiculos.isPending) return <LoadingState label="Cargando los vehículos…" />
   if (vehiculos.isError) {
@@ -82,6 +89,12 @@ export function VehiculosTab() {
     <>
       <FormMessage tone="success" message={aviso} />
       <LugaresLibres />
+      <MasDesarmadosResumen />
+      <NoSePudoCargar
+        que="cuánto le queda por desarmar a cada vehículo ni sus pedidos a las grúas"
+        error={deOrdenes.error}
+        onReintentar={deOrdenes.reintentar}
+      />
       <div className="screen__filters">
         <TextField
           label="Buscar por RP, dominio, número de siniestro o compañía"
@@ -120,7 +133,15 @@ export function VehiculosTab() {
       ) : (
         <DataTable
           label="Dónde está cada vehículo"
-          columns={emite ? [...COLUMNAS, ...conAcciones] : COLUMNAS}
+          columns={[
+            ...COLUMNAS_DE_VEHICULOS,
+            ...columnasDeLogistica<VehiculoParado>({
+              logistica: deOrdenes,
+              decide,
+              onAviso: setAviso,
+            }),
+            ...(emite ? conAcciones : []),
+          ]}
           rows={items}
           rowKey={({ uuid }) => uuid}
         />
@@ -144,45 +165,5 @@ export function VehiculosTab() {
         />
       )}
     </>
-  )
-}
-
-const COLUMNAS: readonly Column<VehiculoParado>[] = [
-  { header: 'RP', cell: ({ rp }) => <span className="casos-rp">{rp ?? 'Sin RP'}</span> },
-  {
-    header: 'Vehículo',
-    cell: (vehiculo) => (
-      <>
-        {vehiculoEnUnRenglon(vehiculo)}
-        {vehiculo.complicado ? <Chip tone="danger">Caso complicado</Chip> : null}
-      </>
-    ),
-  },
-  { header: 'Dónde está', cell: ({ posicion }) => <Donde posicion={posicion} /> },
-  {
-    header: '¿Se puede desarmar?',
-    cell: ({ apto, motivo_no_apto }) =>
-      apto ? (
-        <Chip tone="success">Apto</Chip>
-      ) : (
-        <>
-          <Chip tone="danger">No apto</Chip> {motivo_no_apto}
-        </>
-      ),
-  },
-  {
-    header: 'Desde',
-    cell: ({ posicion }) =>
-      posicion === null || posicion.desde === null ? '—' : cuando(posicion.desde),
-  },
-]
-
-function Donde({ posicion }: { posicion: Posicion | null }) {
-  const nombre = useNombreDelLugar()
-  if (posicion === null) return 'Sin traslados'
-  return posicion.en_viaje ? (
-    <Chip tone="info">Viajando a {nombre(posicion.destino)}</Chip>
-  ) : (
-    nombre(posicion.ubicacion)
   )
 }

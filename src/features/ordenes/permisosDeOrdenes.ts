@@ -46,3 +46,13 @@ export const PERMISOS_DE_MAS_DESARMADOS: readonly Permission[] = [
   'ordenes.ver_todas',
   'casos.logistica',
 ]
+
+/** Lo que la pantalla de logística le pide a las órdenes: cuánto le queda a cada vehículo y sus pedidos a las grúas. */
+export const PERMISOS_DE_LOGISTICA_DE_ORDENES: readonly Permission[] = [
+  'casos.logistica',
+  'casos.mandar_desarmar',
+  'ordenes.ver_todas',
+]
+
+/** Decide qué vehículo va al desarme de interior. */
+export const PERMISO_DE_MANDAR_A_DESARMAR: Permission = 'casos.mandar_desarmar'

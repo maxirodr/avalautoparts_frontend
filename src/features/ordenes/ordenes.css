@@ -373,3 +373,42 @@
   align-items: center;
   gap: var(--space-1) var(--space-3);
 }
+
+.logistica-celda,
+.logistica-decidir,
+.logistica-decidir__unidad {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.logistica-unidades {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logistica-decidir {
+  gap: var(--space-3);
+}
+
+.logistica-decidir__unidad {
+  gap: var(--space-2);
+}
+
+.logistica-falta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.logistica-falta p {
+  flex: 1 1 16rem;
+  margin: 0;
+}

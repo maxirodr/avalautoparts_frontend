@@ -18,6 +18,10 @@ interface CompactarDesdeElPatioProps {
   caso: string
   /** Cómo se lo nombra en el botón: «RP 99001». */
   nombre: string
+  /** La palabra del botón: «Compactar» en el patio, «Mandar a compactar» en logística. */
+  etiqueta?: string
+  /** El servidor ya dice que está marcado o esperando: no se ofrece de nuevo. */
+  yaDecidido?: boolean
   parte?: ParteACompactar | null
   desde?: Exclude<DesdeDonde, 'lista'>
   dondeEsta?: string | null
@@ -31,23 +35,24 @@ interface CompactarDesdeElPatioProps {
  */
 export function CompactarDesdeElPatio(props: CompactarDesdeElPatioProps) {
   const { caso, nombre, parte = null, desde = 'patio', dondeEsta = null, onMarcado } = props
+  const { etiqueta = 'Compactar', yaDecidido = false } = props
   const queryClient = useQueryClient()
   const marca = useCan(PERMISO_DE_COMPACTAR)
   const [abierto, setAbierto] = useState(false)
   const [hecho, setHecho] = useState<{ compactacion: Compactacion; mensaje: string | null } | null>(
     null,
   )
-  if (!marca) return null
+  if (!marca || (yaDecidido && hecho === null)) return null
   return (
     <div className="compactacion__directo">
       {hecho === null ? (
         <Button
-          aria-label={`Compactar ${nombre}`}
+          aria-label={`${etiqueta} ${nombre}`}
           onClick={() => {
             setAbierto(true)
           }}
         >
-          Compactar
+          {etiqueta}
         </Button>
       ) : (
         <div role="status">
