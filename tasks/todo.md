@@ -34,12 +34,20 @@ Rama `feat/e2-stock-deposito-ui`. Contrato: rama `feat/e2-stock-deposito` del ba
 - [x] `e2e-real`: «Depósito» en el menú esperado de Depósito y logística y `stock/deposito` entre las pantallas que los demás no abren. **Sin correr** (pide backend y base).
 - [x] `e2e/sin-conexion.spec.ts`: esperaba poco antes de cortar la señal y fallaba casi siempre en esta máquina; ahora espera a que vuelva la búsqueda.
 
-## Pendiente (cada uno espera su ruta en el servidor)
+## Hecho, segunda tanda (31-dic, contra el backend terminado)
 
-- [ ] **Dar de alta una pieza** — `GET stock/deposito/alta/opciones?rp=` y `POST stock/deposito/{deposito}/piezas`. El diálogo está escrito (`AltaDePiezaDialog`, `BuscarVehiculoDeAlta`, `altaForm`) y sin botón. Al llegar las rutas: revisar los esquemas contra la respuesta real, volver a poner el botón en `DepositoPage`, tests.
-- [ ] **Movimientos entre sucursales** (`/stock/movimientos`, ya reservada en `rutasDeStock.ts`) — `stock/remitos`: listado, detalle, `piezas-para-mover`, alta, `PUT piezas`, `despacho` y `recepcion`. Permisos `stock.mover` y `stock.recibir_movimiento`. Sin pantalla todavía.
-- [ ] **Control de faltantes** (`/stock/faltantes`, reservada) — resumen, listado y resolución de faltantes (rutas sin definir en el servidor). Permiso `stock.resolver_faltante`. Sin pantalla todavía.
-- [ ] **«Registrar un faltante» en la ficha de la pieza** — el `POST` del faltante (con foto, multipart; ruta sin definir). Permiso `stock.registrar_faltante`.
-- [ ] `GET stock/depositos` no admite `stock.pegar_oblea`: quien solo pega obleas trabaja en la sucursal de su sesión, sin lista de depósitos. El backend ya lo tiene anotado (también para `stock.resolver_faltante`).
-- [ ] La diferencia entre lo que bajó y lo que dice el sistema, con motivo y quién la cargó: llega con los faltantes.
-- [ ] Puerta de stock con los 12 usuarios y `e2e:real` del depósito, cuando el backend cierre.
+- [x] `donde` siempre en palabras en las filas del depósito: tipos, pantalla y pruebas.
+- [x] **Dar de alta una pieza** con o sin documentación: botón en Depósito (`stock.deposito`), vehículo por RP, pieza del catálogo, estado obligatorio, estantería opcional y hasta tres fotos después. Vitest + `e2e/deposito-alta.spec.ts` (H-LOG-05, H-LOG-04).
+- [x] **Movimiento entre sucursales** (`/stock/movimientos`, `/nuevo`, `/:remito`): lista con filtro por lugar y sentido, armar, cambiar piezas en preparación, descartar, despachar (toma número), ver e imprimir, y recepción pieza por pieza con borrador automático. Entrada «Movimientos». Vitest + `e2e/movimientos.spec.ts` (H-LOG-08, H-LOG-09).
+- [x] **Control de faltantes** (`/stock/faltantes`): resumen, por resolver / resueltos y resolución (corregir ubicación, baja, apareció). Entrada «Faltantes». **«Registrar un faltante»** en la ficha de la pieza, con motivo y foto opcional. Vitest + `e2e/faltantes.spec.ts` (H-SUP-19, H-BUS-06, H-LOG-10).
+- [x] `e2e-real`: «Movimientos» en el menú de Depósito y logística, «Faltantes» en el de Supervisión, las dos rutas entre las que los demás no abren y en el recorrido de solo lectura. **Sin correr** (pide backend y base).
+
+## Pendiente
+
+- [ ] Puerta de stock con los 12 usuarios y `e2e:real` de las tres pantallas nuevas (no se corrieron: piden backend y base).
+- [ ] **Aprobar / rechazar el ajuste que nace del rechazo de una orden** (boceto del control de faltantes): el servidor no tiene esa ruta; es de Órdenes. Hoy la diferencia se ve «Esperando aprobación» y sin botón.
+- [ ] El remito muestra el estado de conservación de cada pieza; el boceto muestra «Vendible», que el servidor no manda. Tampoco manda quién va a recibir antes de que se reciba.
+- [ ] Las palabras de los estados del remito y del faltante están escritas en el front (`movimientos/remito.ts`, `faltantes/faltante.ts`); el servidor las tiene configurables y no las manda en estas respuestas.
+- [ ] «Registrar un faltante» necesita señal: no entra en la cola sin conexión del predio. Decidir si hace falta.
+- [ ] El faltante se registra solo desde la ficha de la pieza: a la ficha se llega con `stock.consultar` o `stock.deposito`. Quien tuviera solo `stock.registrar_faltante` no tendría por dónde.
+- [ ] El remito se imprime recién cuando tiene número; el boceto ofrece imprimirlo en preparación.

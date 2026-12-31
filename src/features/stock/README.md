@@ -4,7 +4,7 @@ Piezas con y sin documentación, depósitos y estanterías, remitos internos, fa
 
 - **Documento del sistema:** §6.4 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.4.
 - **Permisos:** strings `stock.<accion>` que define el backend (ej. `stock.ver`). Nunca nombres de rol.
-- **Estado:** consulta del mostrador, ficha de la pieza, confirmación de las piezas sugeridas y estanterías (Entrega 1); el depósito: recibir, pegar la oblea y ubicar (Entrega 2). Lo que falta de la Entrega 2 está en `tasks/todo.md`, «Línea G (front)».
+- **Estado:** consulta del mostrador, ficha de la pieza, confirmación de las piezas sugeridas y estanterías (Entrega 1); el depósito con el alta de pieza, el movimiento entre sucursales y el control de faltantes (Entrega 2). Lo que falta de la Entrega 2 está en `tasks/todo.md`, «Línea G (front)».
 
 ## Estructura (crear al necesitarla)
 
@@ -49,5 +49,38 @@ Una sola pantalla para el celular y la computadora, con tres partes:
 - Si la oblea se pegó y la ubicación se rechazó, al reintentar no se vuelve a pegar.
 - La capacidad de la estantería informa («0 libres») y no impide elegirla.
 - Oblea perdida y corrección piden motivo (`MotivoDialog`); el aviso que queda es el del servidor. No hay nada para pasar una oblea a otra pieza.
-- **Dar de alta una pieza** (`AltaDePiezaDialog`, `BuscarVehiculoDeAlta`, `altaForm`) está escrito y sin botón: espera `GET stock/deposito/alta/opciones?rp=` y `POST stock/deposito/{deposito}/piezas`. Cuando existan: revisar los esquemas contra la respuesta real, volver a poner el botón en `DepositoPage` y sumarle tests.
-- Pruebas: `deposito/*.test.ts(x)` y `e2e/deposito.spec.ts` (la API simulada está en `e2e/support/depositoSimulado.ts`, con los mensajes reales del servidor).
+- **Dar de alta una pieza** (`AltaDePiezaDialog`, botón de la pantalla, solo con `stock.deposito`): el vehículo se busca por RP (`GET stock/deposito/alta/opciones?rp=`), la pieza sale del catálogo de ese vehículo, el estado es obligatorio y la estantería opcional (`POST stock/deposito/{deposito}/piezas`); las fotos, hasta tres, se suman después sobre la pieza creada. Si lleva documentación lo dice el servidor en las opciones; sin oblea se identifica por el RP. Lo que ya hay en el stock se avisa en la lista y lo decide el servidor.
+- `donde` viene siempre en palabras («Ruta · Estante 7», el nombre del lugar o «En el vehículo»).
+- Pruebas: `deposito/*.test.ts(x)`, `e2e/deposito.spec.ts` y `e2e/deposito-alta.spec.ts` (la API simulada está en `e2e/support/depositoSimulado.ts` y `altaSimulada.ts`, con los mensajes reales del servidor).
+
+## Movimiento entre sucursales (`movimientos/`, `/stock/movimientos`)
+
+Tres pantallas: la lista de remitos internos, armar uno (`/stock/movimientos/nuevo`) y cada remito (`/stock/movimientos/:remito`).
+
+| Qué hace                                    | Ruta del servidor                                                                                        | Permiso                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Ver la lista y un remito, imprimirlo        | `GET stock/remitos`, `GET stock/remitos/opciones`, `GET stock/remitos/{remito}`                          | `stock.mover`, `stock.recibir_movimiento` o `stock.consultar_todo` |
+| Armar, cambiar piezas, descartar, despachar | `GET stock/remitos/piezas-para-mover`, `POST stock/remitos`, `PUT …/piezas`, `DELETE`, `POST …/despacho` | `stock.mover`                                                      |
+| Confirmar la recepción en destino           | `POST stock/remitos/{remito}/recepcion`                                                                  | `stock.recibir_movimiento`                                         |
+
+- La lista empieza por el lugar de la sesión: lo que sale, para quien mueve; lo que llega, para quien solo recibe; todo, para quien solo mira. El servidor filtra con `ubicacion` + `direccion`; sin lugar elegido no manda filtro.
+- El remito **en preparación** no tiene número: lo toma al despacharlo. Mientras tanto se le cambian las piezas (se manda la lista entera) o se descarta. Despachar y descartar preguntan antes.
+- Lo marcado para mandar sigue a la vista aunque se busque otro RP (`ElegirPiezas`): un remito lleva piezas de varios vehículos.
+- La recepción se confirma **entera de una vez**, con cada pieza dicha (llegó / no llegó con su motivo). Lo que se va marcando se guarda solo en el equipo (`useDraftAutosave`, borrador `recepcion_de_remito` por remito) y se borra al confirmar. La que no llegó entra sola al control de faltantes: eso lo hace el servidor.
+- Se imprime desde que tiene número (`HojaDelRemito`, con lugar para las dos firmas).
+- Las palabras de cada estado están en `remito.ts`; el servidor manda el valor (`armado`, `despachado`, `recibido`, `con_diferencias`) y la etiqueta del número.
+- Pruebas: `movimientos/*.test.tsx` y `e2e/movimientos.spec.ts` (`e2e/support/remitosSimulados.ts`).
+
+## Control de faltantes (`faltantes/`, `/stock/faltantes`)
+
+| Qué hace                               | Ruta del servidor                                        | Permiso                                            |
+| -------------------------------------- | -------------------------------------------------------- | -------------------------------------------------- |
+| Ver el resumen y las diferencias       | `GET stock/faltantes/resumen`, `GET stock/faltantes`     | `stock.resolver_faltante` o `stock.consultar_todo` |
+| Resolver una diferencia                | `POST stock/faltantes/{faltante}/resolucion`             | `stock.resolver_faltante`                          |
+| Registrar un faltante (desde la ficha) | `POST stock/faltantes` (formulario con la foto opcional) | `stock.registrar_faltante`                         |
+
+- Resolver es una de tres: corregir la ubicación (pide la estantería, de `GET stock/depositos`), dar de baja del stock o «apareció». La nota es opcional.
+- La diferencia que nace del rechazo de una orden figura «Esperando aprobación» y acá **no** se resuelve: aprobarla o rechazarla es de Órdenes.
+- «Registrar un faltante» está en la ficha de la pieza (`RegistrarFaltante`), pensado para el celular: motivo obligatorio y foto opcional. No mueve la pieza. Quien registra no ve el control.
+- Los días del resumen los manda el servidor (`dias`): son un parámetro del cliente.
+- Pruebas: `faltantes/*.test.tsx` y `e2e/faltantes.spec.ts` (`e2e/support/faltantesSimulados.ts`).
