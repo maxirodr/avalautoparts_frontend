@@ -37,7 +37,8 @@ ordenes/
   movimientos/ los pedidos a las grúas y «Lo tomo»
   desarmados/  la lista de los más desarmados
   routes.tsx   rutas lazy, cada una con <RequirePermission>
-  textos.ts    el color de cada estado, «hace cuánto», nombres de pieza y vehículo
+  logistica/   lo que Órdenes le suma a la pantalla de Logística (la pantalla vive en casos/traslados)
+  textos.ts    el color de cada estado, «hace cuánto», nombres de pieza y vehículo, en qué parte está la pieza
 ```
 
 ## Reglas del módulo
@@ -54,3 +55,6 @@ ordenes/
 - «Mi trabajo de hoy» y el hilo de una consulta se refrescan solos cada medio minuto.
 - Las fotos viajan como formulario (`sumarFoto`); lo que nace en la pantalla lleva su `uuid` para que reintentar no duplique.
 - Necesita señal: ninguna de estas acciones entra en la cola sin conexión.
+- **Vehículo partido:** el pedido, el tablero, «Mi trabajo de hoy», la orden sola y los pedidos a las grúas dicen en qué parte está la pieza (`parte`, «En el chasis» / «En la cabina») con el lugar de esa parte. Lo manda el servidor; el front no lo deduce.
+- **Vehículo marcado para compactar:** el pedido lo rechaza el servidor (`vehiculo_para_compactar`) y su motivo se muestra como cualquier otro bloqueo.
+- **Logística** (`logistica/`): `GET ordenes/logistica/vehiculos?casos[]=` da, por vehículo, cuánto le queda por desarmar y sus pedidos a las grúas (`casos.logistica`, `casos.mandar_desarmar` u `ordenes.ver_todas`); «Mandar al desarme de interior» es `POST ordenes/logistica/vehiculos/{caso}/desarme-interior` (`casos.mandar_desarmar`) y se ofrece solo si el servidor dice `se_puede_mandar_a_desarmar`.

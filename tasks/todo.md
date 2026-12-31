@@ -84,8 +84,8 @@ Rama `feat/e2-ordenes-ui` (sale de `feat/e2-stock-deposito-ui`). Contrato: rama 
 
 ## Pendiente
 
-- [ ] **Compactación** y la **pantalla de logística completa**: fuera de esta tanda a propósito (en construcción en el backend).
-- [ ] El pedido no muestra en qué parte del vehículo partido está cada pieza (`parte`, `donde_esta` por pieza en `pedido/opciones`), ni el tablero la `parte` de la orden.
+- [x] **Compactación** y la **pantalla de logística completa**: hechas en la tercera tanda (abajo).
+- [x] (Hecho en la tercera tanda.) El pedido no mostraba en qué parte del vehículo partido está cada pieza (`parte`, `donde_esta` por pieza en `pedido/opciones`), ni el tablero la `parte` de la orden.
 - [ ] La lista de pedidos a las grúas no deja registrar que el vehículo llegó: se cierra sola cuando lo ubican desde «Cambiar de lugar». No hay endpoint para cancelarla.
 - [ ] La puerta (`e2e-real/puertas`) no tiene escenarios de equivalencias, vehículo partido, pedidos a las grúas ni más desarmados.
 - [ ] `e2e:real` y la puerta de Órdenes (`e2e-real/puertas/ordenes*`): no se escribieron los escenarios ni se corrió nada contra el backend real.
@@ -105,3 +105,63 @@ Rama `feat/e2-ordenes-ui` (sale de `feat/e2-stock-deposito-ui`). Contrato: rama 
 - Vehículo partido: el documento habla de ubicar la cabina «en el depósito»; el servidor acepta sector del predio o lugar del depósito para cualquiera de las dos partes, y así quedó. No hay cómo deshacer una partición.
 - La pantalla de equivalencias no tiene boceto: se armó como las demás tablas de configuración (Estanterías).
 - Los más desarmados: el documento la ubica «dentro del tablero»; quedó como pantalla propia porque sus permisos (`ordenes.ver_todas` o `casos.logistica`) no son los del tablero.
+
+## Hecho, tercera tanda (31-dic, contra `feat/e2-integracion` del backend, `27a4be8`)
+
+- [x] **Compactación** (`/stock/compactacion`, `/stock/compactacion/vehiculos/:caso`): candidatos con sus cuentas y lo que les falta, marcar listo para compactar desde la lista, desde el patio («Cambiar de lugar» y «¿Dónde está?») y desde logística con «¿está seguro?» y motivo, los que esperan autorización, registrar que se lo llevaron, y el vehículo con lo que sigue puesto, lo faltante y lo que queda en el depósito. E2-STK-05; H-LOG-15, 16, 17, 20, 22; H-SUP-11; H-ADM-26.
+- [x] **Pantalla de logística completa** (`/logistica`): por vehículo, cuánto le queda por desarmar y sus pedidos a las grúas con estado y responsable; «Mandar al desarme de interior» y «Mandar a compactar», cada uno con su permiso; los más desarmados arriba. Si falla una lectura secundaria la lista sigue y se dice qué faltó. E2-CAS-01; H-LOG-14, H-LOG-22, H-SUP-17.
+- [x] **La parte del vehículo partido a la vista** en el pedido, el tablero, «Mi trabajo de hoy», la orden sola y los pedidos a las grúas (`parte`); `vehiculo_para_compactar` en el pedido y `vehiculo_partido` al corregir el tipo en el caso muestran el motivo del servidor. E2-STK-06.
+- [x] Vitest y Playwright con la API simulada: `e2e/compactacion.spec.ts`, `e2e/compactacion-patio.spec.ts`, `e2e/logistica-completa.spec.ts`, `e2e/ordenes-vehiculo-partido.spec.ts`.
+- [x] `e2e-real`: «Compactación» en el menú esperado de Predio, Depósito y logística y Supervisión (según `MatrizInicialSeeder`), y `stock/compactacion` entre las rutas que los demás no abren. **Sin correr** (pide backend y base).
+
+---
+
+# Entrega 2 — estado del front
+
+Rama `feat/e2-ordenes-ui`. Contrato: `feat/e2-integracion` del backend (`27a4be8`). Todo probado con Vitest y con Playwright contra la API simulada; **nada se corrió contra el backend real** (`e2e:real` y la puerta piden backend y base).
+
+## Pantallas de la entrega
+
+| Pantalla                                | Ruta                                                 | La abre quien tiene                                                                     |
+| --------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Depósito (recibir, oblea, ubicar, alta) | `/stock/deposito`                                    | `stock.deposito`, `stock.pegar_oblea` o `stock.consultar_todo`                          |
+| Movimientos entre sucursales            | `/stock/movimientos`, `/stock/movimientos/:remito`   | `stock.mover`, `stock.recibir_movimiento` o `stock.consultar_todo`                      |
+| Armar un movimiento                     | `/stock/movimientos/nuevo`                           | `stock.mover`                                                                           |
+| Control de faltantes                    | `/stock/faltantes`                                   | `stock.resolver_faltante` o `stock.consultar_todo`                                      |
+| Equivalencias                           | `/stock/equivalencias`                               | `stock.consultar`, `stock.consultar_todo` o `stock.equivalencias` (este último edita)   |
+| Vehículo partido                        | `/stock/vehiculos/:caso`                             | `stock.consultar`, `stock.deposito` o `stock.consultar_todo` (partir: `stock.deposito`) |
+| Compactación                            | `/stock/compactacion`                                | `stock.compactar`, `stock.autorizar_compactacion` o `predio.cambiar_ubicacion`          |
+| El vehículo antes de compactarlo        | `/stock/compactacion/vehiculos/:caso`                | `stock.compactar` o `stock.autorizar_compactacion`                                      |
+| Mi trabajo de hoy                       | `/ordenes/trabajo`                                   | `ordenes.trabajar` o `ordenes.responder_consulta`                                       |
+| Pedido de desarme / consulta            | `/ordenes/pedido`                                    | `ordenes.crear` u `ordenes.consultar`                                                   |
+| Consultas al buscador y su hilo         | `/ordenes/consultas`, `/ordenes/consultas/:consulta` | `ordenes.consultar`, `ordenes.responder_consulta` u `ordenes.ver_todas`                 |
+| Tablero de órdenes                      | `/ordenes`                                           | `ordenes.ver_propias` u `ordenes.ver_todas`                                             |
+| Una orden sola                          | `/ordenes/ver/:orden`                                | los del tablero, los que trabajan o rechazan y los que autorizan (ver `ordenes/README`) |
+| Pedidos a las grúas                     | `/ordenes/movimientos`                               | `ordenes.mover_vehiculo` u `ordenes.ver_todas`                                          |
+| Los más desarmados                      | `/ordenes/mas-desarmados`                            | `ordenes.ver_todas` o `casos.logistica`                                                 |
+| Logística completa                      | `/logistica`                                         | `casos.ver`, `casos.trasladar` o `casos.logistica`                                      |
+
+Botones con permiso propio dentro de esas pantallas: marcar para compactar (`stock.compactar`), registrar el retiro (`predio.cambiar_ubicacion` o `stock.compactar`), mandar al desarme de interior (`casos.mandar_desarmar`); en Logística, las columnas de Órdenes se piden solo con `casos.logistica`, `casos.mandar_desarmar` u `ordenes.ver_todas`. Los de Órdenes y del depósito están en sus README.
+
+## Diferencias abiertas (boceto / documento / backend)
+
+1. **Compactación, boceto 45:** muestra el lugar liberado al marcar. Está mal: el lugar se libera cuando se llevan el vehículo; la pantalla sigue el documento y lo dice.
+2. **Compactación, boceto 45:** factura del proveedor, cargar la constancia desde esa pantalla, la cuenta «del certificado» y el encabezado con siniestro y compañía: el servidor no los da en estas rutas. No se inventaron. La venta de la chatarra es de la Entrega 3.
+3. Las palabras de los estados de la compactación, del remito y del faltante, las opciones de motivo del rechazo y los nombres de las solapas están escritos en el front: el servidor las tiene configurables pero no las manda en esas respuestas (o `GET etiquetas-estado` pide un permiso que quien usa la pantalla no tiene).
+4. La autorización de una compactación no trae a qué vehículo corresponde (`datos` no se expone): desde Autorizaciones se llega a la solapa «Esperando autorización», no al vehículo.
+5. «Compactar» desde el patio está en «Cambiar de lugar» y en «¿Dónde está?» del predio, no dentro del diálogo de un sector (evita un diálogo sobre otro).
+6. No hay cómo deshacer «mandar al desarme de interior», ni una partición, ni una marca de compactación: el servidor no tiene esas rutas.
+7. Logística: el pedido a las grúas no deja registrar que el vehículo llegó (se cierra solo al ubicarlo desde «Cambiar de lugar») ni cancelarlo.
+8. Vehículo partido: el documento habla de ubicar la cabina «en el depósito»; el servidor acepta sector del predio o lugar del depósito para las dos partes, y así quedó.
+9. Bocetos 51, 52, 53 y 54 (Órdenes): consulta por una pieza que no está en el stock, filtros con cantidades, totales, «Exportar a Excel», «buscador que la recibe», cliente y vehículo como listas: el servidor no da esos datos. Detalle en «Línea F — Diferencias».
+10. Remito: el boceto muestra «Vendible» y quién va a recibir, y deja imprimirlo en preparación; el servidor manda el estado de conservación y el número recién al despachar.
+11. Equivalentes en el mostrador: el servidor pide pieza, modelo y año exactos. La pantalla de equivalencias no tiene boceto.
+12. Los más desarmados: el documento la ubica dentro del tablero; es pantalla propia (y resumen en Logística) porque sus permisos no son los del tablero.
+
+## Pendiente
+
+- [ ] Correr `e2e:real` y la puerta contra el backend real: los menús esperados por rol están actualizados pero **no se corrieron**; no hay escenarios de puerta para órdenes, equivalencias, vehículo partido, pedidos a las grúas, más desarmados, compactación ni logística completa.
+- [ ] Confirmar con el backend publicado los campos `autorizacion_uuid` y `puede_resolver_ajuste` del control de faltantes.
+- [ ] Decidir si el predio necesita cola sin conexión para «La hago» / «Lista» / «Rechazar», «Registrar un faltante» y las acciones de compactación (hoy todas piden señal).
+- [ ] Quien tuviera solo `stock.registrar_faltante` no tiene por dónde llegar a la ficha de la pieza.
+- [ ] Con la matriz inicial, Supervisión marca para compactar desde la lista y desde Logística, pero no ve «Cambiar de lugar» (no tiene `predio.cambiar_ubicacion`): la opción del patio le queda en «¿Dónde está?» del predio. Predio y Depósito ven «Compactación» solo para registrar el retiro.

@@ -37,6 +37,7 @@ const PREDIO_Y_STOCK = [
   'stock/deposito',
   'stock/movimientos',
   'stock/faltantes',
+  'stock/compactacion',
   'stock/equivalencias',
 ] as const
 

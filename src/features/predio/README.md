@@ -25,4 +25,5 @@ predio/
 - Lo que el servidor rechaza vuelve por `recepcion/corregir/:envio`, con todo lo cargado.
 - `components/ElegirSector` es el mismo para recibir y para cambiar de lugar.
 - `/recepciones` no lleva `<RequirePermission>`: la abre administración y también quien planifica; lo decide el 403 del servidor.
+- «Compactar» en «Cambiar de lugar» y en «¿Dónde está?» es de Stock (`@/features/stock/compactacion/CompactarDesdeElPatio`) y sale solo con `stock.compactar`. Marcarlo no libera el sector: se libera cuando se lo llevan.
 - El tope lo controla el servidor. Bajarlo no mueve a nadie: solo deja de ofrecer ese lugar.

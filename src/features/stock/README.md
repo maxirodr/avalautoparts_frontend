@@ -4,7 +4,7 @@ Piezas con y sin documentación, depósitos y estanterías, remitos internos, fa
 
 - **Documento del sistema:** §6.4 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Pantallas: Anexo C · C.4.
 - **Permisos:** strings `stock.<accion>` que define el backend (ej. `stock.ver`). Nunca nombres de rol.
-- **Estado:** consulta del mostrador, ficha de la pieza, confirmación de las piezas sugeridas y estanterías (Entrega 1); el depósito con el alta de pieza, el movimiento entre sucursales y el control de faltantes (Entrega 2). Lo que falta de la Entrega 2 está en `tasks/todo.md`, «Línea G (front)».
+- **Estado:** consulta del mostrador, ficha de la pieza, confirmación de las piezas sugeridas y estanterías (Entrega 1); el depósito con el alta de pieza, el movimiento entre sucursales el control de faltantes, las equivalencias, el vehículo partido y la compactación (Entrega 2). El estado de la entrega está en `tasks/todo.md`, «Entrega 2 — estado del front».
 
 ## Estructura (crear al necesitarla)
 
@@ -116,3 +116,21 @@ Tres pantallas: la lista de remitos internos, armar uno (`/stock/movimientos/nue
 - En el predio, la lista de vehículos de un sector trae una entrada por parte (`parte`).
 - Compactar una parte o venderla como corte **no** está en esta pantalla.
 - Pruebas: `partido/*.test.tsx`, `deposito/DepositoPage.test.tsx` y `e2e/vehiculo-partido.spec.ts` (`e2e/support/partidoSimulado.ts`).
+
+## Compactación (`compactacion/`, `/stock/compactacion`)
+
+Marca un vehículo (o una de sus partes, si está partido) listo para compactar y registra el día en que se lo llevan.
+
+| Qué hace                                             | Ruta del servidor                                                                  | Permiso                                                                        |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Abrir la pantalla                                    | —                                                                                  | `stock.compactar`, `stock.autorizar_compactacion` o `predio.cambiar_ubicacion` |
+| Ver los candidatos y el vehículo antes de compactar  | `GET stock/compactaciones/candidatos`, `GET stock/compactaciones/vehiculos/{caso}` | `stock.compactar` o `stock.autorizar_compactacion`                             |
+| Marcarlo listo para compactar                        | `POST stock/compactaciones/vehiculos/{caso}`                                       | `stock.compactar`                                                              |
+| Ver los marcados, los que esperan y los ya retirados | `GET stock/compactaciones?estado=`                                                 | cualquiera de los tres                                                         |
+| Registrar que se lo llevaron                         | `POST stock/compactaciones/{uuid}/retiro`                                          | `predio.cambiar_ubicacion` o `stock.compactar`                                 |
+
+- Se llega por tres lados con el mismo diálogo (`CompactarDialog`): la lista de candidatos (`desde: lista`), el patio (`CompactarDesdeElPatio` en «Cambiar de lugar» y en «¿Dónde está?» del predio, `desde: patio`) y la pantalla de logística (`desde: logistica`). Desde el patio y desde logística pide «¿está seguro?» y el motivo.
+- **El lugar se libera cuando se lo llevan, no cuando se marca.** La pantalla lo dice en cada marcado («Sigue ocupando su lugar…»). El boceto muestra lo contrario: vale el documento.
+- Si se puede compactar, qué le falta y si pide autorización lo dice el servidor (`controles`); el front solo lo muestra. El rechazo llega con su motivo y se muestra tal cual.
+- Lo que espera autorización se resuelve en Autorizaciones; de ahí se vuelve a la solapa «Esperando autorización».
+- La venta de la chatarra es de la Entrega 3: no hay nada de eso acá.
