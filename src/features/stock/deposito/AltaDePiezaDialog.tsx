@@ -77,9 +77,11 @@ export function AltaDePiezaDialog({ deposito, onClose }: AltaDePiezaDialogProps)
             <form
               className="dialog__form"
               noValidate
-              onSubmit={form.handleSubmit((datos) => {
-                alta.mutate({ ...datos, caso: vehiculo.caso_uuid })
-              })}
+              onSubmit={(event) => {
+                void form.handleSubmit((datos) => {
+                  alta.mutate({ ...datos, caso: vehiculo.caso_uuid })
+                })(event)
+              }}
             >
               <p>
                 <strong>RP {vehiculo.rp}</strong>

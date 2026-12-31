@@ -41,7 +41,8 @@ export function ObleaQueLeCorresponde({ pieza }: { pieza: PiezaDeDeposito }) {
 
 function numero({ oblea, con_documentacion, rp, identificacion }: PiezaDeDeposito): string {
   if (oblea !== null) return oblea.numero
-  if (!con_documentacion) return rp === null ? identificacion : `Sin documentación · RP ${String(rp)}`
+  if (!con_documentacion)
+    return rp === null ? identificacion : `Sin documentación · RP ${String(rp)}`
   return 'Todavía no tiene una asignada'
 }
 

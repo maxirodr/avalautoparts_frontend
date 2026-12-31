@@ -196,3 +196,9 @@
     grid-template-columns: 1fr auto;
   }
 }
+
+@media (min-width: 48rem) {
+  .etiquetar {
+    max-width: 36rem;
+  }
+}

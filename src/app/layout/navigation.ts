@@ -13,7 +13,12 @@ import {
   RUTA_RECEPCION,
   RUTA_RECEPCIONES,
 } from '@/features/predio/rutasDePredio'
-import { RUTA_DEPOSITOS, RUTA_STOCK, RUTA_SUGERIDAS } from '@/features/stock/rutasDeStock'
+import {
+  RUTA_DEPOSITO,
+  RUTA_DEPOSITOS,
+  RUTA_STOCK,
+  RUTA_SUGERIDAS,
+} from '@/features/stock/rutasDeStock'
 import { PERMISO_IMPORTACION, RUTA_IMPORTACION } from '@/features/importacion/rutasDeImportacion'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
@@ -72,6 +77,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     to: RUTA_SUGERIDAS,
     label: 'Piezas sugeridas',
     isVisible: con('stock.confirmar_pieza', 'stock.consultar_todo'),
+  },
+  {
+    to: RUTA_DEPOSITO,
+    label: 'Depósito',
+    isVisible: con('stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo'),
   },
   {
     to: RUTA_DEPOSITOS,

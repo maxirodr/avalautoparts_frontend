@@ -33,7 +33,7 @@ describe('visibleNavEntries', () => {
 
   it('el vendedor pide urgente sin ver los trámites; el depósito ve las obleas para pegar', () => {
     expect(etiquetas(['tramites.pedir_urgente'])).toEqual(['Inicio', 'Pedir urgente'])
-    expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Obleas para pegar'])
+    expect(etiquetas(['stock.pegar_oblea'])).toEqual(['Inicio', 'Depósito', 'Obleas para pegar'])
     expect(etiquetas(['tramites.seguir'])).toEqual(['Inicio', 'Trámites', 'Obleas'])
     expect(etiquetas(['tramites.autorizar_excepcion'])).toEqual(['Inicio'])
   })
@@ -51,13 +51,20 @@ describe('visibleNavEntries', () => {
       'Zonas y sectores',
       'Recepciones del día',
       'Piezas sugeridas',
+      'Depósito',
       'Depósitos',
     ])
   })
 
   it('los depósitos los ve quien arma las estanterías y quien trabaja ahí', () => {
     expect(etiquetas(['stock.configurar_deposito'])).toEqual(['Inicio', 'Depósitos'])
-    expect(etiquetas(['stock.deposito'])).toEqual(['Inicio', 'Depósitos'])
+    expect(etiquetas(['stock.deposito'])).toEqual(['Inicio', 'Depósito', 'Depósitos'])
+  })
+
+  it('el depósito lo abre quien recibe y ubica, quien pega obleas y quien solo mira', () => {
+    const abren: Permission[] = ['stock.deposito', 'stock.pegar_oblea', 'stock.consultar_todo']
+    for (const permiso of abren) expect(etiquetas([permiso])).toContain('Depósito')
+    expect(etiquetas(['stock.consultar', 'stock.configurar_deposito'])).not.toContain('Depósito')
   })
 
   it('Usuarios la ve quien administra personas, aunque no tenga el casillero', () => {

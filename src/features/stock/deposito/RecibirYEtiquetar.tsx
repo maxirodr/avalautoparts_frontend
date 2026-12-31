@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
+import { ValidationError } from '@/shared/api/apiErrors'
 import { showServerError } from '@/shared/forms/showServerError'
 import { useZodForm } from '@/shared/forms/useZodForm'
 import { Button } from '@/shared/ui/Button'
@@ -14,6 +15,7 @@ import { MomentosDeLaPieza, ObleaQueLeCorresponde, TramiteQueFalta } from './Obl
 import { PoliticasDeLaOblea } from './PoliticasDeLaOblea'
 import { CAMPOS_DE_ETIQUETADO, esquemaDeEtiquetado, type Etiquetado } from './recibirYEtiquetarForm'
 import { SumarFotos } from './SumarFotos'
+import { CLAVE_DEPOSITOS } from './useDepositoDeTrabajo'
 import { CLAVE_DEPOSITO } from './useRecibir'
 
 interface RecibirYEtiquetarProps {
@@ -25,12 +27,20 @@ interface RecibirYEtiquetarProps {
 }
 
 /** Recibir y etiquetar (C.4): la oblea que le corresponde, su lugar en la estantería y su estado. */
-export function RecibirYEtiquetar({ pieza, deposito, ubica, pega, onListo }: RecibirYEtiquetarProps) {
+export function RecibirYEtiquetar({
+  pieza,
+  deposito,
+  ubica,
+  pega,
+  onListo,
+}: RecibirYEtiquetarProps) {
   const queryClient = useQueryClient()
   const sePega = pega && pieza.oblea?.se_puede_pegar === true && !pieza.oblea.pegada
   const [intento, setIntento] = useState(() => crypto.randomUUID())
   const [aviso, setAviso] = useState<string | null>(null)
   const yaPegada = useRef(false)
+  const enLaOblea = useRef(false)
+  const estanterias = opcionesDeEstanteria([deposito])
   const form = useZodForm(esquemaDeEtiquetado(ubica), {
     defaultValues: {
       codigo: '',
@@ -43,9 +53,11 @@ export function RecibirYEtiquetar({ pieza, deposito, ubica, pega, onListo }: Rec
   const confirmar = useMutation({
     mutationFn: async (datos: Etiquetado) => {
       let mensaje: string | null = null
-      if (sePega && datos.codigo !== '' && !yaPegada.current) {
+      enLaOblea.current = sePega && datos.codigo !== '' && !yaPegada.current
+      if (enLaOblea.current) {
         mensaje = (await pegarOblea(pieza.uuid, datos.codigo, intento)).message
         yaPegada.current = true
+        enLaOblea.current = false
       }
       if (!ubica) return mensaje
       const ubicada = await ubicarPieza(pieza.uuid, {
@@ -55,13 +67,19 @@ export function RecibirYEtiquetar({ pieza, deposito, ubica, pega, onListo }: Rec
       })
       return ubicada.message
     },
-    onSuccess: async (mensaje) => {
-      await queryClient.invalidateQueries({ queryKey: CLAVE_DEPOSITO })
-      await queryClient.invalidateQueries({ queryKey: ['stock', 'depositos'] })
+    onSuccess: (mensaje) => {
       onListo(mensaje)
     },
     onError: (error) => {
-      showServerError(error, form.setError, CAMPOS_DE_ETIQUETADO)
+      // La oblea que no es de esta pieza: el motivo del servidor, al lado de lo que se leyó.
+      const rechazada = enLaOblea.current && error instanceof ValidationError && error.rule !== null
+      if (rechazada) form.setError('codigo', { type: 'server', message: error.message })
+      else showServerError(error, form.setError, CAMPOS_DE_ETIQUETADO)
+    },
+    // También si quedó a medias (oblea pegada, sin ubicar): la tarjeta muestra lo que ya se hizo.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: CLAVE_DEPOSITO })
+      void queryClient.invalidateQueries({ queryKey: CLAVE_DEPOSITOS })
     },
   })
 
@@ -80,14 +98,16 @@ export function RecibirYEtiquetar({ pieza, deposito, ubica, pega, onListo }: Rec
       <ObleaQueLeCorresponde pieza={pieza} />
       <TramiteQueFalta pieza={pieza} />
       {pieza.solo_venta_directa ? (
-        <p className="cartel cartel--alerta">Solo para venta directa: sin oblea no va a estantería</p>
+        <p className="cartel cartel--alerta">Solo para venta directa.</p>
       ) : null}
       <form
         className="etiquetar__form"
         noValidate
-        onSubmit={form.handleSubmit((datos) => {
-          confirmar.mutate(datos)
-        })}
+        onSubmit={(event) => {
+          void form.handleSubmit((datos) => {
+            confirmar.mutate(datos)
+          })(event)
+        }}
       >
         {sePega ? (
           <TextField
@@ -106,9 +126,17 @@ export function RecibirYEtiquetar({ pieza, deposito, ubica, pega, onListo }: Rec
             <SelectField
               label="Su lugar en la estantería"
               placeholder="Elegí la estantería"
-              options={opcionesDeEstanteria([deposito])}
+              options={estanterias}
               error={errors.estanteria?.message}
               {...form.register('estanteria')}
+            />
+            <FormMessage
+              tone="info"
+              message={
+                estanterias.length === 0
+                  ? `${deposito.nombre} todavía no tiene estanterías en uso.`
+                  : undefined
+              }
             />
             <SelectField
               label="Estado"

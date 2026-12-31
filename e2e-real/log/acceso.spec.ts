@@ -17,12 +17,19 @@ probarAccesoDelRol(ROLES.log, {
     'Cambiar de lugar',
     'Stock',
     'Piezas sugeridas',
+    'Depósito',
     'Depósitos',
     'Obleas para pegar',
   ],
   sinPermiso: [
     ...SIN_PERMISO,
-    ...predioYStockSalvo('cambiar-de-lugar', 'stock', 'stock/piezas-sugeridas', 'stock/depositos'),
+    ...predioYStockSalvo(
+      'cambiar-de-lugar',
+      'stock',
+      'stock/piezas-sugeridas',
+      'stock/depositos',
+      'stock/deposito',
+    ),
     ...SIN_TRAMITES,
   ],
 })

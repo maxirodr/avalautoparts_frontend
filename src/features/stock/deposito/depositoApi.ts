@@ -44,7 +44,9 @@ const opcionesDeAltaSchema = z.object({
   caso_uuid: z.string(),
   rp: z.number(),
   vehiculo: z.string().nullable(),
-  piezas: z.array(z.object({ uuid: z.string(), nombre: z.string(), con_documentacion: z.boolean() })),
+  piezas: z.array(
+    z.object({ uuid: z.string(), nombre: z.string(), con_documentacion: z.boolean() }),
+  ),
 })
 export type OpcionesDeAlta = z.infer<typeof opcionesDeAltaSchema>
 

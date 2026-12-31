@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { useCan } from '@/app/permissions/PermissionsContext'
-import { Button } from '@/shared/ui/Button'
 import { Screen } from '@/shared/ui/Screen'
 import { SelectField } from '@/shared/ui/SelectField'
 import { Tabs, type Tab } from '@/shared/ui/Tabs'
 import { EmptyState } from '@/shared/ui/states/EmptyState'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
-import { AltaDePiezaDialog } from './AltaDePiezaDialog'
 import { LoteDelVehiculo } from './LoteDelVehiculo'
 import { PorUbicar } from './PorUbicar'
 import { Sueltas } from './Sueltas'
@@ -23,13 +21,15 @@ const PARTES: readonly Tab<Parte>[] = [
 ]
 const SOLO_PEGADO: readonly Tab<Parte>[] = PARTES.filter(({ value }) => value === 'por-ubicar')
 
-/** El depósito (C.4), desde el celular: recibir lo que baja del predio, pegarle la oblea y ubicarlo. */
+/**
+ * El depósito (C.4), desde el celular: recibir lo que baja del predio, pegarle la oblea y ubicarlo.
+ * «Dar de alta una pieza» (`AltaDePiezaDialog`) está escrito pero sin botón: espera sus rutas en el servidor.
+ */
 export function DepositoPage() {
   const ubica = useCan('stock.deposito')
   const pega = useCan('stock.pegar_oblea')
   const soloPega = pega && !ubica
   const [parte, setParte] = useState<Parte>(soloPega ? 'por-ubicar' : 'sueltas')
-  const [alta, setAlta] = useState(false)
   const trabajo = useDepositoDeTrabajo()
   const { deposito } = trabajo
 
@@ -37,17 +37,6 @@ export function DepositoPage() {
     <Screen
       title="Depósito"
       lead={deposito === null ? 'Recibir, etiquetar y ubicar.' : `Trabajás en ${deposito.nombre}.`}
-      actions={
-        ubica && deposito !== null ? (
-          <Button
-            onClick={() => {
-              setAlta(true)
-            }}
-          >
-            Dar de alta una pieza
-          </Button>
-        ) : undefined
-      }
     >
       {trabajo.isPending ? <LoadingState /> : null}
       {trabajo.error === null ? null : (
@@ -86,14 +75,6 @@ export function DepositoPage() {
           ) : null}
         </Tabs>
       )}
-      {alta && deposito !== null ? (
-        <AltaDePiezaDialog
-          deposito={deposito}
-          onClose={() => {
-            setAlta(false)
-          }}
-        />
-      ) : null}
     </Screen>
   )
 }
