@@ -95,6 +95,8 @@ export function faltantesSimulados(mandados: Mandados): Record<string, Manejador
   ]
   const fila = (uno: Faltante) => ({
     ...uno,
+    autorizacion_uuid: uno.estado === 'esperando_aprobacion' ? 'autorizacion-1' : null,
+    puede_resolver_ajuste: uno.estado === 'esperando_aprobacion',
     cuando: '2026-10-06T09:30:00-03:00',
     el_sistema_decia: 'Centro · Estante 7',
     registrado_por: 'Buscadora Prueba',

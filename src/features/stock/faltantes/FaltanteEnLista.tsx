@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { rutaDeAutorizacion } from '@/features/identidad/session/navegacionDeSesion'
 import { cuando } from '@/shared/format/cuando'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
@@ -55,6 +57,14 @@ export function FaltanteEnLista({ faltante, onResolver }: FaltanteEnListaProps) 
               Ver la foto
             </a>
           )}
+          {faltante.puede_resolver_ajuste && faltante.autorizacion_uuid !== null ? (
+            <Link
+              className="button-link button-link--primary"
+              to={rutaDeAutorizacion(faltante.autorizacion_uuid)}
+            >
+              Aprobar el ajuste o rechazarlo
+            </Link>
+          ) : null}
           {onResolver !== undefined && faltante.estado === 'abierto' ? (
             <Button className="button--primary" onClick={onResolver}>
               Resolver

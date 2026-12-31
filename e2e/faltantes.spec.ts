@@ -19,7 +19,7 @@ const SIN_PERMISO = 'No tenés permiso para ver esto'
 
 test(
   'supervisión ve cada diferencia con su motivo y quién la cargó, y la resuelve corrigiendo la ubicación',
-  { tag: ['@H-SUP-19'] },
+  { tag: ['@H-SUP-19', '@H-SUP-10'] },
   async ({ page }) => {
     const mandados = await abrir(page, ['stock.resolver_faltante'], './stock/faltantes')
     await expect(page.getByRole('heading', { name: 'Control de faltantes' })).toBeVisible()
@@ -37,6 +37,9 @@ test(
     const espejo = page.getByRole('listitem', { name: 'Espejo exterior izquierdo' })
     await expect(espejo.getByText('Esperando aprobación')).toBeVisible()
     await expect(espejo.getByRole('button', { name: 'Resolver' })).toHaveCount(0)
+    await expect(
+      espejo.getByRole('link', { name: 'Aprobar el ajuste o rechazarlo' }),
+    ).toHaveAttribute('href', /\/autorizaciones\/autorizacion-1$/)
 
     const resolver = cremallera.getByRole('button', { name: 'Resolver' })
     expect((await resolver.boundingBox())?.height).toBeGreaterThanOrEqual(48)

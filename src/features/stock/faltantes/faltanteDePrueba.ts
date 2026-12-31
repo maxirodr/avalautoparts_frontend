@@ -23,6 +23,8 @@ export const faltanteDePrueba: Faltante = {
   nota: null,
   resuelto_por: null,
   resuelto_at: null,
+  autorizacion_uuid: null,
+  puede_resolver_ajuste: false,
 }
 
 export const faltantePorRechazo: Faltante = {

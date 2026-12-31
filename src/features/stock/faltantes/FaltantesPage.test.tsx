@@ -48,6 +48,20 @@ it('muestra el resumen y cada diferencia con su motivo, quién la cargó y su fo
   const espejo = item('Espejo exterior izquierdo')
   expect(espejo.getByText('Esperando aprobación')).toBeInTheDocument()
   expect(espejo.queryByRole('button', { name: 'Resolver' })).not.toBeInTheDocument()
+  expect(espejo.queryByRole('link', { name: /Aprobar el ajuste/ })).not.toBeInTheDocument()
+})
+
+it('quien puede aprobar el ajuste de un rechazo llega desde la fila al pedido de autorización', async () => {
+  const conPedido = {
+    ...faltantePorRechazo,
+    autorizacion_uuid: 'autorizacion-1',
+    puede_resolver_ajuste: true,
+  }
+  stubApi({ ...base, 'GET /stock/faltantes': pagina([conPedido]) })
+  renderWithProviders(<FaltantesPage />, { perfil: con('stock.consultar_todo') })
+  expect(
+    await screen.findByRole('link', { name: 'Aprobar el ajuste o rechazarlo' }),
+  ).toHaveAttribute('href', '/autorizaciones/autorizacion-1')
 })
 
 it('corregir la ubicación pide la estantería y manda lo que se eligió', async () => {

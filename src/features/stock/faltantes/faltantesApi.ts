@@ -41,6 +41,9 @@ const faltanteSchema = z.object({
   nota: z.string().nullable(),
   resuelto_por: z.string().nullable(),
   resuelto_at: z.string().nullable(),
+  /** El pedido de aprobación del ajuste que nace de un rechazo, mientras espera; y si quien mira lo puede resolver. */
+  autorizacion_uuid: z.string().nullable().default(null),
+  puede_resolver_ajuste: z.boolean().default(false),
 })
 export type Faltante = z.infer<typeof faltanteSchema>
 

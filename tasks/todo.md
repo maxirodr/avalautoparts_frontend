@@ -68,13 +68,13 @@ Rama `feat/e2-ordenes-ui` (sale de `feat/e2-stock-deposito-ui`). Contrato: rama 
 - [x] Menú («Mi trabajo de hoy», «Consultas al buscador», «Órdenes de desarme») y accesos del inicio (`trabajo_del_dia`, `consultas_buscador`, `ordenes_desarme`), cada uno con su permiso.
 - [x] La pantalla de configuración de estanterías pasa a llamarse «Estanterías» en el menú y en el título (decisión del lead); «Depósito» queda para la pantalla de trabajo.
 - [x] Carga, vacío, error y sin permiso en las cinco pantallas; táctil de 48 px; sin desborde horizontal en el celular.
-- [x] Vitest (38 pruebas nuevas) y Playwright con la API simulada (`e2e/ordenes-*.spec.ts`, 18 pruebas × escritorio y celular).
+- [x] Vitest (39 pruebas nuevas) y Playwright con la API simulada (`e2e/ordenes-*.spec.ts`, 18 pruebas × escritorio y celular).
 - [x] `e2e-real`: menús y accesos esperados de Predio, Buscador (abre en «Mi trabajo de hoy»), Vendedor y Supervisión; las rutas de órdenes entre las que los demás no abren. **Sin correr** (pide backend y base).
 
 ## Pendiente
 
 - [ ] `e2e:real` y la puerta de Órdenes (`e2e-real/puertas/ordenes*`): no se escribieron los escenarios ni se corrió nada contra el backend real.
-- [ ] **Aprobar / rechazar el ajuste desde el control de faltantes**: se espera que el faltante traiga `autorizacion_uuid` y si quien mira puede resolverlo; al cierre de esta tanda el backend todavía no lo manda. Hoy se resuelve desde la bandeja de autorizaciones.
+- [ ] **Aprobar / rechazar el ajuste desde el control de faltantes**: la fila que espera aprobación ya muestra «Aprobar el ajuste o rechazarlo» y lleva al pedido de autorización cuando el servidor manda `autorizacion_uuid` y `puede_resolver_ajuste: true` (Vitest y `e2e/faltantes.spec.ts`). Los dos campos se tomaron del backend todavía sin commitear: confirmar los nombres cuando se publique; si no llegan, la fila queda como antes.
 - [ ] H-SUP-07, 08 y 10 (autorizar la prioridad, el desarme con trámite sin finalizar y el ajuste de stock) se resuelven en la bandeja de autorizaciones que ya existe; no tienen pantalla ni prueba propia en este módulo. El pedido de autorización no enlaza a la orden (no hay pantalla de una orden sola).
 - [ ] No hay cola sin conexión para «La hago» / «Lista» / «Rechazar», ni borrador automático en el pedido (es corto). Decidir si hace falta en el predio.
 
