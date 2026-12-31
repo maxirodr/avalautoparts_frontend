@@ -7,8 +7,12 @@ import { Screen } from '@/shared/ui/Screen'
 import { LoadingState } from '@/shared/ui/states/LoadingState'
 import { QueryProblem } from '@/shared/ui/states/QueryProblem'
 import { claveDeOrden, fetchOrden, type Orden } from '../api/ordenesApi'
-import { PERMISOS_DEL_TABLERO, PERMISOS_QUE_VEN_CONSULTAS } from '../permisosDeOrdenes'
-import { RUTA_ORDENES, rutaDeConsulta } from '../rutasDeOrdenes'
+import {
+  PERMISOS_DE_MOVIMIENTOS,
+  PERMISOS_DEL_TABLERO,
+  PERMISOS_QUE_VEN_CONSULTAS,
+} from '../permisosDeOrdenes'
+import { RUTA_MOVIMIENTOS_DE_VEHICULOS, RUTA_ORDENES, rutaDeConsulta } from '../rutasDeOrdenes'
 import { EstadoDeLaOrden } from '../tablero/EstadoDeLaOrden'
 import { dondeEsta, haceCuanto, nombreDeLaPieza, nombreDelVehiculo } from '../textos'
 import '../ordenes.css'
@@ -109,6 +113,7 @@ function EsperaAutorizacion({ orden }: { orden: Orden }) {
 }
 
 function EsperaElAuto({ orden: { movimiento } }: { orden: Orden }) {
+  const veLosPedidos = useCanAny(PERMISOS_DE_MOVIMIENTOS)
   if (movimiento === null) return null
   return (
     <section className="ordenes-aviso" aria-label="Pedido a las grúas">
@@ -126,6 +131,11 @@ function EsperaElAuto({ orden: { movimiento } }: { orden: Orden }) {
           : `lo lleva ${movimiento.responsable.nombre}`}
         {movimiento.tomado_at === null ? null : ` desde ${cuando(movimiento.tomado_at)}`}
       </p>
+      {veLosPedidos ? (
+        <Link className="ordenes-enlace" to={RUTA_MOVIMIENTOS_DE_VEHICULOS}>
+          Ver los pedidos a las grúas
+        </Link>
+      ) : null}
     </section>
   )
 }

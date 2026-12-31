@@ -4,6 +4,8 @@ import { RequirePermission } from '@/app/guards/RequirePermission'
 import type { Permission } from '@/app/permissions/permission'
 import {
   PERMISOS_DE_LA_ORDEN,
+  PERMISOS_DE_MAS_DESARMADOS,
+  PERMISOS_DE_MOVIMIENTOS,
   PERMISOS_DEL_PEDIDO,
   PERMISOS_DEL_TABLERO,
   PERMISOS_DEL_TRABAJO,
@@ -28,6 +30,20 @@ export const ordenesAppRoutes: RouteObject[] = [
     lazy: async () => {
       const { OrdenPage } = await import('./orden/OrdenPage')
       return { Component: con(PERMISOS_DE_LA_ORDEN, <OrdenPage />) }
+    },
+  },
+  {
+    path: 'ordenes/movimientos',
+    lazy: async () => {
+      const { MovimientosPage } = await import('./movimientos/MovimientosPage')
+      return { Component: con(PERMISOS_DE_MOVIMIENTOS, <MovimientosPage />) }
+    },
+  },
+  {
+    path: 'ordenes/mas-desarmados',
+    lazy: async () => {
+      const { MasDesarmadosPage } = await import('./desarmados/MasDesarmadosPage')
+      return { Component: con(PERMISOS_DE_MAS_DESARMADOS, <MasDesarmadosPage />) }
     },
   },
   {

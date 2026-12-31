@@ -26,11 +26,19 @@ import { PERMISOS_QUE_VEN_EQUIVALENCIAS } from '@/features/stock/equivalencias/p
 import { PERMISOS_QUE_VEN_FALTANTES } from '@/features/stock/faltantes/permisosDeFaltantes'
 import { PERMISOS_QUE_VEN_REMITOS } from '@/features/stock/movimientos/permisosDeRemitos'
 import {
+  PERMISOS_DE_MAS_DESARMADOS,
+  PERMISOS_DE_MOVIMIENTOS,
   PERMISOS_DEL_TABLERO,
   PERMISOS_DEL_TRABAJO,
   PERMISOS_QUE_VEN_CONSULTAS,
 } from '@/features/ordenes/permisosDeOrdenes'
-import { RUTA_CONSULTAS, RUTA_ORDENES, RUTA_TRABAJO } from '@/features/ordenes/rutasDeOrdenes'
+import {
+  RUTA_CONSULTAS,
+  RUTA_MAS_DESARMADOS,
+  RUTA_MOVIMIENTOS_DE_VEHICULOS,
+  RUTA_ORDENES,
+  RUTA_TRABAJO,
+} from '@/features/ordenes/rutasDeOrdenes'
 import { PERMISO_IMPORTACION, RUTA_IMPORTACION } from '@/features/importacion/rutasDeImportacion'
 
 /** Lo que hace falta saber de la persona para armar su menú. */
@@ -114,6 +122,16 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     isVisible: con(...PERMISOS_QUE_VEN_CONSULTAS),
   },
   { to: RUTA_ORDENES, label: 'Órdenes de desarme', isVisible: con(...PERMISOS_DEL_TABLERO) },
+  {
+    to: RUTA_MOVIMIENTOS_DE_VEHICULOS,
+    label: 'Pedidos a las grúas',
+    isVisible: con(...PERMISOS_DE_MOVIMIENTOS),
+  },
+  {
+    to: RUTA_MAS_DESARMADOS,
+    label: 'Los más desarmados',
+    isVisible: con(...PERMISOS_DE_MAS_DESARMADOS),
+  },
   { to: '/tramites', label: 'Trámites', isVisible: con(...PERMISOS_QUE_VEN_TRAMITES) },
   {
     to: '/tramites/pedir-urgente',

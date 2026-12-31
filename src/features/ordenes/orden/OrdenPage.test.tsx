@@ -53,6 +53,17 @@ it('la que espera el auto muestra su pedido a las grúas, con el estado y el res
   const pedido = within(await screen.findByRole('region', { name: 'Pedido a las grúas' }))
   expect(pedido.getByText('Pedido a las grúas: Tomado')).toBeVisible()
   expect(pedido.getByText(/lo lleva Gruero de Prueba/)).toBeVisible()
+  // La lista de pedidos es de quien mueve los vehículos o mira todas las órdenes.
+  expect(pedido.queryByRole('link')).toBeNull()
+})
+
+it('quien mueve los vehículos llega desde la orden a los pedidos a las grúas', async () => {
+  abrir(ok(ordenEsperandoElAuto), ['ordenes.ver_todas'])
+  const pedido = within(await screen.findByRole('region', { name: 'Pedido a las grúas' }))
+  expect(pedido.getByRole('link', { name: 'Ver los pedidos a las grúas' })).toHaveAttribute(
+    'href',
+    '/ordenes/movimientos',
+  )
 })
 
 it('el pedido a las grúas que nadie tomó lo dice', async () => {

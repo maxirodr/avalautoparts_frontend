@@ -50,7 +50,12 @@ describe('visibleNavEntries', () => {
       'Inicio',
       'Consultas al buscador',
       'Órdenes de desarme',
+      'Pedidos a las grúas',
+      'Los más desarmados',
     ])
+    expect(etiquetas(['ordenes.mover_vehiculo'])).toEqual(['Inicio', 'Pedidos a las grúas'])
+    expect(etiquetas(['casos.logistica'])).toContain('Los más desarmados')
+    expect(etiquetas(['casos.logistica'])).not.toContain('Pedidos a las grúas')
     expect(etiquetas(['ordenes.crear'])).toEqual(['Inicio'])
   })
 
