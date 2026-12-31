@@ -30,7 +30,7 @@ async function armarDeposito(mundo: Mundo): Promise<string> {
 
 const armados = new WeakMap<Mundo, Promise<string>>()
 
-function unDeposito(mundo: Mundo): Promise<string> {
+export function unDeposito(mundo: Mundo): Promise<string> {
   const ya = armados.get(mundo)
   if (ya !== undefined) return ya
   const nuevo = armarDeposito(mundo)
@@ -41,14 +41,15 @@ function unDeposito(mundo: Mundo): Promise<string> {
 const estanterias = async (mundo: Mundo) =>
   (await losDepositos(mundo)).flatMap((uno) => uno.estanterias)
 
-const nombreNuevo = (unico: string) => `E${unico}${randomUUID().slice(0, 4)}`.slice(0, 40)
+export const nombreNuevo = (unico: string) => `E${unico}${randomUUID().slice(0, 4)}`.slice(0, 40)
 
-export async function crearEstanteria(mundo: Mundo, nombre: string) {
+export async function crearEstanteria(mundo: Mundo, nombre: string, tipo?: 'sector_deposito') {
   const uuid = await unDeposito(mundo)
+  const cuerpo = { nombre, capacidad: 10, ...(tipo === undefined ? {} : { tipo }) }
   return como(
     mundo,
     'supervision',
-    (c) => c.post(`/stock/depositos/${uuid}/estanterias`, { nombre, capacidad: 10 }),
+    (c) => c.post(`/stock/depositos/${uuid}/estanterias`, cuerpo),
     estanteria,
   )
 }

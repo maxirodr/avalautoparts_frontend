@@ -51,7 +51,8 @@ describe('las historias del módulo', () => {
       {
         que: 'H-SUP-15 · Orden sin seña',
         estado: 'sin probar',
-        detalle: 'el módulo Órdenes todavía no existe: no hay una orden sin seña que avise',
+        detalle:
+          'la seña llega con Ventas (Entrega 3): todavía no hay una orden sin seña que avise',
       },
     ])
   })

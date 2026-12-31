@@ -22,15 +22,16 @@ describe('la entrega de cada historia, según el backlog', () => {
     expect(entregas.get('H-ADM-25')).toEqual({ entrega: 1, items: ['E1-CAS-11'] })
     expect(entregas.get('H-LOG-14')).toEqual({ entrega: 2, items: ['E2-CAS-01', 'E2-STK-05'] })
     expect(deOtraEntrega(entregas.get('H-ADM-25'))).toBeNull()
+    expect(deOtraEntrega(entregas.get('H-LOG-14'))).toBeNull()
     expect(deOtraEntrega(entregas.get('H-SUP-15'))).toContain('backlog E3-VEN-08')
   })
-  it('la de otra entrega no se corre y queda aparte; la que no figura cuenta y lo dice', () => {
+  it('la de una entrega posterior no se corre y queda aparte; la que no figura cuenta', () => {
     const { propias, ajenas } = separarPorEntrega(
       ['H-ADM-25', 'H-LOG-14', 'H-BUS-10'].map(historia),
     )
-    expect(propias.map(({ id }) => id)).toEqual(['H-ADM-25', 'H-BUS-10'])
-    expect(ajenas.map(({ estado }) => estado)).toEqual(['de otra entrega'])
-    expect(ajenas[0]?.detalle).toContain('E2-CAS-01')
+    expect(propias.map(({ id }) => id)).toEqual(['H-ADM-25', 'H-LOG-14', 'H-BUS-10'])
+    expect(separarPorEntrega([historia('H-SUP-15')]).ajenas[0]?.detalle).toContain('E3-VEN-08')
+    expect(ajenas).toEqual([])
   })
   it('no suma ni resta para el verde', () => {
     const datos: DatosDelInforme = {

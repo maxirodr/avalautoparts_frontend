@@ -3,8 +3,11 @@
  * coordina; cada entrada sale en el informe con su porqué.
  */
 
-/** La entrega que se está construyendo: las historias de otra, según el backlog, quedan aparte. */
-export const ENTREGA_EN_CONSTRUCCION = 1
+/**
+ * La entrega que se está construyendo. Las historias de esa y de las anteriores, que ya están
+ * construidas, entran a la puerta; las de una entrega posterior, según el backlog, quedan aparte.
+ */
+export const ENTREGA_EN_CONSTRUCCION = 2
 
 /** Quién la cierra: el dueño de la pantalla de destino. Adónde abre cada persona lo decide identidad. */
 export const DUENO_DE_LA_HISTORIA: Readonly<Record<string, { modulo: string; porque: string }>> = {
@@ -19,5 +22,5 @@ export const DUENO_DE_LA_HISTORIA: Readonly<Record<string, { modulo: string; por
 
 /** Todavía no se puede recorrer: queda sin probar con esta causa, no con «no hay una prueba». */
 export const SIN_PRUEBA_POSIBLE: Readonly<Record<string, string>> = {
-  'H-SUP-15': 'el módulo Órdenes todavía no existe: no hay una orden sin seña que avise',
+  'H-SUP-15': 'la seña llega con Ventas (Entrega 3): todavía no hay una orden sin seña que avise',
 }

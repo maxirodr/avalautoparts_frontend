@@ -145,6 +145,10 @@ export function backendEnv(config: RunnerConfig): NodeJS.ProcessEnv {
     CACHE_PREFIX: `${prefix}cache_`,
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'log',
+    // El correo se lee de `storage/logs/laravel.log`: con LOG_STACK=daily (la plantilla de
+    // producción) saldría a un archivo por día y la puerta no encontraría ningún enlace.
+    LOG_CHANNEL: 'stack',
+    LOG_STACK: 'single',
     BROADCAST_CONNECTION: 'log',
     FORCE_HTTPS: 'false',
     E2E_PASSWORD: config.password,

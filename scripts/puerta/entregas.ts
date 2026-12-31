@@ -25,6 +25,6 @@ export function entregasDelBacklog(markdown: string): ReadonlyMap<string, Entreg
 
 /** Por qué una historia no entra a esta puerta, o null si entra. */
 export function deOtraEntrega(entrega: EntregaDeLaHistoria | undefined): string | null {
-  if (entrega === undefined || entrega.entrega === ENTREGA_EN_CONSTRUCCION) return null
+  if (entrega === undefined || entrega.entrega <= ENTREGA_EN_CONSTRUCCION) return null
   return `es de la Entrega ${entrega.entrega} (backlog ${entrega.items.join(', ')}): entra a la puerta cuando se construya`
 }
